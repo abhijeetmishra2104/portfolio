@@ -41,7 +41,7 @@ export const personalInfo = {
   tagline: "Bridging Full-Stack Engineering, Web3, and Systems Architecture.",
   email: "abhijeetmishra2104@gmail.com",
   phone: "+91 6205497035",
-  image: "/DSC05557.jpg",
+  image: "/DSC05557.JPG",
   bio: "I'm currently pursuing a Bachelor of Technology in Electronics and Communication Engineering at the Indian Institute of Information Technology, Bhagalpur, maintaining a CGPA of 8.93/10.00. My work sits at the intersection of full-stack engineering, decentralized systems, and the infrastructure that holds it all together — I like building things that are fast, reliable, and a little bit trustless.",
   education: {
     institution: "Indian Institute of Information Technology, Bhagalpur",
