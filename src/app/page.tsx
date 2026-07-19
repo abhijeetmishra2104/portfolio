@@ -1,8 +1,7 @@
 import { AtmosphereBackground } from "../components/AtmosphereBackground";
-import { Navbar, NotchNavbar } from "../components/NotchNavbar";
+import { NotchNavbar } from "../components/NotchNavbar";
 import { Hero } from "../components/Hero";
 import { About } from "../components/About";
-import { Experience } from "../components/Experience";
 import { Projects } from "../components/Projects";
 import { SkillsMatrix } from "../components/SkillMatrix";
 import { Certifications } from "../components/Certifications";
