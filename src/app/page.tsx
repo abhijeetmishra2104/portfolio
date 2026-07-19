@@ -9,6 +9,7 @@ import { Certifications } from "../components/Certifications";
 import { Contact } from "../components/Contact";
 import { Footer } from "../components/Footer";
 import { Achievements } from "@/components/Achievements";
+import { ExperienceTimeline } from "@/components/ExperienceTimeline";
 
 export default function Home() {
   return (
@@ -17,7 +18,7 @@ export default function Home() {
       <NotchNavbar />
       <Hero />
       <About />
-      <Experience />
+      <ExperienceTimeline />
       <Achievements />
       <Projects />
       <SkillsMatrix />
