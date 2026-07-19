@@ -10,6 +10,7 @@ export interface Project {
   tech: string[];
   github: string;
   live: string;
+  image: string; // path under /public, e.g. "/projects/sonicscribe.png"
 }
 
 export interface Certification {
@@ -39,9 +40,14 @@ export interface PorItem {
   highlights: string[];
 }
 
+export interface Skill {
+  name: string;
+  logo: string; // path under /public, e.g. "/skills/react.svg"
+}
+
 export interface SkillCategory {
   label: string;
-  skills: string[];
+  skills: Skill[];
 }
 
 export const personalInfo = {
@@ -115,6 +121,7 @@ export const projects: Project[] = [
     tech: ["TypeScript", "PostgreSQL", "Prisma", "RabbitMQ", "Groq", "Docker", "Zod", "GitHub Actions"],
     github: "https://github.com/abhijeetmishra2104/asyncForge",
     live: "https://asyncforge.onrender.com",
+    image: "/projects/asyncforge.png"
   },
   {
     title: "SonicScribe",
@@ -123,22 +130,34 @@ export const projects: Project[] = [
     tech: ["Next.js", "TypeScript", "Flask", "PostgreSQL", "Docker", "GitHub Actions"],
     github: "https://github.com/abhijeetmishra2104/SonicScribe",
     live: "https://sonicscribe-web-git-main-abhijeetmishra2104s-projects.vercel.app/",
+    image: "/projects/sonicscribe.png"
+  },
+  {
+    title: "ERC-20 Token on Ethereum",
+    description:
+      "Instead of importing OpenZeppelin's ERC20 contract directly, I first wanted to understand how fungible tokens actually work internally. So I implemented a simplified ERC-20 token from scratch while studying the official Ethereum standards.",
+    tech: ["Solidity", "Foundry", "Chainlink VRF v2.5", "Anvil", "Sepolia"],
+    github: "https://github.com/abhijeetmishra2104/ERC-20-token",
+    live: "#",
+    image: "/projects/erc-20.jpeg"
   },
   {
     title: "Provably Fair Smart Contract Lottery",
     description:
       "Engineered a decentralized lottery utilizing Solidity and Chainlink VRF v2.5 for 100% cryptographically secure winner selection. Validated via robust Foundry-based testing.",
     tech: ["Solidity", "Foundry", "Chainlink VRF v2.5", "Anvil", "Sepolia"],
-    github: "https://github.com/abhijeetmishra2104",
-    live: "https://sepolia.etherscan.io/address/0xb0e0eadbdb131328106dc750c10402fa8ec080cd",
+    github: "https://github.com/abhijeetmishra2104/smart-contract-lottery",
+    live: "#",
+    image: "/projects/raffle.jpeg"
   },
   {
     title: "Medium — Feature-Rich Blogging Platform",
     description:
       "Interactive full-stack blogging application with a JWT-based auth system. Published a reusable npm package (@abhi_win_2104/medium-common) for input validation.",
     tech: ["React", "TypeScript", "Cloudflare Workers", "Prisma", "PostgreSQL", "Zod"],
-    github: "https://github.com/abhijeetmishra2104",
+    github: "https://github.com/abhijeetmishra2104/medium-2",
     live: "https://medium-2-kappa.vercel.app/",
+    image: "/projects/medium.png"
   },
   {
     title: "NFT ERC-721 Collection",
@@ -147,38 +166,95 @@ export const projects: Project[] = [
     tech: ["Solidity", "Ethereum", "Smart Contracts", "Web3"],
     github: "https://github.com/abhijeetmishra2104/NFT-ERC-721-",
     live: "#",
+    image: "/projects/nft.png"
   },
 ];
 
 export const skillsMatrix: SkillCategory[] = [
   {
     label: "Web3 / Blockchain",
-    skills: ["Solidity", "Ethereum", "Chainlink VRF", "Foundry", "Smart Contracts"],
+    skills: [
+      { name: "Solidity", logo: "/skills/solidity.svg" },
+      { name: "Ethereum", logo: "/skills/ethereum.webp" },
+      { name: "Chainlink VRF", logo: "/skills/chainlink.png" },
+      { name: "Foundry", logo: "/skills/foundry.png" },
+      { name: "Smart Contracts", logo: "/skills/smartcontract.png" },
+    ],
   },
   {
     label: "Front-End",
-    skills: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Framer Motion"],
+    skills: [
+      { name: "React", logo: "/skills/react.svg" },
+      { name: "Next.js", logo: "/skills/nextjs.png" },
+      { name: "TypeScript", logo: "/skills/typescript.webp" },
+      { name: "JavaScript", logo: "/skills/javascript.png" },
+      { name: "Tailwind CSS", logo: "/skills/tailwind.png" },
+      { name: "Framer Motion", logo: "/skills/framer.png" },
+    ],
   },
   {
     label: "Back-End",
-    skills: ["Node.js", "Flask", "Express", "Zod", "REST APIs", "GraphQL", "WebSocket", "webRTC", "gRPC"],
+    skills: [
+      { name: "Node.js", logo: "/skills/nodejs.svg" },
+      { name: "Express", logo: "/skills/express.png" },
+      { name: "Flask", logo: "/skills/flask.png" },
+      { name: "Cloudflare Workers", logo: "/skills/cloudflare.png" },
+      { name: "REST APIs", logo: "/skills/restapi.png" },
+      { name: "GraphQL", logo: "/skills/graphql.webp" },
+      { name: "JWT", logo: "/skills/jwt.jpeg" },
+      { name: "WebSockets", logo: "/skills/websocket.png" },
+      { name: "WebRTC", logo: "/skills/webrtc.png" },
+      { name: "gRPC", logo: "/skills/grpc.png" },
+      { name: "Zod", logo: "/skills/zod.png" },
+    ],
   },
   {
-    label: "Databases",
-    skills: ["PostgreSQL","MySQL", "Prisma", "Redis", "MongoDB","RabbitMQ", "Apache Kafka"],
+    label: "Databases & Messaging",
+    skills: [
+      { name: "PostgreSQL", logo: "/skills/postgres.png" },
+      { name: "MySQL", logo: "/skills/mysql.png" },
+      { name: "MongoDB", logo: "/skills/mongodb.png" },
+      { name: "Redis", logo: "/skills/redis.png" },
+      { name: "Prisma", logo: "/skills/prisma.png" },
+      { name: "RabbitMQ", logo: "/skills/rabbitmq.png" },
+      { name: "Apache Kafka", logo: "/skills/kafka.png" },
+    ],
   },
   {
     label: "DevOps / Deployment",
-    skills: ["Docker", "GitHub Actions", "Vercel", "Render", "Heroku", "AWS", "Cloudflare Workers"],
+    skills: [
+      { name: "Docker", logo: "/skills/docker.png" },
+      { name: "GitHub Actions", logo: "/skills/githubactions.png" },
+      { name: "Git", logo: "/skills/git.webp" },
+      { name: "GitHub", logo: "/skills/github.png" },
+      { name: "Vercel", logo: "/skills/vercel.svg" },
+      { name: "Render", logo: "/skills/render.jpeg" },
+      { name: "Heroku", logo: "/skills/heroku.svg" },
+      { name: "AWS", logo: "/skills/aws.svg" },
+      { name: "Cloudflare CDN", logo: "/skills/cloudflare.png" },
+      { name: "npm Packages", logo: "/skills/npm.webp" },
+    ],
   },
   {
     label: "Languages",
-    skills: ["TypeScript", "JavaScript", "Python", "Solidity", "C++"],
+    skills: [
+      { name: "JavaScript", logo: "/skills/javascript.png" },
+      { name: "TypeScript", logo: "/skills/typescript.webp" },
+      { name: "Python", logo: "/skills/python.png" },
+      { name: "SQL", logo: "/skills/sql.jpeg" },
+      { name: "C++", logo: "/skills/cpp.png" },
+      { name: "Solidity", logo: "/skills/solidity.svg" },
+    ],
   },
   {
-    label: "System Design", 
-    skills: ["Vertical Scalling", "Horzontal Scaling", "Distributed Systems", "Message Queues", "Indexing & Sharding"]
-  }
+    label: "System Design",
+    skills: [
+      { name: "Distributed Systems", logo: "/skills/distributedsystems.png" },
+      { name: "Horizontal Scaling", logo: "/skills/horizontal.jpg" },
+      { name: "Vertical Scaling", logo: "/skills/vertical.png" },
+      { name: "Message Queues", logo: "/skills/messagequeue.png" },
+    ],
+  },
 ];
 
 export const achievements: Achievement[] = [

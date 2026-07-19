@@ -16,7 +16,8 @@
     "lucide-react": "^0.408.0",
     "clsx": "^2.1.1",
     "tailwind-merge": "^2.4.0",
-    "lenis": "^1.1.16"
+    "lenis": "^1.1.16",
+    "swiper": "^11.1.10"
   },
   "devDependencies": {
     "typescript": "^5.5.4",

@@ -1,58 +1,57 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { SectionHeading } from "./ui/SectionHeading";
+import { ElasticStack } from "./ui/ElasticStack";
 import { skillsMatrix } from "@/data/portfolio";
-
-const container = {
-  hidden: {},
-  visible: {
-    transition: { staggerChildren: 0.05 },
-  },
-};
-
-const pill = {
-  hidden: { opacity: 0, y: 10, scale: 0.9 },
-  visible: { opacity: 1, y: 0, scale: 1 },
-};
 
 export function SkillsMatrix() {
   return (
-    <section id="skills" className="relative px-6 py-28 sm:py-36">
-      <div className="mx-auto max-w-4xl">
-        <SectionHeading
-          eyebrow="Skills"
-          title="The stack I reach for."
-          description="Organized by domain rather than proficiency — context matters more than a rating out of ten."
-        />
+    <section id="skills" className="relative w-full bg-[#f5f4f3] px-6 py-28 text-black sm:py-36">
+      <div className="mx-auto max-w-3xl pb-16 text-center">
+        <div className="flex items-center justify-center gap-3">
+          <span className="font-mono text-sm text-[#ff5800]">05</span>
+          <span className="font-mono text-xs uppercase tracking-[0.3em] text-black/40">
+            Skills
+          </span>
+        </div>
+        <h2 className="mt-5 text-4xl font-bold tracking-tighter sm:text-5xl">
+          The stack I reach for.
+        </h2>
+        <p className="mt-4 text-base text-black/50">
+          Organized by domain. Hover a mark to see what it is.
+        </p>
+      </div>
 
-        <div className="flex flex-col gap-8">
-          {skillsMatrix.map((category) => (
-            <div key={category.label} className="flex flex-col gap-3 sm:flex-row sm:items-baseline sm:gap-6">
-              <h3 className="w-full shrink-0 font-mono text-xs uppercase tracking-[0.2em] text-white/40 sm:w-44">
+      <div className="mx-auto flex max-w-4xl flex-col gap-14">
+        {skillsMatrix.map((category, catIdx) => (
+          <motion.div
+            key={category.label}
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.6, ease: "easeOut", delay: catIdx * 0.05 }}
+            className="flex flex-col items-center gap-5 sm:flex-row sm:items-center sm:gap-10"
+          >
+            <div className="flex w-full shrink-0 items-center gap-2 sm:w-48 sm:flex-col sm:items-start sm:gap-1">
+              <span className="font-mono text-xs text-[#ff5800]">
+                {String(catIdx + 1).padStart(2, "0")}
+              </span>
+              <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-black/40">
                 {category.label}
               </h3>
-              <motion.div
-                variants={container}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, margin: "-60px" }}
-                className="flex flex-wrap gap-2.5"
-              >
-                {category.skills.map((skill) => (
-                  <motion.span
-                    key={skill}
-                    variants={pill}
-                    transition={{ duration: 0.35, ease: "easeOut" }}
-                    className="rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-sm text-white/75 transition-colors hover:border-cyan-glow/40 hover:text-white"
-                  >
-                    {skill}
-                  </motion.span>
-                ))}
-              </motion.div>
             </div>
-          ))}
-        </div>
+
+            <div className="flex w-full justify-center sm:justify-start">
+              <ElasticStack
+                items={category.skills.map((skill) => ({
+                  id: skill.name,
+                  image: skill.logo,
+                  name: skill.name,
+                }))}
+              />
+            </div>
+          </motion.div>
+        ))}
       </div>
     </section>
   );
