@@ -18,7 +18,7 @@ const NavLink = ({
 }) => (
   <Link
     href={href}
-    className="group flex items-center gap-1.5 whitespace-nowrap text-sm font-medium text-[#f5f4f3] transition-colors hover:scale-125"
+    className="group flex items-center gap-1.5 whitespace-nowrap text-sm font-medium text-[#f5f4f3] transition-colors hover:scale-110"
   >
     <Icon className="h-4 w-4 opacity-70 group-hover:opacity-100" />
     <span>{label}</span>

@@ -1,47 +1,126 @@
 "use client";
 
-import { ShieldCheck } from "lucide-react";
-import { SectionHeading } from "./ui/SectionHeading";
+import { useRef } from "react";
+import Image from "next/image";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { EffectCreative, Pagination, Autoplay } from "swiper/modules";
+import { Swiper, SwiperSlide } from "swiper/react";
+import "swiper/css";
+import "swiper/css/effect-creative";
+import "swiper/css/pagination";
+
 import { certifications } from "@/data/portfolio";
 
-function CertCard({ title, link }: { title: string; link: string }) {
+function CertSlide({ title, image }: { title: string; image: string }) {
   return (
-    <a
-      href={link}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="group mx-3 flex min-w-[280px] max-w-[280px] shrink-0 items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.02] px-5 py-4 transition-colors hover:border-cyan-glow/30"
-    >
-      <ShieldCheck className="shrink-0 text-violet-glow" size={20} />
-      <span className="flex-1 text-sm leading-snug text-white/70 group-hover:text-white">
+    <div className="flex w-full flex-col items-center gap-4">
+      <span className="max-w-[90%] text-center text-sm font-semibold leading-snug text-black">
         {title}
       </span>
-    </a>
+      <div className="relative aspect-[16/9] w-full pr-[10px] pb-[10px]">
+        {/* Orange offset layer */}
+        <div className="absolute top-2 left-2 right-0 bottom-0 rounded-[1.5rem] bg-[#ff5800]" />
+
+        {/* Actual card */}
+        <div className="relative h-full w-full overflow-hidden rounded-3xl border-2 border-black bg-white">
+          <Image
+            src={image}
+            alt={`${title} certificate`}
+            fill
+            sizes="(max-width: 768px) 90vw, 600px"
+            className="object-contain"
+          />
+        </div>
+      </div>
+    </div>
   );
 }
 
 export function Certifications() {
-  const loop = [...certifications, ...certifications];
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["end end", "end start"],
+  });
+
+  const exitScale = useTransform(scrollYProgress, [0, 1], [1, 0.94]);
+  const exitOpacity = useTransform(scrollYProgress, [0, 1], [1, 0.5]);
+
+  const css = `
+    .certs-creative {
+      width: 100%;
+      padding-bottom: 56px !important;
+    }
+    .certs-creative .swiper-slide {
+      width: 100%;
+    }
+    .certs-creative .swiper-pagination-bullet {
+      background-color: #000;
+      opacity: 0.2;
+      width: 8px;
+      height: 8px;
+    }
+    .certs-creative .swiper-pagination-bullet-active {
+      background-color: #ff5800;
+      opacity: 1;
+    }
+    
+  `;
 
   return (
-    <section id="certifications" className="relative py-28 sm:py-36">
-      <div className="mx-auto max-w-5xl px-6">
-        <SectionHeading
-          eyebrow="Certifications"
-          title="Verified, not just claimed."
-          description="Every credential below links out to a verifiable source."
-        />
+    <motion.section
+      ref={sectionRef}
+      id="certifications"
+      style={{ scale: exitScale, opacity: exitOpacity }}
+      className="relative w-full bg-[#f5f4f3] py-28 text-black sm:py-36"
+    >
+      <style>{css}</style>
+
+      <div className="mx-auto max-w-3xl px-6 pb-16 text-center">
+        <div className="flex items-center justify-center gap-3">
+          <span className="font-mono text-sm text-[#ff5800]">06</span>
+          <span className="font-mono text-xs uppercase tracking-[0.3em] text-black/40">
+            Certifications
+          </span>
+        </div>
+        <h2 className="mt-5 text-4xl font-bold tracking-tighter sm:text-5xl">
+          Verified, not just claimed.
+        </h2>
+        <p className="mt-4 text-base text-black/50">
+          Tap the card to view the verifiable source.
+        </p>
       </div>
 
-      <div className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-base to-transparent" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-base to-transparent" />
-        <div className="flex w-max animate-marquee py-2 [animation-play-state:running] hover:[animation-play-state:paused]">
-          {loop.map((cert, idx) => (
-            <CertCard key={`${cert.title}-${idx}`} title={cert.title} link={cert.link} />
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-80px" }}
+        transition={{ duration: 0.6, ease: "easeOut" }}
+        className="relative mx-auto w-full max-w-3xl px-5"
+      >
+        <Swiper
+          effect="creative"
+          grabCursor
+          slidesPerView={1}
+          loop
+          autoplay={{ delay: 2200, disableOnInteraction: true }}
+          pagination={{ clickable: true }}
+          creativeEffect={{
+            prev: { shadow: true, translate: [0, 0, -400] },
+            next: { translate: ["100%", 0, 0] },
+          }}
+          modules={[EffectCreative, Pagination, Autoplay]}
+          className="certs-creative"
+        >
+          {certifications.map((cert) => (
+            <SwiperSlide key={cert.title}>
+              <a href={cert.link} target="_blank" rel="noopener noreferrer" className="block w-full">
+                <CertSlide title={cert.title} image={cert.image} />
+              </a>
+            </SwiperSlide>
           ))}
-        </div>
-      </div>
-    </section>
+        </Swiper>
+      </motion.div>
+    </motion.section>
   );
 }

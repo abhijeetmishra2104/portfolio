@@ -16,6 +16,7 @@ export interface Project {
 export interface Certification {
   title: string;
   link: string;
+  image: string; // path under /public, e.g. "/certifications/csa.png"
 }
 
 export interface Achievement {
@@ -286,33 +287,41 @@ export const certifications: Certification[] = [
   {
     title: "ServiceNow Certified System Administrator (CSA)",
     link: "https://www.credly.com/badges/55e500b4-1c0f-4655-9417-e4cf9c886c44/linked_in_profile",
+    image: "/certifications/CSA.png",
   },
   {
     title: "ServiceNow Certified Application Developer (CAD)",
     link: "https://www.credly.com/badges/f188e150-137c-4442-8c2f-9c0fa832ac00/linked_in_profile",
+    image: "/certifications/CAD.png",
   },
   {
     title: "Cyfrin Updraft: Foundry Fundamentals",
     link: "https://profiles.cyfrin.io/u/abhijeetmishra2104/achievements/foundry",
+    image: "/certifications/foundry-fundamentals.webp",
   },
   {
     title: "Cyfrin Updraft: Solidity Smart Contract Dev",
     link: "https://profiles.cyfrin.io/u/abhijeetmishra2104/achievements/solidity",
+    image: "/certifications/solidity-101.webp",
   },
   {
     title: "Cyfrin Updraft: Blockchain Basics",
     link: "https://profiles.cyfrin.io/u/abhijeetmishra2104/achievements/blockchain-basics",
+    image: "/certifications/blockchain-basics.webp",
   },
   {
     title: "Full-Stack Developer — 100xdevs",
     link: "https://drive.google.com/file/d/1mmb4kZmCirU6IDLLtnATX9gU-4EgESXX/view",
+    image: "/certifications/100xdevs.png",
   },
   {
-    title: "Additional Certification 1",
+    title: "Introduction to Large Language Models",
     link: "https://drive.google.com/file/d/1LDuytZZwxxQOKRpNKw3ZAMuQs3VM6vBn/view",
+    image: "/certifications/llm.png",
   },
   {
     title: "Additional Certification 2",
-    link: "https://drive.google.com/file/d/1VpmOTUYDzYc5uIiUp6V6aMtG8q1DeGJo/view",
+    link: "https://drive.google.com/file/d/1mmb4kZmCirU6IDLLtnATX9gU-4EgESXX/view",
+    image: "/certifications/cyber-security.png",
   },
 ];
