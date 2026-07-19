@@ -8,6 +8,7 @@ import { SkillsMatrix } from "../components/SkillMatrix";
 import { Certifications } from "../components/Certifications";
 import { Contact } from "../components/Contact";
 import { Footer } from "../components/Footer";
+import { Achievements } from "@/components/Achievements";
 
 export default function Home() {
   return (
@@ -17,6 +18,7 @@ export default function Home() {
       <Hero />
       <About />
       <Experience />
+      <Achievements />
       <Projects />
       <SkillsMatrix />
       <Certifications />

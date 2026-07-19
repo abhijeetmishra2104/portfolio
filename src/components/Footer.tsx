@@ -5,7 +5,7 @@ export function Footer() {
     <footer className="border-t border-white/10 px-6 py-8">
       <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-2 sm:flex-row">
         <p className="font-mono text-xs text-white/35">
-          © {new Date().getFullYear()} {personalInfo.name}. Built with Next.js & Framer Motion.
+          © {new Date().getFullYear()} {personalInfo.name}.
         </p>
         <a
           href="#home"

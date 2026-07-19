@@ -17,6 +17,14 @@ export interface Certification {
   link: string;
 }
 
+export interface Achievement {
+  title: string;
+  description: string;
+  date: string;
+  tag?: string;
+  link?: { word: string; href: string };
+}
+
 export interface WorkExperienceItem {
   role: string;
   org: string;
@@ -51,14 +59,14 @@ export const personalInfo = {
   socials: {
     github: "https://github.com/abhijeetmishra2104",
     linkedin: "https://www.linkedin.com/in/abhijeet-mishra-abhi2104/",
-    twitter: "https://twitter.com",
+    twitter: "https://x.com/AbhijeetMi53781",
     codolio: "https://codolio.com/profile/abhijeetmishra",
   },
 };
 
 export const workExperience: WorkExperienceItem[] = [
   {
-    role: "Full Stack Web Dev Intern",
+    role: "Full Stack Intern",
     org: "Digital Prospects Consulting",
     period: "2024",
     highlights: [
@@ -73,16 +81,25 @@ export const positionsOfResponsibility: PorItem[] = [
   {
     role: "Training and Placement Coordinator",
     org: "IIIT Bhagalpur",
-    period: "2024 — Present",
+    period: "2025 — Present",
     highlights: [
       "Managed placement operations for 300+ students across the batch.",
       "Drove a 15% improvement in average salary packages through structured employer outreach.",
     ],
   },
   {
+    role: "HackerRank Campus Crew",
+    org: "HackerRank",
+    period: "2025-Present",
+    highlights: [
+      "Conducted the first 24 hr hackathon (HackTopia) in my college with over 500+ participations.",
+      "Conducted the first 10 hr ideathon in my college with over 150+ participations."
+    ]
+  },
+  {
     role: "Student Mentor",
     org: "Adhyaay",
-    period: "2023 — 2024",
+    period: "2024 — 2025",
     highlights: [
       "Led a 6-member web development team building internal tools.",
       "Automated 50% of manual administrative tasks, freeing up mentor bandwidth for students.",
@@ -91,6 +108,14 @@ export const positionsOfResponsibility: PorItem[] = [
 ];
 
 export const projects: Project[] = [
+  {
+    title: "AsyncForge",
+    description:
+      "A fault-tolerant, horizontally scalable asynchronous AI task processing system built with Next.js, PostgreSQL, RabbitMQ, and Groq.",
+    tech: ["TypeScript", "PostgreSQL", "Prisma", "RabbitMQ", "Groq", "Docker", "Zod", "GitHub Actions"],
+    github: "https://github.com/abhijeetmishra2104/asyncForge",
+    live: "https://asyncforge.onrender.com",
+  },
   {
     title: "SonicScribe",
     description:
@@ -136,19 +161,48 @@ export const skillsMatrix: SkillCategory[] = [
   },
   {
     label: "Back-End",
-    skills: ["Node.js", "Flask", "Express", "Zod", "REST APIs"],
+    skills: ["Node.js", "Flask", "Express", "Zod", "REST APIs", "GraphQL", "WebSocket", "webRTC", "gRPC"],
   },
   {
     label: "Databases",
-    skills: ["PostgreSQL", "Prisma", "Redis", "MongoDB"],
+    skills: ["PostgreSQL","MySQL", "Prisma", "Redis", "MongoDB","RabbitMQ", "Apache Kafka"],
   },
   {
     label: "DevOps / Deployment",
-    skills: ["Docker", "GitHub Actions", "Vercel", "Cloudflare Workers"],
+    skills: ["Docker", "GitHub Actions", "Vercel", "Render", "Heroku", "AWS", "Cloudflare Workers"],
   },
   {
     label: "Languages",
     skills: ["TypeScript", "JavaScript", "Python", "Solidity", "C++"],
+  },
+  {
+    label: "System Design", 
+    skills: ["Vertical Scalling", "Horzontal Scaling", "Distributed Systems", "Message Queues", "Indexing & Sharding"]
+  }
+];
+
+export const achievements: Achievement[] = [
+  {
+    title: "500+ DSA Problems Solved",
+    description:
+      "Solved 500+ DSA problems across coding platforms (Codolio), with a focus on algorithm design and optimization in C++.",
+    date: "Ongoing",
+    tag: "Codolio",
+    link: { word: "Codolio", href: "https://codolio.com/profile/abhijeetmishra" },
+  },
+  {
+    title: "Jaipur Cybrathon 2026",
+    description:
+      "Secured fifth place at Jaipur Cybrathon 2026 and was shortlisted among the Top 15 teams in the institute's Smart India Hackathon (SIH) Internal Hackathon.",
+    date: "2026",
+    tag: "5th Place",
+  },
+  {
+    title: "Institute Hackathon & Ideathon Organizer",
+    description:
+      "Organized the institute's inaugural 24-hour Hackathon and 10-hour Ideathon, engaging 500+ participants and promoting campus-wide technical participation.",
+    date: "IIIT Bhagalpur",
+    tag: "Organizer",
   },
 ];
 
