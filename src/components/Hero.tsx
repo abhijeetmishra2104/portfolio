@@ -60,8 +60,16 @@ function StatCallout({
   return (
     <motion.div
       initial={{ opacity: 0, y: 24, rotate: rotate * 2 }}
-      animate={{ opacity: 1, y: 0, rotate }}
-      transition={{ duration: 0.7, delay, ease: "easeOut" }}
+      animate={{
+        opacity: 1,
+        y: [0, -8, 0],
+        rotate: [rotate - 1.5, rotate + 1.5, rotate - 1.5],
+      }}
+      transition={{
+        opacity: { duration: 0.7, delay, ease: "easeOut" },
+        y: { duration: 5, repeat: Infinity, ease: "easeInOut", delay: delay + 0.6 },
+        rotate: { duration: 6, repeat: Infinity, ease: "easeInOut", delay: delay + 0.6 },
+      }}
       style={{ top, left }}
       className="absolute hidden flex-col items-start sm:flex"
     >
@@ -111,25 +119,37 @@ export function Hero() {
             aria-hidden
             className="pointer-events-none absolute left-1/2 top-1/2 z-0 -translate-x-1/2 -translate-y-1/2 select-none whitespace-nowrap text-[26vw] font-black uppercase leading-none tracking-tighter"
             style={{
-              WebkitTextStroke: "1.5px rgba(0,0,0,0.08)",
-              color: "transparent",
+              WebkitTextStroke: "2px rgba(0,0,0,0.16)",
+              color: "rgba(0,0,0,0.035)",
             }}
           >
             {personalInfo.name.split(" ")[0]}
           </h1>
 
-          {/* Rotated marquee band slicing across the screen */}
-          <div className="absolute left-1/2 top-[38%] z-20 w-[160%] -translate-x-1/2 -translate-y-1/2 -rotate-[5deg] overflow-hidden border-y-2 border-black bg-black py-4 shadow-[0_12px_0_0_rgba(0,0,0,0.08)]">
-            <div className="flex w-max animate-marquee whitespace-nowrap">
-              {[0, 1].map((i) => (
-                <span
-                  key={i}
-                  className="px-4 text-3xl font-black uppercase tracking-tight text-[#ff5800] sm:text-5xl"
-                >
-                  {MARQUEE_TEXT.repeat(4)}
-                </span>
-              ))}
-            </div>
+          {/* Rotated marquee band, swinging like a pendulum.
+              Positioning (centering) lives on this outer div via Tailwind's
+              translate utilities. Framer Motion's `animate` writes directly
+              to the inline `transform` style, which would otherwise clobber
+              those translate classes — so rotation is isolated on the inner
+              motion.div instead, leaving this wrapper's transform untouched. */}
+          <div className="absolute left-1/2 top-[38%] z-20 w-[160%] -translate-x-1/2 -translate-y-1/2">
+            <motion.div
+              animate={{ rotate: [-5, -2, -5] }}
+              transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+              style={{ transformOrigin: "50% 50%" }}
+              className="overflow-hidden border-y-2 border-black bg-black py-4 shadow-[0_12px_0_0_rgba(0,0,0,0.08)]"
+            >
+              <div className="flex w-max animate-marquee whitespace-nowrap">
+                {[0, 1].map((i) => (
+                  <span
+                    key={i}
+                    className="px-4 text-3xl font-black uppercase tracking-tight text-[#ff5800] sm:text-5xl"
+                  >
+                    {MARQUEE_TEXT.repeat(4)}
+                  </span>
+                ))}
+              </div>
+            </motion.div>
           </div>
 
           <StatCallout {...STATS[0]} delay={0.2} />

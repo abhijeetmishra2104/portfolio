@@ -1,0 +1,27 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Orange background -->
+  <rect x="36" y="36" width="440" height="440" rx="110" fill="#ff5800" stroke="#111111" stroke-width="18"></rect>
+
+  <!-- Outer AM -->
+  <path d="
+      M120 372
+      L200 150
+      Q208 128 228 128
+      H284
+      Q304 128 312 150
+      L392 372
+    " stroke="#111111" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"></path>
+
+  <!-- Crossbar -->
+  <path d="M176 265 H336" stroke="#111111" stroke-width="24" stroke-linecap="round"></path>
+
+  <!-- Inner M valley -->
+  <path d="
+      M212 372
+      L256 238
+      L300 372
+    " stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"></path>
+
+  <!-- Bottom accent -->
+  <rect x="184" y="394" width="144" height="20" rx="10" fill="#111111"></rect>
+</svg>

@@ -18,6 +18,9 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  icons: {
+    icon: "/logo.svg",
+  },
   title: `${personalInfo.name} — Full-Stack Engineer & Web3 Developer`,
   description: personalInfo.bio,
   metadataBase: new URL("https://abhijeetmishra.dev"),

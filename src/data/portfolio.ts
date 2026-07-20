@@ -77,9 +77,9 @@ export const workExperience: WorkExperienceItem[] = [
     org: "Digital Prospects Consulting",
     period: "2024",
     highlights: [
-      "Integrated Redis caching into the API layer, accelerating average response times by 45%.",
-      "Maintained 99.9% backend uptime across production services.",
-      "Collaborated across the stack to ship reliable, performant features under real client constraints.",
+      "Developed and optimized backend services using Node.js, Express.js, MySQL, and Redis.",
+      "Built REST APIs, managed database interactions, and integrated backend services with frontend modules.",
+      "Improved application performance, collaborated using Git workflows, and contributed to production-ready web applications.",
     ],
   },
 ];
@@ -311,7 +311,7 @@ export const certifications: Certification[] = [
   },
   {
     title: "Full-Stack Developer — 100xdevs",
-    link: "https://drive.google.com/file/d/1mmb4kZmCirU6IDLLtnATX9gU-4EgESXX/view",
+    link: "https://drive.google.com/file/d/1VpmOTUYDzYc5uIiUp6V6aMtG8q1DeGJo/view?usp=sharing",
     image: "/certifications/100xdevs.png",
   },
   {
@@ -320,7 +320,7 @@ export const certifications: Certification[] = [
     image: "/certifications/llm.png",
   },
   {
-    title: "Additional Certification 2",
+    title: "Introduction to Cyber Security",
     link: "https://drive.google.com/file/d/1mmb4kZmCirU6IDLLtnATX9gU-4EgESXX/view",
     image: "/certifications/cyber-security.png",
   },

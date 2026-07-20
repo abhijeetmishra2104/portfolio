@@ -117,18 +117,141 @@ function TimelineCard({ entry, index }: { entry: TimelineEntry; index: number })
   );
 }
 
+// ---------------------------------------------------------------------------
+// Ambient decorative shapes — small abstract marks in the margins that fade
+// in and back out as the user scrolls past their assigned position. Purely
+// decorative: aria-hidden, no interaction, sits behind the cards (low z).
+// ---------------------------------------------------------------------------
+
+type ShapeKind = "ring" | "dashedRing" | "cross" | "diamond" | "triangle";
+
+interface ShapeConfig {
+  kind: ShapeKind;
+  side: "left" | "right";
+  topFraction: number; // 0–1 position along the total scroll track
+  offset: string; // horizontal offset from the margin edge
+  size: number;
+}
+
+const SHAPES: ShapeConfig[] = [
+  { kind: "ring", side: "left", topFraction: 0.04, offset: "4%", size: 160 },
+  { kind: "cross", side: "right", topFraction: 0.11, offset: "6%", size: 100 },
+  { kind: "diamond", side: "left", topFraction: 0.19, offset: "8%", size: 90 },
+  { kind: "dashedRing", side: "right", topFraction: 0.27, offset: "2%", size: 190 },
+  { kind: "triangle", side: "left", topFraction: 0.35, offset: "5%", size: 120 },
+  { kind: "ring", side: "right", topFraction: 0.43, offset: "9%", size: 110 },
+  { kind: "cross", side: "left", topFraction: 0.51, offset: "3%", size: 80 },
+  { kind: "diamond", side: "right", topFraction: 0.58, offset: "7%", size: 130 },
+  { kind: "dashedRing", side: "left", topFraction: 0.66, offset: "4%", size: 170 },
+  { kind: "triangle", side: "right", topFraction: 0.74, offset: "6%", size: 100 },
+  { kind: "ring", side: "left", topFraction: 0.82, offset: "8%", size: 140 },
+  { kind: "cross", side: "right", topFraction: 0.89, offset: "3%", size: 90 },
+  { kind: "diamond", side: "left", topFraction: 0.95, offset: "5%", size: 110 },
+  { kind: "dashedRing", side: "right", topFraction: 0.99, offset: "5%", size: 150 },
+];
+
+function ShapeGlyph({ kind, size }: { kind: ShapeKind; size: number }) {
+  const fill = "#ff5800";
+  switch (kind) {
+    case "ring":
+      return (
+        <svg width={size} height={size} viewBox="0 0 40 40">
+          <circle cx="20" cy="20" r="17" fill={fill} />
+        </svg>
+      );
+    case "dashedRing":
+      return (
+        <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
+          <circle cx="20" cy="20" r="15" fill={fill} />
+          <circle cx="20" cy="20" r="19" stroke={fill} strokeWidth="2.5" strokeDasharray="5 6" />
+        </svg>
+      );
+    case "cross":
+      return (
+        <svg width={size} height={size} viewBox="0 0 40 40">
+          <path d="M17 2H23V17H38V23H23V38H17V23H2V17H17V2Z" fill="black" />
+        </svg>
+      );
+    case "diamond":
+      return (
+        <svg width={size} height={size} viewBox="0 0 40 40">
+          <rect x="9" y="9" width="22" height="22" fill={fill} transform="rotate(45 20 20)" />
+        </svg>
+      );
+    case "triangle":
+      return (
+        <svg width={size} height={size} viewBox="0 0 40 40">
+          <path d="M20 4L37 34H3L20 4Z" fill="black" />
+        </svg>
+      );
+  }
+}
+
+function AmbientShape({
+  config,
+  scrollYProgress,
+}: {
+  config: ShapeConfig;
+  scrollYProgress: MotionValue<number>;
+}) {
+  const { kind, side, topFraction, offset, size } = config;
+
+  // Fade in, hold for a good stretch, fade out — a wide window around this
+  // shape's assigned point in the scroll track, clamped so it never goes
+  // negative or past 1 for shapes near the very start/end.
+  const window = 0.16;
+  const start = Math.max(0, topFraction - window);
+  const peakIn = Math.max(0, topFraction - window * 0.55);
+  const peakOut = Math.min(1, topFraction + window * 0.55);
+  const end = Math.min(1, topFraction + window);
+
+  const opacity = useTransform(
+    scrollYProgress,
+    [start, peakIn, peakOut, end],
+    [0, 1, 1, 0]
+  );
+  const scale = useTransform(scrollYProgress, [start, peakIn, end], [0.6, 1, 0.6]);
+  const rotate = useTransform(scrollYProgress, [start, end], [0, 40]);
+
+  return (
+    <motion.div
+      aria-hidden
+      style={{
+        opacity,
+        scale,
+        rotate,
+        top: `${topFraction * 100}%`,
+        [side]: offset,
+      }}
+      className="pointer-events-none absolute z-0"
+    >
+      <ShapeGlyph kind={kind} size={size} />
+    </motion.div>
+  );
+}
+
+function AmbientShapes({ scrollYProgress }: { scrollYProgress: MotionValue<number> }) {
+  return (
+    <>
+      {SHAPES.map((config, i) => (
+        <AmbientShape key={i} config={config} scrollYProgress={scrollYProgress} />
+      ))}
+    </>
+  );
+}
+
 export function ExperienceTimeline() {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
-  target: ref,
-  offset: ["start 85%", "end end"],
-});
+    target: ref,
+    offset: ["start 85%", "end end"],
+  });
 
   return (
     <section id="experience" className="relative w-full bg-[#f5f4f3] px-4 text-black">
       <div className="mx-auto max-w-2xl pb-16 pt-28 text-center sm:pt-36">
         <span className="font-mono text-xs uppercase tracking-[0.3em] text-[#ff5800]">
-          Experience &amp; Leadership
+          02 Experience &amp; Leadership
         </span>
         <h2 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">
           Where the work happened.
@@ -136,16 +259,21 @@ export function ExperienceTimeline() {
         <p className="mt-4 text-base text-black/50">Scroll to follow the line.</p>
       </div>
 
-      {/* Desktop: scroll-linked curve + alternating cards */}
+      {/* Desktop: full-width scroll-tracked wrapper, giving the ambient
+          shapes room in the margins outside the centered timeline column. */}
       <div
         ref={ref}
-        className="relative mx-auto hidden max-w-3xl md:block"
+        className="relative mx-auto hidden md:block"
         style={{ height: `${count * 100}vh` }}
       >
-        <CurveLine scrollYProgress={scrollYProgress} />
-        {timeline.map((entry, index) => (
-          <TimelineCard key={entry.role} entry={entry} index={index} />
-        ))}
+        <AmbientShapes scrollYProgress={scrollYProgress} />
+
+        <div className="relative mx-auto max-w-3xl" style={{ height: "100%" }}>
+          <CurveLine scrollYProgress={scrollYProgress} />
+          {timeline.map((entry, index) => (
+            <TimelineCard key={entry.role} entry={entry} index={index} />
+          ))}
+        </div>
       </div>
 
       {/* Mobile: simple stacked cards, no curve, no oversized scroll zone */}
