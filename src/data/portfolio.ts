@@ -15,35 +15,55 @@ export interface Project {
 
 export interface Certification {
   title: string;
+  issuer: string;
+  year: string;
   link: string;
   image: string; // path under /public, e.g. "/certifications/csa.png"
 }
 
 export interface Achievement {
   title: string;
+  /** The headline figure, pulled out and set large. */
+  metric?: string;
   description: string;
   date: string;
   tag?: string;
   link?: { word: string; href: string };
 }
 
-export interface WorkExperienceItem {
+interface TimelineItemBase {
   role: string;
   org: string;
+  /** Human-readable span, rendered as-is. */
   period: string;
+  /** Machine-readable start, "YYYY-MM". Drives the time axis and duration. */
+  start: string;
+  /** Machine-readable end, "YYYY-MM". Omit for an ongoing role. */
+  end?: string;
   highlights: string[];
 }
 
-export interface PorItem {
-  role: string;
-  org: string;
-  period: string;
-  highlights: string[];
-}
+export type WorkExperienceItem = TimelineItemBase;
+export type PorItem = TimelineItemBase;
+
+/**
+ * Reference point for "Present". Durations and the axis are measured against
+ * this rather than `new Date()` — a live clock would differ between the
+ * statically-built HTML and the client render, producing a hydration
+ * mismatch. Bump it when the resume is next refreshed.
+ */
+export const AS_OF = "2026-08";
 
 export interface Skill {
   name: string;
-  logo: string; // path under /public, e.g. "/skills/react.svg"
+  /** Path under /public, e.g. "/skills/react.svg". */
+  logo?: string;
+  /**
+   * Fallback for skills that are concepts rather than products and so have no
+   * brand mark of their own — the key of a lucide icon, resolved to a
+   * component in SkillMatrix. Every skill carries a `logo` or an `icon`.
+   */
+  icon?: string;
 }
 
 export interface SkillCategory {
@@ -51,18 +71,39 @@ export interface SkillCategory {
   skills: Skill[];
 }
 
+// The About block reads as a body paragraph plus a closing statement. Both are
+// declared here and `bio` is composed from them, so the page copy and the
+// <meta description> can never drift apart.
+const aboutBody =
+  "I'm currently pursuing a Bachelor of Technology in Electronics and Communication Engineering at the Indian Institute of Information Technology, Bhagalpur, maintaining a CGPA of 8.93/10.00. My work sits at the intersection of full-stack engineering, decentralized systems, and the infrastructure that holds it all together.";
+
+const aboutLead =
+  "I like building things that are fast, reliable, and a little bit trustless.";
+
+/** Phrases lifted out of the body paragraph with a marker highlight. */
+const aboutHighlights = [
+  "Indian Institute of Information Technology, Bhagalpur",
+  "8.93/10.00",
+  "full-stack engineering",
+  "decentralized systems",
+  "infrastructure that holds it all together",
+];
+
 export const personalInfo = {
   name: "Abhijeet Mishra",
   tagline: "Bridging Full-Stack Engineering, Web3, and Systems Architecture.",
   email: "abhijeetmishra2104@gmail.com",
   phone: "+91 6205497035",
   image: "/DSC05557.JPG",
-  bio: "I'm currently pursuing a Bachelor of Technology in Electronics and Communication Engineering at the Indian Institute of Information Technology, Bhagalpur, maintaining a CGPA of 8.93/10.00. My work sits at the intersection of full-stack engineering, decentralized systems, and the infrastructure that holds it all together — I like building things that are fast, reliable, and a little bit trustless.",
+  bio: `${aboutBody} ${aboutLead}`,
+  about: { body: aboutBody, lead: aboutLead, highlights: aboutHighlights },
   education: {
     institution: "Indian Institute of Information Technology, Bhagalpur",
     degree: "B.Tech in Electronics and Communication Engineering",
     cgpa: "8.93/10.00",
   },
+  resume:
+    "https://drive.google.com/file/d/1-RpBoxXxWQMO_JelOvgR_6RWNT5a4eq4/view?usp=sharing",
   socials: {
     github: "https://github.com/abhijeetmishra2104",
     linkedin: "https://www.linkedin.com/in/abhijeet-mishra-abhi2104/",
@@ -73,48 +114,92 @@ export const personalInfo = {
 
 export const workExperience: WorkExperienceItem[] = [
   {
-    role: "Full Stack Intern",
-    org: "Digital Prospects Consulting",
-    period: "2024",
+    role: "Full Stack Developer",
+    org: "Lean Protocol (Remote)",
+    period: "Aug 2026 — Present",
+    start: "2026-08",
     highlights: [
-      "Developed and optimized backend services using Node.js, Express.js, MySQL, and Redis.",
-      "Built REST APIs, managed database interactions, and integrated backend services with frontend modules.",
-      "Improved application performance, collaborated using Git workflows, and contributed to production-ready web applications.",
+      "Architected a GLP-1 obesity-management healthcare platform — 4 production apps (React Native for patients and physicians, Next.js dashboards for nutritionists and admins) on a Node.js/TypeScript modular monolith, as 1 of 2 engineers.",
+      "Modeled 6 longitudinal clinical domains in PostgreSQL, retaining 100% of history through immutable writes and audit logging.",
+      "Secured 4 role-based access tiers with centralized auth and validation, Cloudflare R2 storage, and Redis-cached sessions.",
+      "Consolidated all 4 apps into one Turborepo/pnpm monorepo — shared types, schemas, and API contracts shipped via Docker and GitHub Actions CI/CD.",
+    ],
+  },
+  {
+    role: "Full Stack Web Development Intern",
+    org: "Digital Prospects Consulting (Remote)",
+    period: "May 2025 — Jul 2025",
+    start: "2025-05",
+    end: "2025-07",
+    highlights: [
+      "Optimized REST API endpoints in Node.js and Express.js backed by MySQL and Redis caching, cutting average latency 45% and sustaining 99.9% uptime in production.",
+      "Hardened release quality through peer code reviews and a defined Git branching strategy, resolving critical production crashes and reducing integration issues 15%.",
     ],
   },
 ];
 
 export const positionsOfResponsibility: PorItem[] = [
   {
-    role: "Training and Placement Coordinator",
+    role: "Training and Placement Coordinator, Batch '27",
     org: "IIIT Bhagalpur",
-    period: "2025 — Present",
+    period: "Jan 2025 — Present",
+    start: "2025-01",
     highlights: [
-      "Managed placement operations for 300+ students across the batch.",
-      "Drove a 15% improvement in average salary packages through structured employer outreach.",
+      "Coordinated placement activities for 300+ students across the batch.",
+      "Drove a 20% increase in placement rate and a 15% improvement in average package through structured employer outreach.",
     ],
   },
   {
     role: "HackerRank Campus Crew",
     org: "HackerRank",
-    period: "2025-Present",
+    period: "2025 — Present",
+    start: "2025-01",
     highlights: [
       "Conducted the first 24 hr hackathon (HackTopia) in my college with over 500+ participations.",
       "Conducted the first 10 hr ideathon in my college with over 150+ participations."
     ]
   },
   {
-    role: "Student Mentor",
-    org: "Adhyaay",
-    period: "2024 — 2025",
+    role: "Student Mentor & Web Team Lead",
+    org: "Adhyaay, IIIT Bhagalpur",
+    period: "Aug 2024 — Apr 2025",
+    start: "2024-08",
+    end: "2025-04",
     highlights: [
-      "Led a 6-member web development team building internal tools.",
-      "Automated 50% of manual administrative tasks, freeing up mentor bandwidth for students.",
+      "Led a 6-member web development team and mentored 20+ students.",
+      "Cut administrative effort 30% through internal tooling, while lifting engagement 30%.",
     ],
   },
 ];
 
 export const projects: Project[] = [
+  {
+    title: "InkSight — AI Exam Answer Grader",
+    description:
+      "Upload a question paper and a handwritten answer sheet; InkSight extracts every question in printed order, reads the handwriting, maps each answer to its question, grades it, and highlights the exact region of the sheet where that answer was written. Geometry is computed in code from line-level bounding boxes, never asked of the model.",
+    tech: ["Next.js 16", "TypeScript", "Tailwind v4", "Google Gemini", "Zustand", "pdf.js", "Vercel"],
+    github: "https://github.com/abhijeetmishra2104/InkSight",
+    live: "https://inksight-sand.vercel.app/",
+    image: "/projects/inksight.png"
+  },
+  {
+    title: "VitalSense — Patient Vitals Monitor",
+    description:
+      "A multi-parameter bedside monitor: ECG, SpO₂ and temperature streamed over WebSocket into a server-side DSP pipeline (bandpass, notch, Pan-Tompkins) validated against the cardiologist-annotated MIT-BIH database at 98.7% sensitivity and PPV. When data stops arriving, the numbers are withdrawn rather than held.",
+    tech: ["Node.js", "WebSockets", "Python", "NumPy / SciPy", "PostgreSQL", "ESP32", "Canvas", "Docker"],
+    github: "https://github.com/abhijeetmishra2104/vitalSense",
+    live: "#",
+    image: "/projects/vitalsense.jpg"
+  },
+  {
+    title: "Sidekick AI — Self-Evaluating Agent",
+    description:
+      "An autonomous AI co-worker that takes a request and a success criterion, then loops: plan → use real tools → answer → grade itself against your criterion → retry with feedback until it passes. A LangGraph state machine pairs a worker LLM with a separate structured-output evaluator, bounded by attempt and recursion caps.",
+    tech: ["Python", "LangGraph", "LangChain", "Gemini", "Playwright", "Gradio", "Notion API"],
+    github: "https://github.com/abhijeetmishra2104/sideKickAI",
+    live: "#",
+    image: "/projects/sidekickai.png"
+  },
   {
     title: "AsyncForge",
     description:
@@ -191,6 +276,9 @@ export const skillsMatrix: SkillCategory[] = [
       { name: "JavaScript", logo: "/skills/javascript.png" },
       { name: "Tailwind CSS", logo: "/skills/tailwind.png" },
       { name: "Framer Motion", logo: "/skills/framer.png" },
+      { name: "React Native", logo: "/skills/reactnative.svg" },
+      { name: "Turborepo", logo: "/skills/turborepo.svg" },
+      { name: "pnpm", logo: "/skills/pnpm.svg" },
     ],
   },
   {
@@ -206,6 +294,7 @@ export const skillsMatrix: SkillCategory[] = [
       { name: "WebSockets", logo: "/skills/websocket.png" },
       { name: "WebRTC", logo: "/skills/webrtc.png" },
       { name: "gRPC", logo: "/skills/grpc.png" },
+      { name: "Socket.IO", logo: "/skills/socketio.svg" },
       { name: "Zod", logo: "/skills/zod.png" },
     ],
   },
@@ -219,10 +308,12 @@ export const skillsMatrix: SkillCategory[] = [
       { name: "Prisma", logo: "/skills/prisma.png" },
       { name: "RabbitMQ", logo: "/skills/rabbitmq.png" },
       { name: "Apache Kafka", logo: "/skills/kafka.png" },
+      { name: "Cassandra", logo: "/skills/cassandra.svg" },
+      { name: "DynamoDB", logo: "/skills/dynamodb.svg" },
     ],
   },
   {
-    label: "DevOps / Deployment",
+    label: "DevOps & Cloud",
     skills: [
       { name: "Docker", logo: "/skills/docker.png" },
       { name: "GitHub Actions", logo: "/skills/githubactions.png" },
@@ -234,6 +325,10 @@ export const skillsMatrix: SkillCategory[] = [
       { name: "AWS", logo: "/skills/aws.svg" },
       { name: "Cloudflare CDN", logo: "/skills/cloudflare.png" },
       { name: "npm Packages", logo: "/skills/npm.webp" },
+      { name: "Kubernetes", logo: "/skills/kubernetes.svg" },
+      { name: "Prometheus", logo: "/skills/prometheus.svg" },
+      { name: "Grafana", logo: "/skills/grafana.svg" },
+      { name: "Cloudflare R2", logo: "/skills/cloudflare.png" },
     ],
   },
   {
@@ -248,19 +343,35 @@ export const skillsMatrix: SkillCategory[] = [
     ],
   },
   {
-    label: "System Design",
+    label: "AI / LLM",
+    skills: [
+      { name: "LangChain", logo: "/skills/langchain.svg" },
+      { name: "OpenAI Whisper API", logo: "/skills/openai.svg" },
+      { name: "LLM & NLP Integration", icon: "BrainCircuit" },
+    ],
+  },
+  {
+    label: "System Design & Architecture",
     skills: [
       { name: "Distributed Systems", logo: "/skills/distributedsystems.png" },
       { name: "Horizontal Scaling", logo: "/skills/horizontal.jpg" },
       { name: "Vertical Scaling", logo: "/skills/vertical.png" },
       { name: "Message Queues", logo: "/skills/messagequeue.png" },
+      { name: "Event-Driven Architecture", icon: "Zap" },
+      { name: "Clean Architecture", icon: "Layers" },
+      { name: "Modular Monoliths", icon: "Boxes" },
+      { name: "Schema Design", icon: "Table2" },
+      { name: "Indexing", icon: "ListOrdered" },
+      { name: "Sharding", icon: "Split" },
+      { name: "Observability", icon: "Activity" },
     ],
   },
 ];
 
 export const achievements: Achievement[] = [
   {
-    title: "500+ DSA Problems Solved",
+    title: "DSA Problems Solved",
+    metric: "500+",
     description:
       "Solved 500+ DSA problems across coding platforms (Codolio), with a focus on algorithm design and optimization in C++.",
     date: "Ongoing",
@@ -269,6 +380,7 @@ export const achievements: Achievement[] = [
   },
   {
     title: "Jaipur Cybrathon 2026",
+    metric: "5th",
     description:
       "Secured fifth place at Jaipur Cybrathon 2026 and was shortlisted among the Top 15 teams in the institute's Smart India Hackathon (SIH) Internal Hackathon.",
     date: "2026",
@@ -276,6 +388,7 @@ export const achievements: Achievement[] = [
   },
   {
     title: "Institute Hackathon & Ideathon Organizer",
+    metric: "500+",
     description:
       "Organized the institute's inaugural 24-hour Hackathon and 10-hour Ideathon, engaging 500+ participants and promoting campus-wide technical participation.",
     date: "IIIT Bhagalpur",
@@ -286,41 +399,57 @@ export const achievements: Achievement[] = [
 export const certifications: Certification[] = [
   {
     title: "ServiceNow Certified System Administrator (CSA)",
+    issuer: "ServiceNow",
+    year: "2026",
     link: "https://www.credly.com/badges/55e500b4-1c0f-4655-9417-e4cf9c886c44/linked_in_profile",
     image: "/certifications/CSA.png",
   },
   {
     title: "ServiceNow Certified Application Developer (CAD)",
+    issuer: "ServiceNow",
+    year: "2026",
     link: "https://www.credly.com/badges/f188e150-137c-4442-8c2f-9c0fa832ac00/linked_in_profile",
     image: "/certifications/CAD.png",
   },
   {
     title: "Cyfrin Updraft: Foundry Fundamentals",
+    issuer: "Cyfrin Updraft",
+    year: "2026",
     link: "https://profiles.cyfrin.io/u/abhijeetmishra2104/achievements/foundry",
     image: "/certifications/foundry-fundamentals.webp",
   },
   {
     title: "Cyfrin Updraft: Solidity Smart Contract Dev",
+    issuer: "Cyfrin Updraft",
+    year: "2026",
     link: "https://profiles.cyfrin.io/u/abhijeetmishra2104/achievements/solidity",
     image: "/certifications/solidity-101.webp",
   },
   {
     title: "Cyfrin Updraft: Blockchain Basics",
+    issuer: "Cyfrin Updraft",
+    year: "2026",
     link: "https://profiles.cyfrin.io/u/abhijeetmishra2104/achievements/blockchain-basics",
     image: "/certifications/blockchain-basics.webp",
   },
   {
     title: "Full-Stack Developer — 100xdevs",
+    issuer: "100xdevs",
+    year: "2024",
     link: "https://drive.google.com/file/d/1VpmOTUYDzYc5uIiUp6V6aMtG8q1DeGJo/view?usp=sharing",
     image: "/certifications/100xdevs.png",
   },
   {
     title: "Introduction to Large Language Models",
+    issuer: "IBM SkillsBuild",
+    year: "2026",
     link: "https://drive.google.com/file/d/1LDuytZZwxxQOKRpNKw3ZAMuQs3VM6vBn/view",
     image: "/certifications/llm.png",
   },
   {
     title: "Introduction to Cyber Security",
+    issuer: "Cisco Netacad",
+    year: "2025",
     link: "https://drive.google.com/file/d/1mmb4kZmCirU6IDLLtnATX9gU-4EgESXX/view",
     image: "/certifications/cyber-security.png",
   },

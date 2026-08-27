@@ -1,10 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Home, User, Briefcase, Award, FolderGit2, Mail, Menu, X } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-import { cn } from "@/lib/utils";
+import {
+  motion,
+  AnimatePresence,
+  useMotionValueEvent,
+  useScroll,
+} from "framer-motion";
 import { personalInfo } from "@/data/portfolio";
 
 const NavLink = ({
@@ -18,15 +22,33 @@ const NavLink = ({
 }) => (
   <Link
     href={href}
-    className="group flex items-center gap-1.5 whitespace-nowrap text-sm font-medium text-[#f5f4f3] transition-colors hover:scale-110"
+    className="group flex items-center gap-1.5 whitespace-nowrap rounded-md text-sm font-semibold text-ink transition-transform duration-fast ease-out hover:-translate-y-0.5"
   >
     <Icon className="h-4 w-4 opacity-70 group-hover:opacity-100" />
     <span>{label}</span>
   </Link>
 );
 
-export function NotchNavbar({ className, ...props }: React.HTMLAttributes<HTMLElement>) {
+export function NotchNavbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  // The bar is fixed, so it sits on top of whatever is beneath it — the hero's
+  // top row of nodes, section headings, the first line of a card. It retracts
+  // as soon as you move down the page and comes back the moment you scroll
+  // back up, so it is never covering content you are reading.
+  const [hidden, setHidden] = useState(false);
+  const { scrollY } = useScroll();
+
+  useMotionValueEvent(scrollY, "change", (y) => {
+    const previous = scrollY.getPrevious() ?? 0;
+    if (y > previous && y > 96) setHidden(true);
+    else if (y < previous) setHidden(false);
+  });
+
+  // A retracted bar must not leave its menu hanging in mid-air.
+  useEffect(() => {
+    if (hidden) setIsMobileMenuOpen(false);
+  }, [hidden]);
 
   const items = {
     left: [
@@ -47,9 +69,13 @@ export function NotchNavbar({ className, ...props }: React.HTMLAttributes<HTMLEl
 
   return (
     <>
-      <header className={cn("fixed top-0 inset-x-0 z-50 flex h-16 px-0", className)} {...props}>
+      <motion.header
+        animate={{ y: hidden ? "-115%" : "0%" }}
+        transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+        className="fixed inset-x-0 top-0 z-50 flex h-16 px-0"
+      >
         {/* Left Side Bar */}
-        <div className="relative z-20 h-10 min-w-0 flex-1 bg-[#ff5800]">
+        <div className="relative z-20 h-10 min-w-0 flex-1 bg-brand">
           <svg className="absolute inset-0 h-full w-full" preserveAspectRatio="none">
             <line x1="0" y1="39.5" x2="100%" y2="39.5" stroke="black" strokeOpacity={0.06} strokeWidth={0.5} />
             <line x1="0" y1="36.5" x2="100%" y2="36.5" stroke="black" strokeOpacity={0.06} strokeWidth={0.5} />
@@ -61,7 +87,7 @@ export function NotchNavbar({ className, ...props }: React.HTMLAttributes<HTMLEl
           {/* Left Corner */}
           <div className="relative h-full w-[50px] shrink-0">
             <div
-              className="absolute inset-0 bg-[#ff5800]"
+              className="absolute inset-0 bg-brand"
               style={{ clipPath: "path('M0 0 H50 V64 C25 64 25 40 0 40 Z')" }}
             />
             <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 50 64">
@@ -72,7 +98,7 @@ export function NotchNavbar({ className, ...props }: React.HTMLAttributes<HTMLEl
 
           {/* Center Slice */}
           <div className="relative -ml-px h-full min-w-0 flex-1">
-            <div className="absolute inset-0 bg-[#ff5800]">
+            <div className="absolute inset-0 bg-brand">
               <svg className="pointer-events-none absolute inset-0 h-full w-full" preserveAspectRatio="none">
                 <line x1="0" y1="63.5" x2="100%" y2="63.5" stroke="black" strokeOpacity={0.06} strokeWidth={0.5} />
                 <line x1="0" y1="60.5" x2="100%" y2="60.5" stroke="black" strokeOpacity={0.06} strokeWidth={0.5} />
@@ -89,7 +115,7 @@ export function NotchNavbar({ className, ...props }: React.HTMLAttributes<HTMLEl
 
               {/* Mobile Menu Button */}
               <button
-                className="mb-1 p-1 text-black/60 transition-colors hover:text-[#f5f4f3] md:hidden"
+                className="mb-1 rounded-md p-1 text-ink transition-opacity duration-fast hover:opacity-70 md:hidden"
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                 aria-label="Toggle menu"
               >
@@ -100,9 +126,9 @@ export function NotchNavbar({ className, ...props }: React.HTMLAttributes<HTMLEl
               <div className="mx-2 mt-1 flex shrink-0 justify-center md:mx-4">
                 <Link
                   href="#home"
-                  className="group relative flex h-8 w-8 items-center justify-center rounded-full border border-black/10 bg-white transition-transform hover:scale-105"
+                  className="group relative flex h-8 w-8 items-center justify-center rounded-full border border-rule bg-white transition-transform hover:scale-105"
                 >
-                  <span className="font-mono text-xs font-bold text-[#ff5800]">{initials}</span>
+                  <span className="font-mono text-xs font-bold text-brand-text">{initials}</span>
                 </Link>
               </div>
 
@@ -111,10 +137,10 @@ export function NotchNavbar({ className, ...props }: React.HTMLAttributes<HTMLEl
                 {items.right.map((item) => (
                   <NavLink key={item.label} {...item} />
                 ))}
-                <div className="flex shrink-0 items-center gap-4 border-l border-black/10 pl-4">
+                <div className="flex shrink-0 items-center gap-4 border-l border-rule pl-4">
                   <a
                     href="#contact"
-                    className="whitespace-nowrap rounded-2xl bg-[#f5f4f3] px-3 py-1.5 text-sm font-medium text-[#ff5800] shadow-sm shadow-[#ff5800]/20 transition-colors hover:bg-[#d8d8d7]"
+                    className="whitespace-nowrap rounded-2xl bg-surface px-3 py-1.5 text-sm font-semibold text-brand-text shadow-sm transition-colors duration-fast hover:bg-white"
                   >
                     Get in touch
                   </a>
@@ -125,7 +151,7 @@ export function NotchNavbar({ className, ...props }: React.HTMLAttributes<HTMLEl
           {/* Right Corner */}
           <div className="relative -ml-px h-full w-[50px] shrink-0">
             <div
-              className="absolute inset-0 bg-[#ff5800]"
+              className="absolute inset-0 bg-brand"
               style={{ clipPath: "path('M0 0 H50 V40 C25 40 25 64 0 64 Z')" }}
             />
             <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 50 64">
@@ -136,13 +162,13 @@ export function NotchNavbar({ className, ...props }: React.HTMLAttributes<HTMLEl
         </div>
 
         {/* Right Side Bar */}
-        <div className="relative z-20 -ml-px h-10 min-w-0 flex-1 bg-[#ff5800]">
+        <div className="relative z-20 -ml-px h-10 min-w-0 flex-1 bg-brand">
           <svg className="absolute inset-0 h-full w-full" preserveAspectRatio="none">
             <line x1="0" y1="39.5" x2="100%" y2="39.5" stroke="black" strokeOpacity={0.06} strokeWidth={0.5} />
             <line x1="0" y1="36.5" x2="100%" y2="36.5" stroke="black" strokeOpacity={0.06} strokeWidth={0.5} />
           </svg>
         </div>
-      </header>
+      </motion.header>
 
       {/* Mobile Menu Overlay */}
       <AnimatePresence>
@@ -152,26 +178,26 @@ export function NotchNavbar({ className, ...props }: React.HTMLAttributes<HTMLEl
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-x-0 top-16 z-40 border-b border-black/10 bg-[#f5f4f3] p-4 shadow-lg md:hidden"
+            className="fixed inset-x-0 top-16 z-40 border-b-2 border-ink bg-surface p-4 shadow-lg md:hidden"
           >
             <nav className="flex flex-col gap-2">
               {[...items.left, ...items.right].map((item) => (
                 <Link
                   key={item.label}
                   href={item.href}
-                  className="flex items-center gap-3 rounded-lg p-3 transition-colors hover:bg-black/5"
+                  className="flex items-center gap-3 rounded-lg p-3 transition-colors hover:bg-ink/5"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
-                  <item.icon className="h-5 w-5 text-black/60" />
-                  <span className="font-medium text-black/80">{item.label}</span>
+                  <item.icon className="h-5 w-5 text-ink-muted" />
+                  <span className="font-medium text-ink">{item.label}</span>
                 </Link>
               ))}
 
-              <div className="my-2 h-px bg-black/10" />
+              <div className="my-2 h-px bg-rule" />
 
               <a
                 href="#contact"
-                className="mt-2 flex items-center justify-center gap-2 rounded-lg bg-[#f5f4f3] p-3 font-medium text-[#ff5800]"
+                className="mt-2 flex items-center justify-center gap-2 rounded-lg border-2 border-ink bg-surface p-3 font-semibold text-brand-text"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 <Mail className="h-4 w-4" />

@@ -1,4 +1,3 @@
-import { AtmosphereBackground } from "../components/AtmosphereBackground";
 import { NotchNavbar } from "../components/NotchNavbar";
 import { Hero } from "../components/Hero";
 import { About } from "../components/About";
@@ -12,8 +11,7 @@ import { ExperienceTimeline } from "@/components/ExperienceTimeline";
 
 export default function Home() {
   return (
-    <main className="relative">
-      <AtmosphereBackground />
+    <main id="main" className="relative">
       <NotchNavbar />
       <Hero />
       <About />
