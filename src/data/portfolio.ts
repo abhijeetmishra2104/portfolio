@@ -59,9 +59,9 @@ export interface Skill {
   /** Path under /public, e.g. "/skills/react.svg". */
   logo?: string;
   /**
-   * Fallback for skills that are concepts rather than products and so have no
-   * brand mark of their own — the key of a lucide icon, resolved to a
-   * component in SkillMatrix. Every skill carries a `logo` or an `icon`.
+   * Fallback for skills with no brand mark to show — concepts, and the odd
+   * product that publishes no usable logo — the key of a lucide icon, resolved
+   * to a component in SkillMatrix. Every skill carries a `logo` or an `icon`.
    */
   icon?: string;
 }
@@ -173,6 +173,15 @@ export const positionsOfResponsibility: PorItem[] = [
 ];
 
 export const projects: Project[] = [
+  {
+    title: "Recoup — AI Revenue Recovery Agent",
+    description:
+      "Merchants lose 8–15% of attempted revenue to soft declines, abandoned checkouts, lapsed mandates and overdue invoices. Recoup opens a case per failure, diagnoses why the money didn't land, scores what is recoverable, and runs a bounded recovery loop against live Razorpay test mode. The model classifies, ranks a closed set of strategies and fills message slots — it holds no tool, no database handle and no network, so only deterministic code behind 19 policy checks can move money, and every rupee claimed is traced to the action that earned it.",
+    tech: ["Next.js 15", "TypeScript", "PostgreSQL", "Prisma", "Redis", "BullMQ", "Claude Opus 5", "Razorpay API", "Docker"],
+    github: "https://github.com/abhijeetmishra2104/Recoup-AI",
+    live: "#",
+    image: "/projects/recoup.png"
+  },
   {
     title: "InkSight — AI Exam Answer Grader",
     description:
@@ -289,6 +298,7 @@ export const skillsMatrix: SkillCategory[] = [
       { name: "Flask", logo: "/skills/flask.png" },
       { name: "Cloudflare Workers", logo: "/skills/cloudflare.png" },
       { name: "REST APIs", logo: "/skills/restapi.png" },
+      { name: "Razorpay API", logo: "/skills/razorpay.svg" },
       { name: "GraphQL", logo: "/skills/graphql.webp" },
       { name: "JWT", logo: "/skills/jwt.jpeg" },
       { name: "WebSockets", logo: "/skills/websocket.png" },
@@ -307,6 +317,7 @@ export const skillsMatrix: SkillCategory[] = [
       { name: "Redis", logo: "/skills/redis.png" },
       { name: "Prisma", logo: "/skills/prisma.png" },
       { name: "RabbitMQ", logo: "/skills/rabbitmq.png" },
+      { name: "BullMQ", icon: "Workflow" },
       { name: "Apache Kafka", logo: "/skills/kafka.png" },
       { name: "Cassandra", logo: "/skills/cassandra.svg" },
       { name: "DynamoDB", logo: "/skills/dynamodb.svg" },
@@ -317,6 +328,8 @@ export const skillsMatrix: SkillCategory[] = [
     skills: [
       { name: "Docker", logo: "/skills/docker.png" },
       { name: "GitHub Actions", logo: "/skills/githubactions.png" },
+      { name: "Vitest", logo: "/skills/vitest.svg" },
+      { name: "Playwright", logo: "/skills/playwright.svg" },
       { name: "Git", logo: "/skills/git.webp" },
       { name: "GitHub", logo: "/skills/github.png" },
       { name: "Vercel", logo: "/skills/vercel.svg" },
@@ -346,8 +359,12 @@ export const skillsMatrix: SkillCategory[] = [
     label: "AI / LLM",
     skills: [
       { name: "LangChain", logo: "/skills/langchain.svg" },
+      { name: "Anthropic Claude API", logo: "/skills/claude.svg" },
+      { name: "Google Gemini", logo: "/skills/gemini.svg" },
       { name: "OpenAI Whisper API", logo: "/skills/openai.svg" },
       { name: "LLM & NLP Integration", icon: "BrainCircuit" },
+      { name: "Agentic Workflows", icon: "Bot" },
+      { name: "Structured Outputs & Tool Schemas", icon: "Braces" },
     ],
   },
   {

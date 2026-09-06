@@ -88,12 +88,12 @@ function ProjectCard({
   );
 }
 
-// AsyncForge opens the carousel — it's the flagship, and landing on it beats
+// Recoup opens the carousel — it's the flagship, and landing on it beats
 // landing on whatever happens to be first in the data. Resolved by title so
 // reordering `projects` can't silently point this at the wrong card.
 const START = Math.max(
   0,
-  projects.findIndex((p) => p.title.startsWith("AsyncForge"))
+  projects.findIndex((p) => p.title.startsWith("Recoup"))
 );
 
 export function Projects() {

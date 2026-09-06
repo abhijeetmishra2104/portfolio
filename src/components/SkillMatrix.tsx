@@ -4,12 +4,15 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import {
   Activity,
+  Bot,
   Boxes,
+  Braces,
   BrainCircuit,
   Layers,
   ListOrdered,
   Split,
   Table2,
+  Workflow,
   Zap,
   type LucideIcon,
 } from "lucide-react";
@@ -18,17 +21,21 @@ import { SectionHeading } from "./ui/SectionHeading";
 import { skillsMatrix } from "@/data/portfolio";
 
 /**
- * Marks for the skills that are concepts rather than products. Referenced by
- * key from the data layer so `portfolio.ts` stays free of UI imports.
+ * Marks for the skills with no brand asset of their own — concepts, and the
+ * odd product (BullMQ) that publishes no usable logo. Referenced by key from
+ * the data layer so `portfolio.ts` stays free of UI imports.
  */
 const CONCEPT_ICONS: Record<string, LucideIcon> = {
   Activity,
+  Bot,
   Boxes,
+  Braces,
   BrainCircuit,
   Layers,
   ListOrdered,
   Split,
   Table2,
+  Workflow,
   Zap,
 };
 
