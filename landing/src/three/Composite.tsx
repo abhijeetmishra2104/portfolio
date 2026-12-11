@@ -1,0 +1,201 @@
+import * as THREE from 'three';
+import { useFrame, useThree } from '@react-three/fiber';
+import { Bloom, EffectComposer } from '@react-three/postprocessing';
+import type { BloomEffect } from 'postprocessing';
+import { useMemo, useRef } from 'react';
+import { director } from '../lib/director';
+import { bell, clamp, easeIn, lerp, seg, span } from '../lib/math';
+import { T } from '../lib/timeline';
+import type { Quality } from '../lib/tier';
+import { screens } from './Director';
+
+const vertex = /* glsl */ `
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = vec4(position.xy, 0.0, 1.0);
+}`;
+
+const fragment = /* glsl */ `
+uniform sampler2D tScene;
+uniform vec2 uRes;
+uniform float uTime;
+uniform float uCA;
+uniform float uRing;
+uniform float uRingRadius;
+uniform float uWhite;
+uniform float uBlur;
+uniform float uGlow;
+uniform float uVignette;
+uniform float uGrain;
+uniform float uToneMap;
+uniform float uExposure;
+varying vec2 vUv;
+
+vec3 tap(vec2 uv, float lod) { return textureLod(tScene, uv, lod).rgb; }
+
+vec3 blurred(vec2 uv, float lod) {
+  if (lod < 0.02) return texture2D(tScene, uv).rgb;
+  vec2 px = exp2(lod) / uRes;
+  vec3 c = tap(uv, lod) * 0.25;
+  c += (tap(uv + vec2(px.x, 0.0), lod) + tap(uv - vec2(px.x, 0.0), lod)
+      + tap(uv + vec2(0.0, px.y), lod) + tap(uv - vec2(0.0, px.y), lod)) * 0.125;
+  c += (tap(uv + px, lod) + tap(uv - px, lod)
+      + tap(uv + vec2(px.x, -px.y), lod) + tap(uv + vec2(-px.x, px.y), lod)) * 0.0625;
+  return c;
+}
+
+vec3 spectrum(float x) {
+  return clamp(vec3(abs(x * 6.0 - 3.0) - 1.0, 2.0 - abs(x * 6.0 - 2.0), 2.0 - abs(x * 6.0 - 4.0)), 0.0, 1.0);
+}
+
+// Khronos PBR Neutral tone mapping.
+vec3 neutral(vec3 color) {
+  const float startCompression = 0.8 - 0.04;
+  const float desaturation = 0.15;
+  float x = min(color.r, min(color.g, color.b));
+  float offset = x < 0.08 ? x - 6.25 * x * x : 0.04;
+  color -= offset;
+  float peak = max(color.r, max(color.g, color.b));
+  if (peak < startCompression) return color;
+  const float d = 1.0 - startCompression;
+  float newPeak = 1.0 - d * d / (peak + d - startCompression);
+  color *= newPeak / peak;
+  float g = 1.0 - 1.0 / (desaturation * (peak - newPeak) + 1.0);
+  return mix(color, newPeak * vec3(1.0), g);
+}
+
+float hash12(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+void main() {
+  vec2 uv = vUv;
+  vec2 asp = vec2(uRes.x / uRes.y, 1.0);
+  vec2 c = (uv - 0.5) * asp;
+  float r = length(c);
+  vec2 dir = r > 1e-4 ? c / r : vec2(0.0);
+
+  // The lens ring bends what is behind it a little.
+  float ringD = r - uRingRadius;
+  float ringBody = exp(-ringD * ringD / 0.0035);
+  uv += dir / asp * ringBody * uRing * 0.014;
+
+  // Radial chromatic aberration, stronger toward the edges.
+  vec2 ca = dir / asp * uCA * (0.0015 + 0.016 * r * r);
+  vec3 col;
+  col.r = blurred(uv + ca, uBlur).r;
+  col.g = blurred(uv, uBlur).g;
+  col.b = blurred(uv - ca, uBlur).b;
+
+  // Cheap wide glow from the mip chain (works without the bloom pass).
+  if (uGlow > 0.0) col += (tap(uv, 4.0) * 0.5 + tap(uv, 6.0) * 0.5) * uGlow;
+
+  // Rainbow lens ring.
+  float band = clamp(ringD / 0.11 + 0.5, 0.0, 1.0);
+  vec3 rainbow = spectrum(fract(0.92 - band * 0.8));
+  float ringGlow = exp(-ringD * ringD / 0.0045);
+  float ang = atan(c.y, c.x);
+  float shimmer = 0.6 + 0.4 * sin(ang * 3.0 + uTime * 0.7) * sin(ang * 5.0 - uTime * 0.4);
+  col += rainbow * ringGlow * uRing * 0.42 * shimmer;
+  col += vec3(0.55, 0.65, 1.0) * smoothstep(uRingRadius + 0.1, 0.0, r) * uRing * 0.035;
+
+  col *= mix(1.0, smoothstep(1.25, 0.2, r), uVignette);
+
+  col = mix(col, neutral(col * uExposure), uToneMap);
+  col += (hash12(gl_FragCoord.xy + fract(uTime) * 917.0) - 0.5) * uGrain;
+  col = mix(col, vec3(1.0), clamp(uWhite, 0.0, 1.0));
+
+  gl_FragColor = vec4(max(col, 0.0), 1.0);
+  #include <colorspace_fragment>
+}`;
+
+/** The full-screen pass: shows the main world and does the lens work. */
+export function Composite({ quality }: { quality: Quality }) {
+  const size = useThree((s) => s.size);
+  const dpr = useThree((s) => s.viewport.dpr);
+  const bloom = useRef<BloomEffect>(null);
+
+  const material = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: vertex,
+        fragmentShader: fragment,
+        depthTest: false,
+        depthWrite: false,
+        uniforms: {
+          tScene: { value: null },
+          uRes: { value: new THREE.Vector2(1, 1) },
+          uTime: { value: 0 },
+          uCA: { value: 0 },
+          uRing: { value: 0 },
+          uRingRadius: { value: 0.42 },
+          uWhite: { value: 0 },
+          uBlur: { value: 0 },
+          uGlow: { value: 0 },
+          uVignette: { value: 0 },
+          uGrain: { value: 0 },
+          uToneMap: { value: 1 },
+          uExposure: { value: 1 },
+        },
+      }),
+    [],
+  );
+
+  useFrame(() => {
+    const p = director.p;
+    const u = material.uniforms;
+    u.tScene.value = screens.main?.texture ?? null;
+    u.uRes.value.set(size.width * dpr, size.height * dpr);
+    u.uTime.value = director.time;
+
+    const inSpace = p >= T.swapIntro && p < T.swapRoom;
+    const lens = easeIn(span(p, T.lens));
+    const white = span(p, T.white);
+    const whiteOut = span(p, T.whiteOut);
+
+    // Ring and aberration: a faint halo in the headline beat, building in the tunnel.
+    const halo = seg(p, T.swapIntro, T.headlineIn[1]) * (1 - seg(p, T.flyThrough[0], T.tunnelIn[1]) * 0.6);
+    u.uRing.value = inSpace ? clamp(halo * 0.32 + lens * 1.1) * (1 - white * 0.6) : 0;
+    u.uRingRadius.value = lerp(0.46, 0.36, lens) + Math.sin(director.time * 0.5) * 0.004;
+    u.uCA.value = inSpace ? 0.25 + lens * 2.6 + white * 2 : p >= T.swapRoom ? (1 - span(p, T.blurOut)) * 1.5 : 0;
+
+    // Bloom ramp and the white frame between the tunnel and the room.
+    const bloomRamp = easeIn(span(p, T.bloom));
+    u.uGlow.value = inSpace ? bloomRamp * (quality.bloom ? 0.9 : 2.2) : 0;
+    u.uWhite.value = p < T.swapRoom ? easeIn(white) : 1 - whiteOut * whiteOut * (3 - 2 * whiteOut);
+    u.uBlur.value = p >= T.swapRoom ? lerp(6.5, 0, span(p, T.blurOut)) : 0;
+    u.uExposure.value = inSpace ? 1 + bloomRamp * 1.5 : 1;
+
+    u.uVignette.value = p < T.swapIntro ? 0 : p < T.swapRoom ? 0.55 : p < T.swapStage ? 0.25 : 0.5;
+    u.uToneMap.value = p < T.swapIntro ? 0 : 1;
+    u.uGrain.value = p < T.swapIntro ? 0 : 0.018;
+
+    if (bloom.current) {
+      const base = p < T.swapIntro ? 0 : p < T.swapRoom ? 0.55 : p < T.swapStage ? 0.25 : 0.7;
+      bloom.current.intensity = base + (inSpace ? bloomRamp * 3.5 + bell(span(p, T.lens)) * 0.4 : 0);
+    }
+  }, -2);
+
+  // Without a composer, draw the pass ourselves.
+  useFrame(({ gl, scene, camera }) => {
+    if (quality.bloom) return;
+    gl.setRenderTarget(null);
+    gl.render(scene, camera);
+  }, 1);
+
+  return (
+    <>
+      <mesh frustumCulled={false} material={material} renderOrder={-1}>
+        <planeGeometry args={[2, 2]} />
+      </mesh>
+      {quality.bloom && (
+        <EffectComposer multisampling={0} enableNormalPass={false}>
+          <Bloom ref={bloom} mipmapBlur intensity={0.5} luminanceThreshold={0.72} luminanceSmoothing={0.25} radius={0.78} />
+        </EffectComposer>
+      )}
+    </>
+  );
+}

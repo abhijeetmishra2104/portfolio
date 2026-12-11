@@ -1,0 +1,94 @@
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { content } from './content';
+import { initScroll, stopScroll } from './lib/scroll';
+import { SEQUENCE_SCREENS } from './lib/timeline';
+import { detectTier, QUALITY, type Tier } from './lib/tier';
+import { Loader } from './ui/Loader';
+import { Nav } from './ui/Nav';
+import { FinalOverlay } from './ui/FinalOverlay';
+import { ScrollBar } from './ui/ScrollBar';
+import { Sections } from './ui/Sections';
+
+const Experience = lazy(() => import('./three/Experience').then((m) => ({ default: m.Experience })));
+const StaticHero = lazy(() => import('./ui/StaticHero').then((m) => ({ default: m.StaticHero })));
+
+function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  useEffect(() => {
+    const mq = matchMedia('(prefers-reduced-motion: reduce)');
+    const on = () => setReduced(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return reduced;
+}
+
+export function App() {
+  const reduced = usePrefersReducedMotion();
+  const [tier, setTier] = useState<Tier>(() => detectTier());
+  const quality = useMemo(() => QUALITY[tier], [tier]);
+  const [ready, setReady] = useState(false);
+  const sequence = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    document.documentElement.dataset.mode = reduced ? 'static' : 'sequence';
+    if (reduced || !sequence.current) return;
+    return initScroll(sequence.current, { smooth: true });
+  }, [reduced]);
+
+  useEffect(() => {
+    stopScroll(!ready && !reduced);
+  }, [ready, reduced]);
+
+  return (
+    <>
+      <Loader ready={ready || reduced} />
+      <Nav reduced={reduced} />
+
+      {reduced ? (
+        <Suspense fallback={null}>
+          <StaticHero />
+        </Suspense>
+      ) : (
+        <>
+          <div className="stage" ref={stage} aria-hidden="true">
+            <Suspense fallback={null}>
+              <Experience
+                quality={quality}
+                container={stage}
+                onReady={() => setReady(true)}
+                onDecline={() => setTier('low')}
+              />
+            </Suspense>
+          </div>
+          <FinalOverlay />
+          <ScrollBar />
+        </>
+      )}
+
+      <main>
+        {!reduced && (
+          <section
+            id="sequence"
+            ref={sequence}
+            className="sequence"
+            style={{ height: `${SEQUENCE_SCREENS * 100}lvh` }}
+            aria-label="Introduction"
+          >
+            {/* The visuals are drawn in WebGL; this is the same story as text. */}
+            <div className="sr-only">
+              <h1>{content.name}</h1>
+              <p>{content.role}</p>
+              {content.intro.map((t) => (
+                <p key={t}>{t}</p>
+              ))}
+              <p>{content.headline.join(' ')}</p>
+            </div>
+          </section>
+        )}
+        <Sections />
+      </main>
+    </>
+  );
+}
