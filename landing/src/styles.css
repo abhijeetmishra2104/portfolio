@@ -1238,3 +1238,282 @@ html[data-mode='static'] .sections {
     white-space: nowrap;
   }
 }
+
+/* ---------- music studio (under the nav pills) ---------- */
+.nav__right {
+  display: grid;
+  /* As wide as the pills: the studio's title truncates rather than widening it. */
+  grid-template-columns: min-content;
+  justify-items: stretch;
+  gap: 10px;
+  align-self: flex-start;
+}
+.studio {
+  position: relative;
+  min-width: 0;
+  color: #f3f3f6;
+  font-family: var(--display);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.studio[data-hidden='on'] {
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+}
+.studio button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.studio__bar,
+.studio__panel {
+  background: rgba(14, 12, 30, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+.studio__bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 46px;
+  padding: 0 6px 0 6px;
+  border-radius: 999px;
+}
+.studio__open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  text-align: left;
+}
+/* The record: grooves, a robot label, spinning while the music plays. */
+.studio__disc {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle, transparent 0 9px, rgba(255, 255, 255, 0.07) 9.5px 10px, transparent 10.5px 12px, rgba(255, 255, 255, 0.06) 12.5px 13px, transparent 13.5px),
+    conic-gradient(from 30deg, #111 0 20%, #2a2340 25%, #111 30% 70%, #2a2340 75%, #111 80%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 0 0 2px rgba(155, 123, 255, 0.25);
+  animation: studio-spin 3.2s linear infinite;
+  animation-play-state: paused;
+}
+.studio[data-playing='on'] .studio__disc {
+  animation-play-state: running;
+}
+.studio__disc img {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+@keyframes studio-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.studio__now {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.studio__status {
+  font: 500 9.5px/1 var(--display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lime);
+}
+.studio[data-playing='off'] .studio__status {
+  color: #a9a3c9;
+}
+.studio__title {
+  font: 500 13px/1.1 var(--display);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.studio__play {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #f3f3f6 !important;
+  color: #0c0d11 !important;
+  transition: transform 0.2s ease;
+}
+.studio__play:hover {
+  transform: scale(1.06);
+}
+.studio svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+.studio__panel {
+  margin-top: 8px;
+  padding: 14px 10px 12px;
+  border-radius: 22px;
+  animation: studio-in 0.25s ease;
+}
+.studio__panel[hidden] {
+  display: none;
+}
+@keyframes studio-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+.studio__head {
+  margin: 0 8px 10px;
+  font: 500 10px/1 var(--display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #a9a3c9;
+}
+.studio__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.studio__track {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 8px !important;
+  border-radius: 12px;
+  text-align: left;
+  transition: background-color 0.2s ease;
+}
+.studio__track:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+.studio__track[aria-current='true'] {
+  background: rgba(155, 123, 255, 0.16) !important;
+}
+.studio__num {
+  flex: none;
+  width: 18px;
+  font: 500 11px/1 var(--display);
+  color: #8e88ad;
+  display: grid;
+  place-items: center;
+}
+.studio__meta {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.studio__track-title {
+  font: 500 13px/1.15 var(--display);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.studio__artist {
+  font: 400 11px/1 var(--body);
+  color: #8e88ad;
+}
+.studio__eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+.studio__eq i {
+  width: 3px;
+  height: 4px;
+  border-radius: 1px;
+  background: var(--lime);
+}
+.studio__eq--on i {
+  animation: studio-eq 0.9s ease-in-out infinite alternate;
+}
+.studio__eq--on i:nth-child(2) {
+  animation-delay: -0.35s;
+}
+.studio__eq--on i:nth-child(3) {
+  animation-delay: -0.6s;
+}
+@keyframes studio-eq {
+  0% {
+    height: 3px;
+  }
+  50% {
+    height: 12px;
+  }
+  100% {
+    height: 6px;
+  }
+}
+.studio__controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.studio__controls button {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  transition: background-color 0.2s ease;
+}
+.studio__controls button:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.studio__controls .studio__big {
+  width: 42px;
+  height: 42px;
+  background: var(--lime);
+  color: #0c0d11;
+}
+.studio__controls .studio__big:hover {
+  background: #d8ff7a;
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio__disc,
+  .studio__eq--on i {
+    animation: none;
+  }
+}
+/* Phones: just the record and the play button, so the intro's big name stays clear. */
+@media (max-width: 600px) {
+  .nav__right {
+    justify-items: end;
+  }
+  .studio {
+    display: grid;
+    justify-items: end;
+  }
+  .studio__bar {
+    width: auto;
+    padding-right: 5px;
+  }
+  .studio__now {
+    display: none;
+  }
+  .studio__open {
+    flex: none;
+  }
+  .studio__panel {
+    width: min(260px, calc(100vw - 2 * var(--pad)));
+  }
+}

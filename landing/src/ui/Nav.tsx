@@ -4,6 +4,7 @@ import { content } from '../content';
 import { director, onProgress } from '../lib/director';
 import { scrollToElement } from '../lib/scroll';
 import { T } from '../lib/timeline';
+import { MusicStudio } from './MusicStudio';
 
 export function Nav({ reduced }: { reduced: boolean }) {
   const ref = useRef<HTMLElement>(null);
@@ -61,23 +62,27 @@ export function Nav({ reduced }: { reduced: boolean }) {
         <img className="nav__logo" src="/brand/logo-96.png" alt="" width={40} height={40} />
         <span className="nav__name">{content.name}</span>
       </a>
-      <div className="nav__pills">
-        <a className="pill pill--solid" href={`mailto:${content.contact.email}`}>
-          {content.nav.talk}
-          <span aria-hidden="true" className="pill__dot" />
-        </a>
-        <button
-          className="pill"
-          aria-expanded={open}
-          aria-controls="site-menu"
-          onClick={() => setOpen((o) => !o)}
-        >
-          {content.nav.menu}
-          <span aria-hidden="true" className="pill__dots">
-            <i />
-            <i />
-          </span>
-        </button>
+      {/* The pills, and the music studio under them at the same width. */}
+      <div className="nav__right">
+        <div className="nav__pills">
+          <a className="pill pill--solid" href={`mailto:${content.contact.email}`}>
+            {content.nav.talk}
+            <span aria-hidden="true" className="pill__dot" />
+          </a>
+          <button
+            className="pill"
+            aria-expanded={open}
+            aria-controls="site-menu"
+            onClick={() => setOpen((o) => !o)}
+          >
+            {content.nav.menu}
+            <span aria-hidden="true" className="pill__dots">
+              <i />
+              <i />
+            </span>
+          </button>
+        </div>
+        <MusicStudio hidden={open} />
       </div>
       <nav id="site-menu" className={`menu ${open ? 'menu--open' : ''}`} aria-label="Site" hidden={!open}>
         <ul>

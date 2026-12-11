@@ -243,6 +243,15 @@ export const content = {
     ],
   },
 
+  /**
+   * The music studio under the nav. Put the files in public/audio/ and list
+   * them here (3–5 is plenty). Only use music you have the right to put on a
+   * website. While this is empty the studio is hidden (the dev server uses test tones).
+   */
+  music: {
+    tracks: [] as { title: string; artist: string; src: string }[],
+  },
+
   contact: {
     title: 'Say hello',
     email: 'abhijeetmishra2104@gmail.com',
