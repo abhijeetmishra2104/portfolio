@@ -9,7 +9,7 @@ export const content = {
   name: 'Abhijeet Mishra',
   /** Short mark for the top-left of the nav. */
   initials: 'AM',
-  role: 'Full-stack engineer — web, Web3 and systems', // DRAFT
+  role: 'Software engineer — web, Web3 and systems', // DRAFT
 
   /** Beat 1: the two short paragraphs beside the device. */
   intro: [
