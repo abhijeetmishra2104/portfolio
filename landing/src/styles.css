@@ -262,7 +262,8 @@ a {
   z-index: 50;
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  /* Top-aligned, so the logo stays in the corner whatever sits on the right. */
+  align-items: flex-start;
   padding: var(--pad);
   pointer-events: none;
 }
@@ -315,6 +316,8 @@ a {
 .nav__pills {
   display: flex;
   gap: 8px;
+  min-height: 40px; /* level with the 40px logo */
+  align-items: center;
 }
 .nav[data-theme='light'] {
   color: var(--ink);
@@ -1440,7 +1443,12 @@ html[data-mode='static'] .sections {
   fill: currentColor;
 }
 .studio__panel {
-  margin-top: 8px;
+  /* Drops over the page, so opening it never makes the nav taller. */
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 100%;
+  box-sizing: border-box;
   padding: 14px 10px 12px;
   border-radius: 22px;
   animation: studio-in 0.25s ease;

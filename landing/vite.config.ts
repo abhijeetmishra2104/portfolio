@@ -25,10 +25,7 @@ function saveRenders(): Plugin {
   };
 }
 
-/**
- * Builds never ship the local-only playlist or the dev test tones, even though
- * they sit in public/ on this machine.
- */
+/** Builds never ship the dev test tones, even though they sit in public/. */
 function dropLocalAudio(): Plugin {
   let outDir = 'dist';
   return {
@@ -38,7 +35,7 @@ function dropLocalAudio(): Plugin {
       outDir = resolve(c.root, c.build.outDir);
     },
     closeBundle() {
-      for (const d of ['audio/local', 'audio/dev']) rmSync(resolve(outDir, d), { recursive: true, force: true });
+      for (const d of ['audio/dev']) rmSync(resolve(outDir, d), { recursive: true, force: true });
     },
   };
 }

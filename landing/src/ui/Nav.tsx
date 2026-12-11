@@ -20,14 +20,37 @@ export function Nav({ reduced }: { reduced: boolean }) {
     }
     let theme = '';
     let mark = '';
+    // Past the 3D sequence the canvas may stop updating progress (say after a
+    // jump to the bottom), so the page sections switch the logo on themselves.
+    let inSections = false;
+    let last = director.p;
     const apply = (p: number) => {
-      const t = p >= T.navInvert ? 'dark' : 'light';
-      const m = p >= T.swapIntro ? 'on' : 'off';
+      last = p;
+      const t = p >= T.navInvert || inSections ? 'dark' : 'light';
+      const m = p >= T.swapIntro || inSections ? 'on' : 'off';
       if (t !== theme) el.dataset.theme = theme = t;
       if (m !== mark) el.dataset.mark = mark = m;
     };
     apply(director.p);
-    return onProgress(apply);
+    // Measured on every scroll rather than with a ScrollTrigger, whose cached
+    // positions go stale when the 3D sequence above finishes laying out.
+    const check = () => {
+      const sections = document.getElementById('sections');
+      const now = !!sections && sections.getBoundingClientRect().top < window.innerHeight;
+      if (now !== inSections) {
+        inSections = now;
+        apply(last);
+      }
+    };
+    check();
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check);
+    const off = onProgress(apply);
+    return () => {
+      off();
+      window.removeEventListener('scroll', check);
+      window.removeEventListener('resize', check);
+    };
   }, [reduced]);
 
   // Over the page sections the nav gets a soft backdrop so headings never clash with it.

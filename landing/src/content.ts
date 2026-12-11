@@ -243,13 +243,16 @@ export const content = {
     ],
   },
 
-  /**
-   * The music studio under the nav. Put the files in public/audio/ and list
-   * them here (3–5 is plenty). Only use music you have the right to put on a
-   * website. While this is empty the studio is hidden (the dev server uses test tones).
-   */
+  /** The music studio under the nav: files in public/audio/tracks/, played in this order. */
   music: {
-    tracks: [] as { title: string; artist: string; src: string }[],
+    tracks: [
+      { title: 'Shabang', artist: '', src: '/audio/tracks/shabang.mp3' },
+      { title: '6 Foot 7 Foot', artist: 'Lil Wayne ft. Cory Gunz', src: '/audio/tracks/6-foot-7-foot.mp3' },
+      { title: 'a lot', artist: '21 Savage ft. J. Cole', src: '/audio/tracks/a-lot.mp3' },
+      { title: 'on one tonight', artist: 'Gunna', src: '/audio/tracks/on-one-tonight.mp3' },
+      { title: 'Jimmy Cooks', artist: 'Drake ft. 21 Savage', src: '/audio/tracks/jimmy-cooks.mp3' },
+      { title: 'Sprinter', artist: 'Central Cee x Dave', src: '/audio/tracks/sprinter.mp3' },
+    ] as { title: string; artist: string; src: string }[],
   },
 
   contact: {

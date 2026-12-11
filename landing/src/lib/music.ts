@@ -25,23 +25,8 @@ const DEV_TRACKS: Track[] = [
   { title: 'Test tone — Nebula', artist: 'Dev', src: '/audio/dev/nebula.mp3' },
 ];
 
-/**
- * A playlist kept on this machine only (src/local/tracks.json, files in
- * public/audio/local/, both git-ignored), for songs that can't be published.
- * The dev server uses it ahead of the test tones; builds never include it.
- */
-const LOCAL_TRACKS: Track[] = import.meta.env.DEV
-  ? (Object.values(import.meta.glob<Track[]>('../local/tracks.json', { eager: true, import: 'default' }))[0] ?? [])
-  : [];
-
 export const TRACKS: Track[] =
-  content.music.tracks.length > 0
-    ? [...content.music.tracks]
-    : LOCAL_TRACKS.length > 0
-      ? LOCAL_TRACKS
-      : import.meta.env.DEV
-        ? DEV_TRACKS
-        : [];
+  content.music.tracks.length > 0 ? [...content.music.tracks] : import.meta.env.DEV ? DEV_TRACKS : [];
 
 const KEY_PAUSED = 'studio.paused';
 const KEY_TRACK = 'studio.track';
