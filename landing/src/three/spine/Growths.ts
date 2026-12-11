@@ -61,7 +61,8 @@ export function useGrowths(top: number, bottom: number, count: number, fog: Spin
       const cy = top - 1.5 - ci * 2.4 - hash(ci * 7.1) * 1.4;
       spineOffset(cy, off);
       const ang = hash(ci * 3.3) * Math.PI * 2;
-      const dist = 0.55 + hash(ci * 5.9) * 0.9;
+      // Against the bone: outside the bodies, among the processes and ribs.
+      const dist = 1.15 + hash(ci * 5.9) * 1.3;
       const center = new THREE.Vector3(off.x + Math.cos(ang) * dist, cy, off.z + Math.sin(ang) * dist);
       const size = 0.5 + hash(ci * 1.9) * 0.8;
       const ca = PALETTE[ci % PALETTE.length];

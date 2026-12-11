@@ -7,14 +7,13 @@ import { director } from '../../lib/director';
 import { clamp, damp, smooth } from '../../lib/math';
 import { fitFov } from '../../lib/screens';
 import type { Quality } from '../../lib/tier';
-import { activeCard, CARD_ANGLE, CARD_RADIUS, CARD_STEP, cardAt, spineOffset, WORK_COUNT } from '../../lib/work';
+import { activeCard, CARD_ANGLE, CARD_RADIUS, CARD_STEP, cardAt, spineOffset } from '../../lib/work';
 import { useWorld, World } from '../World';
 import { makeCards, scrambleTitle } from '../spine/Cards';
 import { useGrowths } from '../spine/Growths';
-import { SPINE_TOP, useSpine, type SpineUniforms } from '../spine/Spine';
+import { SPINE_BOTTOM, SPINE_TOP, useSpine, type SpineUniforms } from '../spine/Spine';
 
 const FOV = 38;
-const BOTTOM = -(WORK_COUNT - 1) * CARD_STEP - 9;
 const FOG = '#05060b';
 const IMAGES = content.projects.map((p) => p.image);
 const UP = new THREE.Vector3(0, 1, 0);
@@ -63,8 +62,8 @@ function SpineContent({ quality }: { quality: Quality }) {
     }),
     [],
   );
-  const spine = useSpine(BOTTOM, fog);
-  const growths = useGrowths(SPINE_TOP, BOTTOM, Math.round(quality.particles * 3.6), fog);
+  const spine = useSpine(fog);
+  const growths = useGrowths(SPINE_TOP - 1, SPINE_BOTTOM + 1, Math.round(quality.particles * 3.6), fog);
   const cards = useMemo(() => makeCards(content.projects, textures, fog), [textures, fog]);
   useEffect(
     () => () => {
@@ -149,6 +148,14 @@ function SpineContent({ quality }: { quality: Quality }) {
       .addScaledVector(st.right, (0.5 - fx) * 2 * halfW)
       .addScaledVector(UP, -(0.5 - fy) * 2 * halfH);
     camera.lookAt(st.look);
+    if (import.meta.env.DEV) {
+      // Debug: __spineView = { pos: [x, y, z], look: [x, y, z] } overrides the camera.
+      const view = (window as unknown as { __spineView?: { pos: number[]; look: number[] } }).__spineView;
+      if (view) {
+        camera.position.fromArray(view.pos);
+        camera.lookAt(st.look.fromArray(view.look));
+      }
+    }
 
     // Cards: the one in front wakes up (sharp, bright, its title decodes).
     const now = director.work.on ? activeCard(w) : -1;
