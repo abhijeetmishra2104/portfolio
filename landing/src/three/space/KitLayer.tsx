@@ -6,7 +6,7 @@ import { director } from '../../lib/director';
 import { hash, lerp, seg, smooth } from '../../lib/math';
 import { T } from '../../lib/timeline';
 import type { Quality } from '../../lib/tier';
-import { avatarZ, cameraZ } from './path';
+import { avatarZ, cameraZ, careerTravel } from './path';
 
 // Models from Quaternius' Ultimate Space Kit (CC0), packed by scripts/build-spacekit.mjs.
 export const KIT_URL = '/models/spacekit.glb';
@@ -63,7 +63,7 @@ const SHIPS: Record<'cruise' | 'swoopA' | 'swoopB' | 'buddy', Ship> = {
 };
 
 /** A centred copy of a kit model whose largest side is `size`. */
-function makeFactory(scene: THREE.Object3D) {
+export function makeFactory(scene: THREE.Object3D) {
   const byName = new Map(scene.children.map((c) => [c.name, c]));
   const bounds = new Map<string, { center: THREE.Vector3; max: number }>();
   return (name: string, size: number) => {
@@ -89,11 +89,28 @@ function makeFactory(scene: THREE.Object3D) {
   };
 }
 
-function setMaterial(o: THREE.Object3D, m: THREE.Material) {
+export function setMaterial(o: THREE.Object3D, m: THREE.Material) {
   o.traverse((c) => {
     const mesh = c as THREE.Mesh;
     if (mesh.isMesh) mesh.material = m;
   });
+}
+
+/** The kit's shared look: matte, slightly lifted so the palette colours stay bright in the dark. */
+export function kitSolid(scene: THREE.Object3D) {
+  let base: THREE.MeshStandardMaterial | null = null;
+  scene.traverse((c) => {
+    const mesh = c as THREE.Mesh;
+    if (mesh.isMesh && !base) base = mesh.material as THREE.MeshStandardMaterial;
+  });
+  const solid = (base as unknown as THREE.MeshStandardMaterial).clone();
+  solid.roughness = 0.72;
+  solid.metalness = 0;
+  solid.side = THREE.FrontSide;
+  solid.emissive.set('#ffffff');
+  solid.emissiveMap = solid.map;
+  solid.emissiveIntensity = 0.12;
+  return solid;
 }
 
 export function KitLayer({
@@ -109,19 +126,7 @@ export function KitLayer({
   const kit = useMemo(() => {
     const make = makeFactory(gltf.scene);
 
-    // Shared look: matte, slightly lifted so the palette colours stay bright in the dark.
-    let base: THREE.MeshStandardMaterial | null = null;
-    gltf.scene.traverse((c) => {
-      const mesh = c as THREE.Mesh;
-      if (mesh.isMesh && !base) base = mesh.material as THREE.MeshStandardMaterial;
-    });
-    const solid = (base as unknown as THREE.MeshStandardMaterial).clone();
-    solid.roughness = 0.72;
-    solid.metalness = 0;
-    solid.side = THREE.FrontSide;
-    solid.emissive.set('#ffffff');
-    solid.emissiveMap = solid.map;
-    solid.emissiveIntensity = 0.12;
+    const solid = kitSolid(gltf.scene);
     // The horizon fades out as it sinks; it gets its own copy to do that.
     const horizonMat = solid.clone();
     // Pickups glow a little so they read against the tunnel.
@@ -163,7 +168,10 @@ export function KitLayer({
       return { o, spin };
     });
 
-    // Asteroids drifting along the fall and outside the tunnel.
+    // Asteroids drifting along the fall and outside the tunnel. They stay put in
+    // space during the career journey (see the frame loop), so they show the travel.
+    const rocksRoot = new THREE.Group();
+    root.add(rocksRoot);
     const rockCount = high ? 34 : 14;
     const rocks = Array.from({ length: rockCount }, (_, i) => {
       const z = lerp(-14, -175, hash(i * 3.1));
@@ -176,7 +184,7 @@ export function KitLayer({
       setMaterial(o, solid);
       o.position.set(Math.cos(a) * r, Math.sin(a) * r, z);
       o.rotation.set(hash(i) * 6, hash(i + 1) * 6, hash(i + 2) * 6);
-      root.add(o);
+      rocksRoot.add(o);
       return { o, spin: new THREE.Vector3(hash(i + 4) - 0.5, hash(i + 5) - 0.5, hash(i + 6) - 0.5).multiplyScalar(0.5) };
     });
 
@@ -210,7 +218,7 @@ export function KitLayer({
       buddy: ship(SHIPS.buddy),
     };
 
-    return { root, horizon, surface, horizonMat, sky, rocks, pickups, ships };
+    return { root, horizon, surface, horizonMat, sky, rocksRoot, rocks, pickups, ships };
   }, [gltf, planet, high]);
 
   useEffect(() => {
@@ -262,12 +270,16 @@ export function KitLayer({
       s.o.rotation.y += s.spin * dt;
       s.o.scale.setScalar(Math.max(1e-3, grow(s.o.position.z, 115, 150)));
     }
+    // This layer rides with the story's camera; cancel that for the rocks.
+    const travel = careerTravel(director.career);
+    kit.rocksRoot.position.z = travel;
     for (const r of kit.rocks) {
       r.o.rotation.x += r.spin.x * dt;
       r.o.rotation.y += r.spin.y * dt;
-      const g = grow(r.o.position.z, 55, 80);
+      const z = r.o.position.z + travel;
+      const g = grow(z, 55, 80);
       r.o.scale.setScalar(Math.max(1e-3, g));
-      r.o.visible = (g > 0.001 && r.o.position.z < cz + 8) || warm;
+      r.o.visible = (g > 0.001 && z < cz + 8) || warm;
     }
     for (const k of kit.pickups) {
       k.o.rotation.set(t * k.spin * 0.6 + k.phase, t * k.spin + k.phase, 0);

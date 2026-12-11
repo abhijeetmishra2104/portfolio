@@ -6,6 +6,7 @@ import { detectTier, QUALITY, type Tier } from './lib/tier';
 import { Loader } from './ui/Loader';
 import { Nav } from './ui/Nav';
 import { FinalOverlay } from './ui/FinalOverlay';
+import { CareerOverlay } from './ui/CareerOverlay';
 import { ScrollBar } from './ui/ScrollBar';
 import { Sections } from './ui/Sections';
 
@@ -65,6 +66,7 @@ export function App() {
               />
             </Suspense>
           </div>
+          <CareerOverlay />
           <FinalOverlay />
           <ScrollBar />
         </>
@@ -87,6 +89,22 @@ export function App() {
                 <p key={t}>{t}</p>
               ))}
               <p>{content.headline.join(' ')}</p>
+              <h2>{content.experience.title}</h2>
+              <ol>
+                {content.experience.stops.map((s) => (
+                  <li key={s.role}>
+                    <h3>
+                      {s.role}, {s.org}
+                    </h3>
+                    <p>{s.period}</p>
+                    <ul>
+                      {s.highlights.map((h) => (
+                        <li key={h}>{h}</li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ol>
             </div>
           </section>
         )}

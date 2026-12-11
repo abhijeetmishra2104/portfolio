@@ -1,5 +1,5 @@
 import { easeInOut, lerp, seg, smooth, span } from '../../lib/math';
-import { T } from '../../lib/timeline';
+import { CAREER_AT, CAREER_SCREENS, STORY_SCREENS, T } from '../../lib/timeline';
 
 // The space camera travels along -Z. Its position is the integral of a speed
 // profile, so the drift, the fly-through and the tunnel rush join without kinks.
@@ -32,6 +32,14 @@ export function cameraZ(p: number) {
   const i = Math.floor(f);
   return lerp(table[i], table[Math.min(i + 1, N)], f - i);
 }
+
+/**
+ * How far the camera travels during the career journey. The story (and with
+ * it cameraZ) holds still meanwhile, so the space world moves its camera on
+ * by this much, at the speed it had when the story paused.
+ */
+export const CAREER_TRAVEL = (speed(CAREER_AT) / STORY_SCREENS) * CAREER_SCREENS;
+export const careerTravel = (c: number) => CAREER_TRAVEL * c;
 
 const FALL_END = T.fall[1];
 const FALL_DEPTH = 30;

@@ -4,7 +4,7 @@ import { useEffect, useMemo } from 'react';
 import { director, worldsAt, type WorldId } from '../lib/director';
 import { damp } from '../lib/math';
 import { deviceAspect, monitorAspect, screenFov } from '../lib/screens';
-import { T } from '../lib/timeline';
+import { storyAt, T } from '../lib/timeline';
 import type { Quality } from '../lib/tier';
 import { worlds } from './World';
 
@@ -94,12 +94,15 @@ export function Director({ quality, onReady }: { quality: Quality; onReady: () =
     director.time += dt;
     const prev = director.p;
     if (director.snap) {
-      director.p = director.target;
+      director.s = director.target;
       director.snap = false;
     } else {
-      director.p = damp(director.p, director.target, director.lambda, dt);
-      if (Math.abs(director.p - director.target) < 1e-5) director.p = director.target;
+      director.s = damp(director.s, director.target, director.lambda, dt);
+      if (Math.abs(director.s - director.target) < 1e-5) director.s = director.target;
     }
+    const story = storyAt(director.s);
+    director.p = story.p;
+    director.career = story.career;
     director.velocity = dt > 0 ? (director.p - prev) / dt : 0;
 
     // The work section has its own progress. Its world takes over the instant its

@@ -458,6 +458,46 @@ a {
   font-size: 20px;
   color: var(--lime);
 }
+.experience {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.experience__row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) 3fr;
+  gap: 20px;
+  padding: 26px 4px;
+  border-bottom: 1px solid var(--line);
+}
+.experience__period {
+  font: 500 13px/1.4 var(--display);
+  color: var(--muted);
+}
+.experience__row h3 {
+  margin: 0;
+  font: 500 clamp(22px, 2.4vw, 30px) / 1.1 var(--display);
+  letter-spacing: -0.015em;
+}
+.experience__org {
+  margin: 6px 0 12px;
+  color: var(--muted);
+}
+.experience__row ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  color: #c9cad1;
+  line-height: 1.5;
+}
+@media (max-width: 640px) {
+  .experience__row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
 .about {
   display: grid;
   gap: 18px;
@@ -827,4 +867,238 @@ html[data-mode='static'] .sections {
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
+}
+
+/* ---------------------------------------------------------------------------
+   Career journey (inside the space sequence)
+   ------------------------------------------------------------------------- */
+.career {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  color: #fff;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+}
+.career[data-on='on'] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.5s ease;
+}
+.career__link {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.career__link line {
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+.career__link circle {
+  fill: #fff;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.9));
+}
+.career__head {
+  position: absolute;
+  top: calc(88px + 2vh);
+  left: var(--pad);
+  display: grid;
+  gap: 6px;
+}
+.career__kicker {
+  font: 500 11px/1 var(--display);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(236, 234, 255, 0.6);
+}
+.career__head h2 {
+  margin: 0;
+  font: 500 clamp(28px, 3vw, 44px) / 1 var(--display);
+  letter-spacing: -0.02em;
+}
+.career__panel {
+  position: absolute;
+  top: 50%;
+  width: min(380px, calc(100vw - 2 * var(--pad)));
+  display: grid;
+  gap: 10px;
+  padding: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  background: rgba(8, 9, 16, 0.55);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  translate: 0 -50%;
+  animation: work-detail-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --accent: #6af0ff;
+}
+.career__panel[data-kind='job'] {
+  --accent: #ff6ac1;
+}
+.career[data-planet='right'] .career__panel {
+  left: var(--pad);
+}
+.career[data-planet='left'] .career__panel {
+  right: var(--pad);
+}
+.career__meta {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 500 11px/1 var(--display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(236, 234, 255, 0.6);
+}
+.career__kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+}
+.career__kind::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+}
+.career__panel h3 {
+  margin: 2px 0 0;
+  font: 500 clamp(22px, 2vw, 28px) / 1.08 var(--display);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.career__org {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+  color: #dcdaf5;
+  font-size: 14px;
+}
+.career__org span {
+  color: rgba(236, 234, 255, 0.55);
+  font-size: 13px;
+}
+.career__panel ul {
+  margin: 4px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.career__panel li {
+  position: relative;
+  padding-left: 16px;
+  color: #c9cad1;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.career__panel li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 6px;
+  height: 1px;
+  background: var(--accent);
+}
+.career__timeline {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--pad) + 8px);
+  width: min(520px, 60vw);
+  height: 34px;
+  translate: -50% 0;
+}
+.career__track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 5px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.16);
+}
+.career__track span {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #6af0ff, #ff6ac1);
+  transform-origin: left;
+  transform: scaleX(var(--c, 0));
+}
+.career__timeline ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.career__timeline li {
+  position: absolute;
+  top: 0;
+  translate: -50% 0;
+}
+.career__timeline button {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgba(236, 234, 255, 0.45);
+  font: 500 10px/1 var(--display);
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: color 0.3s ease;
+}
+.career[data-on='off'] .career__timeline button {
+  pointer-events: none;
+}
+.career__timeline i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: #07080d;
+  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.career__timeline button:hover {
+  color: #fff;
+}
+.career__timeline button[aria-current='true'] {
+  color: #fff;
+}
+.career__timeline button[aria-current='true'] i {
+  background: #fff;
+  border-color: #fff;
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.8);
+}
+.career[data-layout='portrait'] .career__panel {
+  top: auto;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: calc(var(--pad) + 46px);
+  width: auto;
+  padding: 18px;
+  translate: none;
+}
+.career[data-layout='portrait'] .career__panel li {
+  font-size: 13px;
+}
+.career[data-layout='portrait'] .career__timeline {
+  width: calc(100vw - 2 * var(--pad) - 24px);
+  bottom: var(--pad);
+}
+.career[data-layout='portrait'] .career__head {
+  top: 80px;
+}
+.career[data-layout='portrait'] .career__head h2 {
+  font-size: 24px;
 }

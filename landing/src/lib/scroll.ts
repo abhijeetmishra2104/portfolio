@@ -2,10 +2,12 @@ import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { director } from './director';
+import { scrollOf, scrollOfCareer } from './timeline';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export let lenis: Lenis | null = null;
+let sequenceTrigger: ScrollTrigger | null = null;
 
 /** True from a viewport change until ScrollTrigger has re-measured and the page is put back. */
 export const scrollState = { refreshing: false };
@@ -75,19 +77,23 @@ export function initScroll(sequence: HTMLElement, opts: { smooth: boolean }) {
   };
   ScrollTrigger.addEventListener('refreshInit', onRefreshInit);
   ScrollTrigger.addEventListener('refresh', onRefresh);
+  sequenceTrigger = st;
   director.target = lastProgress = st.progress;
   director.snap = true;
 
   if (import.meta.env.DEV) {
-    // Debug: __go(0.42) jumps straight to a point in the sequence.
-    (window as unknown as { __go: (p: number) => void }).__go = (p: number) => {
-      const y = st.start + p * (st.end - st.start);
+    // Debug: __go(0.42) jumps straight to a point in the story; __career(0.5) into the career journey.
+    const jump = (s: number) => {
+      const y = st.start + s * (st.end - st.start);
       if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
       else window.scrollTo(0, y);
       ScrollTrigger.update();
-      director.target = p;
+      director.target = s;
       director.snap = true;
     };
+    const w = window as unknown as { __go: (p: number) => void; __career: (c: number) => void };
+    w.__go = (p) => jump(scrollOf(p));
+    w.__career = (c) => jump(scrollOfCareer(c));
   }
 
   return () => {
@@ -97,6 +103,7 @@ export function initScroll(sequence: HTMLElement, opts: { smooth: boolean }) {
     ScrollTrigger.removeEventListener('refresh', onRefresh);
     gsap.ticker.remove(raf);
     st.kill();
+    sequenceTrigger = null;
     lenis?.destroy();
     lenis = null;
   };
@@ -118,6 +125,13 @@ export function scrollToElement(el: HTMLElement | string) {
 export function scrollToY(y: number, duration = 1.6) {
   if (lenis) lenis.scrollTo(y, { duration });
   else window.scrollTo({ top: y, behavior: 'smooth' });
+}
+
+/** Smooth-scroll to a point of the career journey (career progress c). */
+export function scrollToCareer(c: number, duration = 1.4) {
+  const st = sequenceTrigger;
+  if (!st) return;
+  scrollToY(st.start + scrollOfCareer(c) * (st.end - st.start), duration);
 }
 
 export function stopScroll(stop: boolean) {

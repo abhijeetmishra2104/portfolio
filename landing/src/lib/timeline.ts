@@ -49,5 +49,37 @@ export const T = {
   pill: [0.935, 0.955] as R,
 } as const;
 
-/** Scroll length of the sequence, in viewport heights. */
-export const SEQUENCE_SCREENS = 16;
+/** Scroll length of the story, in viewport heights (the career journey comes on top). */
+export const STORY_SCREENS = 16;
+
+/**
+ * The career journey: the story holds at CAREER_AT (headline passed, tunnel
+ * not yet open) while the camera cruises past one stop per role. It has its
+ * own progress, 0..1, over CAREER_SCREENS of scroll.
+ */
+export const CAREER_AT = 0.352;
+export const CAREER_SCREENS = 6;
+
+/** Scroll length of the whole sequence, in viewport heights. */
+export const SEQUENCE_SCREENS = STORY_SCREENS + CAREER_SCREENS;
+
+const CAREER_START = (CAREER_AT * STORY_SCREENS) / SEQUENCE_SCREENS;
+const CAREER_END = CAREER_START + CAREER_SCREENS / SEQUENCE_SCREENS;
+
+/** Story progress and career progress at scroll progress s (0..1 over the sequence). */
+export function storyAt(s: number): { p: number; career: number } {
+  if (s <= CAREER_START) return { p: (s * SEQUENCE_SCREENS) / STORY_SCREENS, career: 0 };
+  if (s < CAREER_END) return { p: CAREER_AT, career: (s - CAREER_START) / (CAREER_END - CAREER_START) };
+  return { p: CAREER_AT + ((s - CAREER_END) * SEQUENCE_SCREENS) / STORY_SCREENS, career: 1 };
+}
+
+/** Scroll progress for story progress p (the start of the journey for CAREER_AT itself). */
+export function scrollOf(p: number) {
+  if (p <= CAREER_AT) return (p * STORY_SCREENS) / SEQUENCE_SCREENS;
+  return CAREER_END + ((p - CAREER_AT) * STORY_SCREENS) / SEQUENCE_SCREENS;
+}
+
+/** Scroll progress for career progress c. */
+export function scrollOfCareer(c: number) {
+  return CAREER_START + c * (CAREER_END - CAREER_START);
+}

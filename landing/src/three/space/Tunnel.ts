@@ -63,6 +63,7 @@ uniform vec3 uColA;
 uniform vec3 uColB;
 uniform vec3 uGlint;
 uniform float uCamZ;
+uniform float uTravel; // world z is this much behind the story frame (career journey)
 uniform float uReveal;
 uniform float uTime;
 uniform float uBoost;
@@ -74,7 +75,7 @@ void main() {
   vec3 v = normalize(cameraPosition - vW);
   float facing = abs(dot(normalize(vN), v));
   float fres = pow(1.0 - facing, 2.0);
-  float ahead = uCamZ - vW.z;
+  float ahead = uCamZ - (vW.z + uTravel);
   float fade = exp(-max(ahead, 0.0) / 42.0) * smoothstep(-0.6, 2.4, ahead);
   // The tunnel assembles itself ahead of the camera as it is revealed.
   float front = mix(-2.0, 120.0, uReveal);
@@ -177,6 +178,7 @@ export function useTunnel(quality: Quality) {
       uColB: { value: new THREE.Color() },
       uGlint: { value: new THREE.Color() },
       uCamZ: { value: 0 },
+      uTravel: { value: 0 },
       uReveal: { value: 0 },
       uTime: { value: 0 },
       uBoost: { value: 1 },

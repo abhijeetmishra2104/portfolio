@@ -33,6 +33,68 @@ export const content = {
   },
 
   /**
+   * The career journey between the headline and the tunnel, oldest first.
+   * `kind` 'job' stops are planets; 'campus' stops are small moons with outposts.
+   * Highlights are condensed from the portfolio's experience entries.
+   */
+  experience: {
+    kicker: 'Flight log',
+    title: 'Experience',
+    stops: [
+      {
+        kind: 'campus',
+        role: 'Student Mentor & Web Team Lead',
+        org: 'Adhyaay, IIIT Bhagalpur',
+        period: 'Aug 2024 — Apr 2025',
+        highlights: [
+          'Led a six-person web team and mentored 20+ students.', // DRAFT
+          'Internal tooling cut admin effort by 30% and lifted engagement by 30%.', // DRAFT
+        ],
+      },
+      {
+        kind: 'campus',
+        role: "Training & Placement Coordinator, Batch '27",
+        org: 'IIIT Bhagalpur',
+        period: 'Jan 2025 — Present',
+        highlights: [
+          'Coordinate placements for 300+ students in the batch.', // DRAFT
+          'Structured employer outreach: placement rate up 20%, average package up 15%.', // DRAFT
+        ],
+      },
+      {
+        kind: 'campus',
+        role: 'HackerRank Campus Crew',
+        org: 'HackerRank',
+        period: '2025 — Present',
+        highlights: [
+          "Ran the college's first 24-hour hackathon, HackTopia, with 500+ participants.", // DRAFT
+          'And its first 10-hour ideathon, with 150+.', // DRAFT
+        ],
+      },
+      {
+        kind: 'job',
+        role: 'Full Stack Web Development Intern',
+        org: 'Digital Prospects Consulting · Remote',
+        period: 'May 2025 — Jul 2025',
+        highlights: [
+          'Cut average API latency by 45% (Node.js, Express, MySQL, Redis) at 99.9% uptime.', // DRAFT
+          'Code reviews and a branching strategy cut integration issues by 15%.', // DRAFT
+        ],
+      },
+      {
+        kind: 'job',
+        role: 'Full Stack Developer',
+        org: 'Lean Protocol · Remote',
+        period: 'Aug 2026 — Present',
+        highlights: [
+          'Architecting a GLP-1 healthcare platform as one of two engineers: four production apps on one Node.js/TypeScript backend.', // DRAFT
+          'Six clinical domains in PostgreSQL with full history, four access tiers, one Turborepo with CI/CD.', // DRAFT
+        ],
+      },
+    ] as { kind: 'job' | 'campus'; role: string; org: string; period: string; highlights: string[] }[],
+  },
+
+  /**
    * Selected work, in spiral order. `link` is the main destination (live site,
    * else the repository). Lines are condensed from the portfolio descriptions.
    */

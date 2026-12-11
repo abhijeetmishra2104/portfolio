@@ -26,6 +26,8 @@ const PICK = {
     'Tree_Spiral_1', 'Tree_Light_1', 'Tree_Light_2',
     'Tree_Swirl_1', 'Tree_Blob_1', 'Tree_Lava_1', 'Plant_1', 'Plant_2', 'Plant_3',
     'GeodesicDome',
+    // Outposts on the career moons.
+    'Roof_Radar', 'Roof_Antenna', 'SolarPanel_Ground',
   ],
   Vehicles: [
     'Spaceship_BarbaraTheBee', 'Spaceship_FernandoTheFlamingo',

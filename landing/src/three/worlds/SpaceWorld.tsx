@@ -10,7 +10,8 @@ import type { Quality } from '../../lib/tier';
 import { driveAvatar, makeLook, setTranslucent, useAvatarInstance, type AvatarInstance } from '../avatar';
 import { AvatarLights } from '../AvatarLights';
 import { useWorld, World } from '../World';
-import { avatarZ, cameraZ } from '../space/path';
+import { avatarZ, cameraZ, careerTravel } from '../space/path';
+import { CareerLayer } from '../space/Career';
 import { usePlanet } from '../space/Planet';
 import { useStars } from '../space/Stars';
 import { Headline } from '../space/Headline';
@@ -44,6 +45,11 @@ function SpaceContent({ quality }: { quality: Quality }) {
   const look = useMemo(() => makeLook('#c9dbff', 0.9, 3), []);
   const avatar = useAvatarInstance(look);
   const anchor = useMemo(() => new THREE.Group(), []);
+  // Everything in the story rides in this group. During the career journey the
+  // story holds still while the camera travels on: the group travels with it,
+  // so the story's scene is unchanged around the camera, while the career stops
+  // (outside the group) and the rocks stream past.
+  const track = useMemo(() => new THREE.Group(), []);
   const rig = useRef<Rig | null>(null);
   const planet = usePlanet();
   const stars = useStars(quality.particles > 2000 ? 1600 : 700);
@@ -65,7 +71,9 @@ function SpaceContent({ quality }: { quality: Quality }) {
     const p = director.p;
     const dt = director.dt;
 
-    // Camera
+    // Camera (cz is in the story's frame; the world camera is `travel` further on).
+    const travel = careerTravel(director.career);
+    track.position.z = -travel;
     const cz = cameraZ(p);
     const drift = smooth(seg(p, T.swapIntro, 0.3));
     camera.position.set(0, lerp(0.12, 0.3, drift), cz);
@@ -108,7 +116,7 @@ function SpaceContent({ quality }: { quality: Quality }) {
 
     stars.uniforms.uTime.value = director.time;
     stars.uniforms.uPx.value = dpr;
-    stars.points.position.z = cz * 0.6; // stars drift slower than the camera: deep parallax
+    stars.points.position.z = cz * 0.6 + travel * 0.4; // stars drift slower than the camera: deep parallax
 
     headline.update(span(p, T.headlineIn), span(p, T.spread), cz);
 
@@ -119,6 +127,7 @@ function SpaceContent({ quality }: { quality: Quality }) {
     tunnel.group.visible = reveal > 0.001;
     tu.uReveal.value = reveal;
     tu.uCamZ.value = cz;
+    tu.uTravel.value = travel;
     tu.uTime.value = director.time;
     tu.uPx.value = dpr;
     tu.uColA.value.copy(pal.a);
@@ -127,7 +136,7 @@ function SpaceContent({ quality }: { quality: Quality }) {
     tu.uBoost.value = 1 + smooth(span(p, T.bloom)) * 2.5;
     (scene.background as THREE.Color).copy(BG_SPACE).lerp(pal.bg, reveal);
     stars.uniforms.uOpacity.value = 1 - reveal * 0.7;
-    nebula.mesh.position.copy(camera.position);
+    nebula.mesh.position.set(camera.position.x, camera.position.y, cz);
     nebula.time.value = director.time;
     nebula.opacity.value = 1 - reveal * 0.6;
 
@@ -165,10 +174,14 @@ function SpaceContent({ quality }: { quality: Quality }) {
       rig.current.rim1.intensity = 5.5 + inTunnel * 3;
       rig.current.key.intensity = lerp(2.4, 1.2, clamp(fall));
     }
+
+    camera.position.z = cz - travel;
   }, -2);
 
   return (
     <>
+      <CareerLayer quality={quality} />
+      <primitive object={track}>
       <primitive object={nebula.mesh} />
       <primitive object={stars.points} />
       <KitLayer quality={quality} planet={planet} />
@@ -181,6 +194,7 @@ function SpaceContent({ quality }: { quality: Quality }) {
       ))}
       <primitive object={anchor} />
       <AvatarLights target={anchor} rig={rig} rimA="#8fb4ff" rimB="#ffffff" rimIntensity={5.5} ground="#0a1020" fill={0.55} />
+      </primitive>
     </>
   );
 }

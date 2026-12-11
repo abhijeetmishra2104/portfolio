@@ -162,7 +162,10 @@ export function Composite({ quality }: { quality: Quality }) {
 
     // Ring and aberration: a faint halo in the headline beat, building in the tunnel.
     const halo = seg(p, T.swapIntro, T.headlineIn[1]) * (1 - seg(p, T.flyThrough[0], T.tunnelIn[1]) * 0.6);
-    u.uRing.value = inSpace ? clamp(halo * 0.18 + lens * 1.0) * (1 - white * 0.6) : 0;
+    // The faint halo steps aside while the career journey runs.
+    const c = director.career;
+    const journey = smooth(seg(c, 0, 0.05)) * (1 - smooth(seg(c, 0.95, 1)));
+    u.uRing.value = inSpace ? clamp(halo * 0.18 * (1 - journey) + lens * 1.0) * (1 - white * 0.6) : 0;
     u.uRingRadius.value = lerp(0.46, 0.36, lens) + Math.sin(director.time * 0.5) * 0.004;
     u.uCA.value = inSpace ? 0.25 + lens * 2.6 + white * 2 : p >= T.swapRoom ? (1 - span(p, T.blurOut)) * 1.5 : 0;
 

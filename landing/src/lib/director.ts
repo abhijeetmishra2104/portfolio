@@ -10,8 +10,12 @@ type Listener = (p: number) => void;
 export const director = {
   /** Raw scroll progress of the sequence, 0..1 (from ScrollTrigger). */
   target: 0,
-  /** Smoothed progress: the one value that drives everything. */
+  /** Smoothed scroll progress. */
+  s: 0,
+  /** Story progress derived from s: the one value that drives the beats (see timeline.ts). */
   p: 0,
+  /** Progress through the career journey, 0..1; the story holds while it runs. */
+  career: 0,
   /** Signed rate of change of p, per second. */
   velocity: 0,
   /** Seconds since start. */

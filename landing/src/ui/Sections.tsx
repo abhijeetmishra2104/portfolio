@@ -44,9 +44,34 @@ export function Sections({ spiral }: { spiral: boolean }) {
           </section>
         )}
 
+        {!spiral && (
+          <section id="experience" className="block" aria-labelledby="experience-title">
+            <header className="block__head">
+              <span className="eyebrow">02</span>
+              <h2 id="experience-title">{content.experience.title}</h2>
+            </header>
+            <ol className="experience">
+              {content.experience.stops.map((s) => (
+                <li key={s.role} className="experience__row">
+                  <span className="experience__period">{s.period}</span>
+                  <div>
+                    <h3>{s.role}</h3>
+                    <p className="experience__org">{s.org}</p>
+                    <ul>
+                      {s.highlights.map((h) => (
+                        <li key={h}>{h}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+
         <section id="about" className="block" aria-labelledby="about-title">
           <header className="block__head">
-            <span className="eyebrow">02</span>
+            <span className="eyebrow">{spiral ? "02" : "03"}</span>
             <h2 id="about-title">{content.about.title}</h2>
           </header>
           <div className="about">
@@ -63,7 +88,7 @@ export function Sections({ spiral }: { spiral: boolean }) {
           aria-labelledby="contact-title"
         >
           <header className="block__head">
-            <span className="eyebrow">03</span>
+            <span className="eyebrow">{spiral ? "03" : "04"}</span>
             <h2 id="contact-title">{content.contact.title}</h2>
           </header>
           <a
