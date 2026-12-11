@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { Canvas, useThree } from '@react-three/fiber';
 import { PerformanceMonitor } from '@react-three/drei';
-import { Suspense, useEffect } from 'react';
+import { Suspense, use, useEffect } from 'react';
+import { preloadFonts } from '../lib/fonts';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { Quality } from '../lib/tier';
 import { Director } from './Director';
@@ -10,6 +11,12 @@ import { IntroWorld } from './worlds/IntroWorld';
 import { SpaceWorld } from './worlds/SpaceWorld';
 import { RoomWorld } from './worlds/RoomWorld';
 import { StageWorld } from './worlds/StageWorld';
+
+/** Suspends until the 3D-text fonts are ready. */
+function FontGate() {
+  use(preloadFonts());
+  return null;
+}
 
 /** Stop drawing once the page sections fully cover the canvas. */
 function Pauser({ container }: { container: React.RefObject<HTMLDivElement | null> }) {
@@ -56,6 +63,7 @@ export function Experience({
       }}
     >
       <Suspense fallback={null}>
+        <FontGate />
         <Director quality={quality} onReady={onReady} />
         <IntroWorld />
         <SpaceWorld quality={quality} />

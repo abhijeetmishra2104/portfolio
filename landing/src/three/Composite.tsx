@@ -4,7 +4,7 @@ import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import type { BloomEffect } from 'postprocessing';
 import { useMemo, useRef } from 'react';
 import { director } from '../lib/director';
-import { bell, clamp, easeIn, lerp, seg, span } from '../lib/math';
+import { bell, clamp, easeIn, lerp, seg, smooth, span } from '../lib/math';
 import { T } from '../lib/timeline';
 import type { Quality } from '../lib/tier';
 import { screens } from './Director';
@@ -78,10 +78,12 @@ void main() {
   float r = length(c);
   vec2 dir = r > 1e-4 ? c / r : vec2(0.0);
 
-  // The lens ring bends what is behind it a little.
+  // The lens ring: thin and faint at first, thicker as it builds. It bends
+  // what is behind it a little.
+  float ringW = 0.008 + 0.03 * uRing;
   float ringD = r - uRingRadius;
-  float ringBody = exp(-ringD * ringD / 0.0035);
-  uv += dir / asp * ringBody * uRing * 0.014;
+  float ringBody = exp(-ringD * ringD / (ringW * ringW));
+  uv += dir / asp * ringBody * uRing * 0.012;
 
   // Radial chromatic aberration, stronger toward the edges.
   vec2 ca = dir / asp * uCA * (0.0015 + 0.016 * r * r);
@@ -94,13 +96,13 @@ void main() {
   if (uGlow > 0.0) col += (tap(uv, 4.0) * 0.5 + tap(uv, 6.0) * 0.5) * uGlow;
 
   // Rainbow lens ring.
-  float band = clamp(ringD / 0.11 + 0.5, 0.0, 1.0);
-  vec3 rainbow = spectrum(fract(0.92 - band * 0.8));
-  float ringGlow = exp(-ringD * ringD / 0.0045);
+  float band = clamp(ringD / (ringW * 3.0) + 0.5, 0.0, 1.0);
+  vec3 rainbow = spectrum(fract(0.9 - band * 0.75));
   float ang = atan(c.y, c.x);
-  float shimmer = 0.6 + 0.4 * sin(ang * 3.0 + uTime * 0.7) * sin(ang * 5.0 - uTime * 0.4);
-  col += rainbow * ringGlow * uRing * 0.42 * shimmer;
-  col += vec3(0.55, 0.65, 1.0) * smoothstep(uRingRadius + 0.1, 0.0, r) * uRing * 0.035;
+  float shimmer = 0.55 + 0.45 * sin(ang * 3.0 + uTime * 0.7) * sin(ang * 5.0 - uTime * 0.4);
+  col += rainbow * ringBody * uRing * 0.35 * shimmer;
+  // The disc inside the ring is very slightly brighter, like a lens.
+  col += vec3(0.5, 0.6, 1.0) * smoothstep(uRingRadius, uRingRadius - 0.25, r) * uRing * 0.02;
 
   col *= mix(1.0, smoothstep(1.25, 0.2, r), uVignette);
 
@@ -158,7 +160,7 @@ export function Composite({ quality }: { quality: Quality }) {
 
     // Ring and aberration: a faint halo in the headline beat, building in the tunnel.
     const halo = seg(p, T.swapIntro, T.headlineIn[1]) * (1 - seg(p, T.flyThrough[0], T.tunnelIn[1]) * 0.6);
-    u.uRing.value = inSpace ? clamp(halo * 0.32 + lens * 1.1) * (1 - white * 0.6) : 0;
+    u.uRing.value = inSpace ? clamp(halo * 0.18 + lens * 1.0) * (1 - white * 0.6) : 0;
     u.uRingRadius.value = lerp(0.46, 0.36, lens) + Math.sin(director.time * 0.5) * 0.004;
     u.uCA.value = inSpace ? 0.25 + lens * 2.6 + white * 2 : p >= T.swapRoom ? (1 - span(p, T.blurOut)) * 1.5 : 0;
 
@@ -169,9 +171,11 @@ export function Composite({ quality }: { quality: Quality }) {
     u.uBlur.value = p >= T.swapRoom ? lerp(6.5, 0, span(p, T.blurOut)) : 0;
     u.uExposure.value = inSpace ? 1 + bloomRamp * 1.5 : 1;
 
-    u.uVignette.value = p < T.swapIntro ? 0 : p < T.swapRoom ? 0.55 : p < T.swapStage ? 0.25 : 0.5;
-    u.uToneMap.value = p < T.swapIntro ? 0 : 1;
-    u.uGrain.value = p < T.swapIntro ? 0 : 0.018;
+    // The inner world's look fades in while its screen fills the view, so the swap has no jump.
+    const into = p < T.swapIntro ? smooth(seg(span(p, T.push), 0.55, 1)) : 1;
+    u.uVignette.value = into * (p < T.swapRoom ? 0.55 : p < T.swapStage ? 0.25 : 0.5);
+    u.uToneMap.value = into;
+    u.uGrain.value = into * 0.018;
 
     if (bloom.current) {
       const base = p < T.swapIntro ? 0 : p < T.swapRoom ? 0.55 : p < T.swapStage ? 0.25 : 0.7;

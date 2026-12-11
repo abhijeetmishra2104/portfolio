@@ -4,8 +4,9 @@ import { useEffect, useMemo } from 'react';
 /**
  * Key, fill and two strong rim lights. The suit and hair are nearly black, so
  * the rims do most of the work of separating the figure from the background.
- * Lights follow `target` (the avatar's root) so the rig stays put relative to
- * the figure as it moves through a scene.
+ * The lights are parented to `target`, an unrotated anchor that the world
+ * keeps at the avatar's position, so the rims stay behind the figure as seen
+ * from the camera however the figure turns.
  */
 export function AvatarLights({
   target,
@@ -16,6 +17,7 @@ export function AvatarLights({
   rimIntensity = 5,
   fill = 0.9,
   ground = '#30343f',
+  rig,
 }: {
   target: THREE.Object3D;
   keyColor?: string;
@@ -25,6 +27,8 @@ export function AvatarLights({
   rimIntensity?: number;
   fill?: number;
   ground?: string;
+  /** Receives the lights, for worlds that animate their colours. */
+  rig?: React.MutableRefObject<{ key: THREE.DirectionalLight; rim1: THREE.DirectionalLight; rim2: THREE.DirectionalLight } | null>;
 }) {
   const lights = useMemo(() => {
     const key = new THREE.DirectionalLight(keyColor, keyIntensity);
@@ -42,6 +46,7 @@ export function AvatarLights({
     // parenting them to it; their targets point back at it.
     const { key, rim1, rim2 } = lights;
     target.add(key, rim1, rim2);
+    if (rig) rig.current = lights;
     return () => {
       target.remove(key, rim1, rim2);
     };
