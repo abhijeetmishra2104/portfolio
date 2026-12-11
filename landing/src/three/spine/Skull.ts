@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { useGLTF } from '@react-three/drei';
 import { useEffect, useMemo } from 'react';
 import { clamp, damp } from '../../lib/math';
-import { spineSlope, spineZ } from '../../lib/work';
+import { spineZ } from '../../lib/work';
 import { SPINE_TOP } from './Spine';
 
 // The skull on top of the spine: the shape of Khronos' CC0 "ScatteringSkull"
@@ -18,11 +18,12 @@ const K = 27.7;
 const SEAT = new THREE.Vector3(0, 0.085, -0.02);
 /** Centres of the eye sockets, a little way in, in model units. */
 const EYE = new THREE.Vector3(0.034, 0.152, 0.1);
-/** Middle of the cranium, in model units. */
-const MID = new THREE.Vector3(0, 0.15, 0.0);
+/** Middle of the whole skull, crown to jaw, in model units. */
+const MID = new THREE.Vector3(0, 0.125, 0.02);
 
 const BASE = new THREE.Vector3(0, SPINE_TOP - 0.18, spineZ(SPINE_TOP - 0.18));
-const TILT = Math.atan(spineSlope(SPINE_TOP - 0.18)) - 0.08; // follows the neck, chin a little down
+/** Pitch that sets the face level, looking straight out to the front. */
+const TILT = 0.17;
 
 const pivotMatrix = (yaw: number) =>
   new THREE.Matrix4().compose(

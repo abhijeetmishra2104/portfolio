@@ -154,9 +154,9 @@ function SpineContent({ quality }: { quality: Quality }) {
       // Pull back first and let the gaze drop down the spine, then descend:
       // the camera never passes under the jaw.
       const down = smooth(clamp((u - 0.3) / 0.7));
-      const a = lerp(0.62, camA, u);
+      const a = lerp(0.0, camA, u);
       const r = lerp(portrait ? 14 : 15.5, camR, u) + Math.sin(Math.PI * u) * 5;
-      const y = lerp(SKULL_CENTER.y + 0.4, camera.position.y, down);
+      const y = lerp(SKULL_CENTER.y + 0.6, camera.position.y, down);
       st.pos.set(Math.sin(a) * r, y + Math.sin(t * 0.4) * 0.05, spineZ(y) + Math.cos(a) * r);
       camera.position.copy(st.pos);
       aimAt(SKULL_CENTER, 0.5, portrait ? 0.42 : 0.5, st.skullLook);
