@@ -49,7 +49,7 @@ export const T = {
   pill: [0.935, 0.955] as R,
 } as const;
 
-/** Scroll length of the story, in viewport heights (the career journey comes on top). */
+/** Scroll per unit of story progress, in viewport heights: the story's base pace. */
 export const STORY_SCREENS = 16;
 
 /**
@@ -60,26 +60,57 @@ export const STORY_SCREENS = 16;
 export const CAREER_AT = 0.352;
 export const CAREER_SCREENS = 6;
 
-/** Scroll length of the whole sequence, in viewport heights. */
-export const SEQUENCE_SCREENS = STORY_SCREENS + CAREER_SCREENS;
+/**
+ * How much scroll each stretch of the story takes. Most of it runs at the base
+ * pace; the opening is quicker, so the first scroll gets the page moving.
+ * `career` marks the stretch where the story holds for the career journey.
+ */
+const STRETCHES: { to: number; screens: number; career?: boolean }[] = [
+  { to: 0.05, screens: 0.35 }, // the intro page holds
+  { to: 0.15, screens: 1.2 }, // the push into the device
+  { to: CAREER_AT, screens: (CAREER_AT - 0.15) * STORY_SCREENS },
+  { to: CAREER_AT, screens: CAREER_SCREENS, career: true },
+  { to: 1, screens: (1 - CAREER_AT) * STORY_SCREENS },
+];
 
-const CAREER_START = (CAREER_AT * STORY_SCREENS) / SEQUENCE_SCREENS;
-const CAREER_END = CAREER_START + CAREER_SCREENS / SEQUENCE_SCREENS;
+/** Scroll length of the whole sequence, in viewport heights. */
+export const SEQUENCE_SCREENS = STRETCHES.reduce((a, r) => a + r.screens, 0);
+
+/** Each stretch as [from p, to p, from s, to s] over scroll progress s (0..1). */
+const MAP = (() => {
+  let p = 0;
+  let s = 0;
+  return STRETCHES.map((r) => {
+    const row = { p0: p, p1: r.to, s0: s, s1: s + r.screens / SEQUENCE_SCREENS, career: !!r.career };
+    p = r.to;
+    s = row.s1;
+    return row;
+  });
+})();
+const JOURNEY = MAP.find((r) => r.career)!;
 
 /** Story progress and career progress at scroll progress s (0..1 over the sequence). */
 export function storyAt(s: number): { p: number; career: number } {
-  if (s <= CAREER_START) return { p: (s * SEQUENCE_SCREENS) / STORY_SCREENS, career: 0 };
-  if (s < CAREER_END) return { p: CAREER_AT, career: (s - CAREER_START) / (CAREER_END - CAREER_START) };
-  return { p: CAREER_AT + ((s - CAREER_END) * SEQUENCE_SCREENS) / STORY_SCREENS, career: 1 };
+  const career = Math.min(1, Math.max(0, (s - JOURNEY.s0) / (JOURNEY.s1 - JOURNEY.s0)));
+  for (const r of MAP) {
+    if (s > r.s1 && r !== MAP[MAP.length - 1]) continue;
+    if (r.career) return { p: CAREER_AT, career };
+    const f = Math.min(1, Math.max(0, (s - r.s0) / (r.s1 - r.s0)));
+    return { p: r.p0 + (r.p1 - r.p0) * f, career };
+  }
+  return { p: 1, career: 1 };
 }
 
 /** Scroll progress for story progress p (the start of the journey for CAREER_AT itself). */
 export function scrollOf(p: number) {
-  if (p <= CAREER_AT) return (p * STORY_SCREENS) / SEQUENCE_SCREENS;
-  return CAREER_END + ((p - CAREER_AT) * STORY_SCREENS) / SEQUENCE_SCREENS;
+  for (const r of MAP) {
+    if (r.career || p > r.p1) continue;
+    return r.s0 + (r.s1 - r.s0) * ((p - r.p0) / (r.p1 - r.p0 || 1));
+  }
+  return 1;
 }
 
 /** Scroll progress for career progress c. */
 export function scrollOfCareer(c: number) {
-  return CAREER_START + c * (CAREER_END - CAREER_START);
+  return JOURNEY.s0 + c * (JOURNEY.s1 - JOURNEY.s0);
 }
