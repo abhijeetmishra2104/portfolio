@@ -24,7 +24,7 @@ export const content = {
     timeZone: 'Asia/Kolkata',
     timeZoneLabel: 'IST',
     kicker: '(01) — About',
-    now: 'Now · Full Stack Developer, Lean Protocol',
+    now: 'Now · Software Developer, Lean Protocol',
     nowShort: 'Now · Lean Protocol',
     latest: 'Latest · Recoup, an AI revenue recovery agent',
     /** Figures from the experience and projects below. */
@@ -93,7 +93,7 @@ export const content = {
       },
       {
         kind: 'job',
-        role: 'Full Stack Web Development Intern',
+        role: 'Web Development Intern',
         org: 'Digital Prospects Consulting · Remote',
         period: 'May 2025 — Jul 2025',
         highlights: [
@@ -103,7 +103,7 @@ export const content = {
       },
       {
         kind: 'job',
-        role: 'Full Stack Developer',
+        role: 'Software Developer',
         org: 'Lean Protocol · Remote',
         period: 'Aug 2026 — Present',
         highlights: [
@@ -214,7 +214,7 @@ export const content = {
   about: {
     title: 'About',
     body: [
-      "I'm studying Electronics and Communication Engineering at IIIT Bhagalpur and working as a full-stack developer at Lean Protocol, where I help run a four-app healthcare platform as one of two engineers.", // DRAFT
+      "I'm studying Electronics and Communication Engineering at IIIT Bhagalpur and working as a software developer at Lean Protocol, where I help run a four-app healthcare platform as one of two engineers.", // DRAFT
       'I like problems where correctness matters more than cleverness: money that has to reconcile, vitals that must not lie, systems that should still be up at 3 a.m.', // DRAFT
     ],
   },
