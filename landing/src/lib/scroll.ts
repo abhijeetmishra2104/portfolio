@@ -7,6 +7,15 @@ gsap.registerPlugin(ScrollTrigger);
 
 export let lenis: Lenis | null = null;
 
+/** True from a viewport change until ScrollTrigger has re-measured and the page is put back. */
+export const scrollState = { refreshing: false };
+
+/**
+ * Sections below the sequence can keep their own place across a resize: an
+ * anchor returns the scroll position to restore, or null to leave it alone.
+ */
+export const scrollAnchors = new Set<() => number | null>();
+
 /**
  * Lenis smooths the scroll position; ScrollTrigger turns the sequence
  * container's scroll into a raw 0..1 value; the director then damps that
@@ -24,7 +33,6 @@ export function initScroll(sequence: HTMLElement, opts: { smooth: boolean }) {
   // A resize changes the sequence's pixel length but not the scroll offset,
   // which would jump the story to another beat. Remember where we were (as a
   // progress, or as pixels past the end) and put the page back there.
-  let refreshing = false;
   let lastProgress = 0;
   let pastEnd = 0;
   const st = ScrollTrigger.create({
@@ -32,7 +40,7 @@ export function initScroll(sequence: HTMLElement, opts: { smooth: boolean }) {
     start: 'top top',
     end: 'bottom bottom',
     onUpdate: (self) => {
-      if (refreshing) return;
+      if (scrollState.refreshing) return;
       director.target = self.progress;
       lastProgress = self.progress;
       pastEnd = Math.max(0, window.scrollY - self.end);
@@ -42,21 +50,26 @@ export function initScroll(sequence: HTMLElement, opts: { smooth: boolean }) {
   // browser and Lenis may clamp the scroll before ScrollTrigger refreshes.
   let fallback = 0;
   const onResize = () => {
-    refreshing = true;
+    scrollState.refreshing = true;
     clearTimeout(fallback);
     // A height-only change on touch devices may not trigger a refresh at all.
-    fallback = window.setTimeout(() => (refreshing = false), 900);
+    fallback = window.setTimeout(() => (scrollState.refreshing = false), 900);
   };
   window.addEventListener('resize', onResize);
   const onRefreshInit = () => {
-    refreshing = true;
+    scrollState.refreshing = true;
   };
   const onRefresh = () => {
-    const y = lastProgress < 1 ? st.start + lastProgress * (st.end - st.start) : st.end + pastEnd;
+    let y = lastProgress < 1 ? st.start + lastProgress * (st.end - st.start) : st.end + pastEnd;
+    if (lastProgress >= 1)
+      for (const anchor of scrollAnchors) {
+        const v = anchor();
+        if (v !== null) y = v;
+      }
     if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
     else window.scrollTo(0, y);
     clearTimeout(fallback);
-    refreshing = false;
+    scrollState.refreshing = false;
     director.target = lastProgress;
     ScrollTrigger.update();
   };
@@ -99,6 +112,12 @@ export function scrollToElement(el: HTMLElement | string) {
   if (!target) return;
   if (lenis) lenis.scrollTo(target, { duration: 1.6, offset: -88 });
   else target.scrollIntoView({ behavior: 'smooth' });
+}
+
+/** Smooth-scroll to a pixel position. */
+export function scrollToY(y: number, duration = 1.6) {
+  if (lenis) lenis.scrollTo(y, { duration });
+  else window.scrollTo({ top: y, behavior: 'smooth' });
 }
 
 export function stopScroll(stop: boolean) {

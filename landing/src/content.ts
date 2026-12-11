@@ -32,37 +32,100 @@ export const content = {
     menu: 'Menu',
   },
 
-  /** Selected work: three to six projects. `link` opens in a new tab. */
+  /**
+   * Selected work, in spiral order. `link` is the main destination (live site,
+   * else the repository). Lines are condensed from the portfolio descriptions.
+   */
   projects: [
     {
       title: 'Recoup',
-      line: 'An AI revenue-recovery agent that can classify and rank, but only deterministic code can move money.', // DRAFT
-      link: 'https://github.com/abhijeetmishra2104/Recoup-AI',
+      kind: 'AI revenue recovery agent',
+      line: 'Opens a case for every failed payment, works out what is recoverable and runs a bounded recovery loop. The model ranks and drafts; only deterministic code behind 19 policy checks can move money.', // DRAFT
+      tech: ['Next.js 15', 'PostgreSQL', 'BullMQ', 'Claude', 'Razorpay'],
+      github: 'https://github.com/abhijeetmishra2104/Recoup-AI',
+      live: '',
+      image: '/projects/recoup.jpg',
     },
     {
       title: 'InkSight',
-      line: 'Grades handwritten exam answers and highlights exactly where on the sheet each answer was written.', // DRAFT
-      link: 'https://inksight-sand.vercel.app/',
+      kind: 'AI exam answer grader',
+      line: 'Reads a handwritten answer sheet, maps every answer to its question, grades it and highlights exactly where on the sheet it was written.', // DRAFT
+      tech: ['Next.js 16', 'Gemini', 'pdf.js', 'Zustand'],
+      github: 'https://github.com/abhijeetmishra2104/InkSight',
+      live: 'https://inksight-sand.vercel.app/',
+      image: '/projects/inksight.jpg',
     },
     {
       title: 'VitalSense',
-      line: 'A bedside vitals monitor with a server-side DSP pipeline validated against MIT-BIH at 98.7%.', // DRAFT
-      link: 'https://github.com/abhijeetmishra2104/vitalSense',
+      kind: 'Patient vitals monitor',
+      line: 'ECG, SpO2 and temperature streamed into a server-side DSP pipeline validated against MIT-BIH at 98.7% sensitivity. When data stops, the numbers are withdrawn, not held.', // DRAFT
+      tech: ['Node.js', 'WebSockets', 'SciPy', 'ESP32'],
+      github: 'https://github.com/abhijeetmishra2104/vitalSense',
+      live: '',
+      image: '/projects/vitalsense.jpg',
     },
     {
       title: 'Sidekick AI',
-      line: 'An agent that plans, uses real tools, grades itself against your criterion and retries until it passes.', // DRAFT
-      link: 'https://github.com/abhijeetmishra2104/sideKickAI',
+      kind: 'Self-evaluating agent',
+      line: 'Plans, uses real tools, grades itself against your success criterion and retries with feedback until it passes.', // DRAFT
+      tech: ['LangGraph', 'LangChain', 'Playwright', 'Gemini'],
+      github: 'https://github.com/abhijeetmishra2104/sideKickAI',
+      live: '',
+      image: '/projects/sidekickai.jpg',
     },
     {
       title: 'AsyncForge',
-      line: 'Fault-tolerant, horizontally scalable async AI task processing on PostgreSQL and RabbitMQ.', // DRAFT
-      link: 'https://asyncforge.onrender.com',
+      kind: 'Async AI task processing',
+      line: 'Fault-tolerant, horizontally scalable asynchronous AI task processing on PostgreSQL and RabbitMQ.', // DRAFT
+      tech: ['TypeScript', 'RabbitMQ', 'PostgreSQL', 'Groq'],
+      github: 'https://github.com/abhijeetmishra2104/asyncForge',
+      live: 'https://asyncforge.onrender.com',
+      image: '/projects/asyncforge.jpg',
     },
     {
       title: 'SonicScribe',
-      line: 'A full-stack medical audio analysis platform that has processed more than 1,000 recordings.', // DRAFT
-      link: 'https://sonicscribe-web-git-main-abhijeetmishra2104s-projects.vercel.app/',
+      kind: 'Medical audio analysis',
+      line: 'A production full-stack platform for medical audio analysis that has processed more than 1,000 recordings end to end.', // DRAFT
+      tech: ['Next.js', 'Flask', 'Whisper', 'LangChain'],
+      github: 'https://github.com/abhijeetmishra2104/SonicScribe',
+      live: 'https://sonicscribe-web-git-main-abhijeetmishra2104s-projects.vercel.app/',
+      image: '/projects/sonicscribe.jpg',
+    },
+    {
+      title: 'ERC-20 Token',
+      kind: 'Fungible token from scratch',
+      line: 'A simplified ERC-20 written from the Ethereum standards up, to understand how fungible tokens work inside.', // DRAFT
+      tech: ['Solidity', 'Foundry', 'Anvil', 'Sepolia'],
+      github: 'https://github.com/abhijeetmishra2104/ERC-20-token',
+      live: '',
+      image: '/projects/erc-20.jpg',
+    },
+    {
+      title: 'Fair Lottery',
+      kind: 'Provably fair smart contract',
+      line: 'A decentralised lottery that picks winners with Chainlink VRF v2.5, tested end to end with Foundry.', // DRAFT
+      tech: ['Solidity', 'Chainlink VRF', 'Foundry'],
+      github: 'https://github.com/abhijeetmishra2104/smart-contract-lottery',
+      live: '',
+      image: '/projects/raffle.jpg',
+    },
+    {
+      title: 'Medium',
+      kind: 'Blogging platform',
+      line: 'A full-stack blogging app on Cloudflare Workers with JWT auth and a published npm package for shared validation.', // DRAFT
+      tech: ['React', 'Cloudflare Workers', 'Prisma', 'Zod'],
+      github: 'https://github.com/abhijeetmishra2104/medium-2',
+      live: 'https://medium-2-kappa.vercel.app/',
+      image: '/projects/medium.jpg',
+    },
+    {
+      title: 'NFT Collection',
+      kind: 'ERC-721 implementation',
+      line: 'A custom implementation of the ERC-721 non-fungible token standard.', // DRAFT
+      tech: ['Solidity', 'Ethereum', 'Web3'],
+      github: 'https://github.com/abhijeetmishra2104/NFT-ERC-721-',
+      live: '',
+      image: '/projects/nft.jpg',
     },
   ],
 
@@ -87,3 +150,8 @@ export const content = {
 } as const;
 
 export type Content = typeof content;
+
+export type Project = (typeof content.projects)[number];
+
+/** Where a project's main link goes: the live site if there is one, else the repository. */
+export const projectLink = (p: Project) => p.live || p.github;

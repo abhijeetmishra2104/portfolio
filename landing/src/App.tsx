@@ -90,7 +90,7 @@ export function App() {
             </div>
           </section>
         )}
-        <Sections />
+        <Sections spiral={!reduced} />
       </main>
     </>
   );

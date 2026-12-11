@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { content } from '../content';
-import { onProgress } from '../lib/director';
+import { director, onProgress } from '../lib/director';
 import { clamp, easeOut, span } from '../lib/math';
 import { scrollToElement } from '../lib/scroll';
 import { T } from '../lib/timeline';
@@ -26,7 +26,8 @@ export function FinalOverlay() {
     let visible = false;
 
     return onProgress((p) => {
-      const on = p > T.ctaLine[0] - 0.005;
+      // Hidden again once the work section's curtain has covered it.
+      const on = p > T.ctaLine[0] - 0.005 && !director.work.on;
       if (on !== visible) {
         visible = on;
         el.style.visibility = on ? 'visible' : 'hidden';

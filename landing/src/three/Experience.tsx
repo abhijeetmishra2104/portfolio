@@ -12,6 +12,7 @@ import { IntroWorld } from './worlds/IntroWorld';
 import { SpaceWorld } from './worlds/SpaceWorld';
 import { RoomWorld } from './worlds/RoomWorld';
 import { StageWorld } from './worlds/StageWorld';
+import { SpineWorld } from './worlds/SpineWorld';
 
 /** Publishes loader progress for the HTML loading screen. */
 function ProgressBridge() {
@@ -26,11 +27,11 @@ function FontGate() {
   return null;
 }
 
-/** Stop drawing once the page sections fully cover the canvas. */
+/** Stop drawing once the opaque page sections (after the work spiral) cover the canvas. */
 function Pauser({ container }: { container: React.RefObject<HTMLDivElement | null> }) {
   const setFrameloop = useThree((s) => s.setFrameloop);
   useEffect(() => {
-    const el = document.getElementById('sections');
+    const el = document.querySelector<HTMLElement>('.sections__rest');
     if (!el) return;
     const st = ScrollTrigger.create({
       trigger: el,
@@ -81,6 +82,7 @@ export function Experience({
         <SpaceWorld quality={quality} />
         <RoomWorld />
         <StageWorld quality={quality} />
+        <SpineWorld quality={quality} />
         <Composite quality={quality} />
       </Suspense>
       <ProgressBridge />

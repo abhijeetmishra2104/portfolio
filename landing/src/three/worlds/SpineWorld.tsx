@@ -1,0 +1,191 @@
+import * as THREE from 'three';
+import { useFrame, useThree } from '@react-three/fiber';
+import { useTexture } from '@react-three/drei';
+import { useEffect, useMemo, useRef } from 'react';
+import { content } from '../../content';
+import { director } from '../../lib/director';
+import { clamp, damp, smooth } from '../../lib/math';
+import { fitFov } from '../../lib/screens';
+import type { Quality } from '../../lib/tier';
+import { activeCard, CARD_ANGLE, CARD_RADIUS, CARD_STEP, cardAt, spineOffset, WORK_COUNT } from '../../lib/work';
+import { useWorld, World } from '../World';
+import { makeCards, scrambleTitle } from '../spine/Cards';
+import { useGrowths } from '../spine/Growths';
+import { SPINE_TOP, useSpine, type SpineUniforms } from '../spine/Spine';
+
+const FOV = 38;
+const BOTTOM = -(WORK_COUNT - 1) * CARD_STEP - 9;
+const FOG = '#05060b';
+const IMAGES = content.projects.map((p) => p.image);
+const UP = new THREE.Vector3(0, 1, 0);
+
+const backdropFrag = /* glsl */ `
+varying vec3 vDir;
+uniform float uTime;
+void main() {
+  vec3 d = normalize(vDir);
+  // Deep teal welling up from below-left, violet from above-right, near-black between.
+  float teal = smoothstep(0.9, -0.2, dot(d, normalize(vec3(-0.6, -0.55, 0.3))) * -1.0 + 0.6);
+  float vio = smoothstep(0.2, 1.0, dot(d, normalize(vec3(0.7, 0.5, -0.2))));
+  vec3 col = vec3(0.012, 0.014, 0.024);
+  col += vec3(0.01, 0.11, 0.12) * pow(clamp(dot(d, normalize(vec3(-0.6, -0.5, 0.4))) * 0.5 + 0.5, 0.0, 1.0), 3.0);
+  col += vec3(0.09, 0.025, 0.14) * pow(clamp(dot(d, normalize(vec3(0.6, 0.6, -0.3))) * 0.5 + 0.5, 0.0, 1.0), 4.0);
+  col *= 0.9 + 0.1 * sin(uTime * 0.3 + d.y * 3.0);
+  gl_FragColor = vec4(col + 0.0 * (teal + vio), 1.0);
+}`;
+
+export function SpineWorld(props: { quality: Quality }) {
+  return (
+    <World id="spine" background={FOG} fov={FOV}>
+      <SpineContent {...props} />
+    </World>
+  );
+}
+
+/** Heartbeat: a strong beat and a softer echo, roughly every 1.7 s. */
+function beat(t: number) {
+  const x = t % 1.7;
+  return Math.exp(-x * x * 90) + 0.55 * Math.exp(-(x - 0.27) * (x - 0.27) * 90);
+}
+
+function SpineContent({ quality }: { quality: Quality }) {
+  const { camera } = useWorld();
+  const size = useThree((s) => s.size);
+  const dpr = useThree((s) => s.viewport.dpr);
+  const textures = useTexture(IMAGES) as THREE.Texture[];
+
+  const fog = useMemo<SpineUniforms>(
+    () => ({
+      uTime: { value: 0 },
+      uBeat: { value: 0 },
+      uFog: { value: new THREE.Color(FOG) },
+      uFogDensity: { value: 0.05 },
+    }),
+    [],
+  );
+  const spine = useSpine(BOTTOM, fog);
+  const growths = useGrowths(SPINE_TOP, BOTTOM, Math.round(quality.particles * 3.6), fog);
+  const cards = useMemo(() => makeCards(content.projects, textures, fog), [textures, fog]);
+  useEffect(
+    () => () => {
+      for (const c of cards) for (const t of [c.title, c.meta, c.index]) t.dispose();
+    },
+    [cards],
+  );
+
+  const backdrop = useMemo(() => {
+    const m = new THREE.Mesh(
+      new THREE.SphereGeometry(100, 32, 16),
+      new THREE.ShaderMaterial({
+        vertexShader: `varying vec3 vDir; void main(){ vDir = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position = p.xyww; }`,
+        fragmentShader: backdropFrag,
+        uniforms: { uTime: fog.uTime },
+        side: THREE.BackSide,
+        depthWrite: false,
+        depthTest: false,
+      }),
+    );
+    m.renderOrder = -10;
+    m.frustumCulled = false;
+    return m;
+  }, [fog]);
+
+  const state = useRef({
+    active: -1,
+    look: new THREE.Vector3(),
+    card: new THREE.Vector3(),
+    fwd: new THREE.Vector3(),
+    right: new THREE.Vector3(),
+    off: { x: 0, z: 0 },
+  });
+
+  useFrame(() => {
+    if (!director.active.has('spine')) return;
+    const t = director.time;
+    const dt = director.dt;
+    fog.uTime.value = t;
+    fog.uBeat.value = beat(t);
+    growths.uniforms.uPx.value = dpr;
+
+    // Camera: orbit and descend so card s sits in front, the spine just beside it.
+    const w = director.work.p;
+    const s = cardAt(w);
+    const vA = size.width / size.height;
+    const portrait = vA < 1;
+    const fov = fitFov(FOV, vA, 1.25);
+    if (camera.fov !== fov) {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
+    const st = state.current;
+    const yCard = -s * CARD_STEP;
+    spineOffset(yCard, st.off);
+    // Seen a little from the side, so the spine shows beside the card.
+    const camA = s * CARD_ANGLE - (portrait ? 0.12 : 0.34);
+    const camR = CARD_RADIUS + (portrait ? 4.1 : 5.9);
+    const intro = 1 - smooth(clamp(s + 1)); // above the first card: higher and further out
+    camera.position.set(
+      st.off.x + Math.sin(camA) * (camR + intro * 2.5),
+      yCard + 0.45 + intro * 2.4 + Math.sin(t * 0.4) * 0.05,
+      st.off.z + Math.cos(camA) * (camR + intro * 2.5),
+    );
+    // Aim beside the card so it lands where the overlay leaves room:
+    // left of centre on wide screens, upper middle on tall ones.
+    const cardA = s * CARD_ANGLE;
+    const card = st.card.set(
+      st.off.x + Math.sin(cardA) * CARD_RADIUS * 0.92,
+      yCard - intro * 1.6,
+      st.off.z + Math.cos(cardA) * CARD_RADIUS * 0.92,
+    );
+    const d = camera.position.distanceTo(card);
+    const halfH = d * Math.tan(THREE.MathUtils.degToRad(fov / 2));
+    const halfW = halfH * vA;
+    const fx = portrait ? 0.5 : 0.41;
+    const fy = portrait ? 0.37 : 0.48;
+    st.fwd.subVectors(card, camera.position).normalize();
+    st.right.crossVectors(st.fwd, UP).normalize();
+    st.look
+      .copy(card)
+      .addScaledVector(st.right, (0.5 - fx) * 2 * halfW)
+      .addScaledVector(UP, -(0.5 - fy) * 2 * halfH);
+    camera.lookAt(st.look);
+
+    // Cards: the one in front wakes up (sharp, bright, its title decodes).
+    const now = director.work.on ? activeCard(w) : -1;
+    if (now !== st.active) {
+      st.active = now;
+      if (now >= 0) cards[now].decode = 0.75;
+    }
+    cards.forEach((c, i) => {
+      const goal = 1 - smooth(clamp(Math.abs(s - i) * 1.25));
+      c.active = damp(c.active, goal, 6, dt);
+      c.uniforms.uActive.value = c.active;
+      if (c.decode > 0) {
+        c.decode = Math.max(0, c.decode - dt);
+        scrambleTitle(c, t);
+      }
+      c.uniforms.uReveal.value = 1 - c.decode / 0.75;
+      const o = 0.3 + 0.7 * c.active;
+      c.title.fillOpacity = o;
+      c.meta.fillOpacity = o * 0.85;
+      c.index.fillOpacity = o * 0.8;
+      // Cards breathe a little in place.
+      c.group.position.y = -i * CARD_STEP + Math.sin(t * 0.6 + i * 1.7) * 0.04;
+    });
+
+    backdrop.position.copy(camera.position);
+  }, -2);
+
+  return (
+    <>
+      <primitive object={backdrop} />
+      <primitive object={spine.group} />
+      <primitive object={growths.points} />
+      {cards.map((c) => (
+        <primitive key={c.project.title} object={c.group} />
+      ))}
+    </>
+  );
+}
+
+useTexture.preload(IMAGES);

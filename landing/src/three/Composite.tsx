@@ -179,11 +179,25 @@ export function Composite({ quality }: { quality: Quality }) {
     u.uToneMap.value = into;
     u.uGrain.value = into * 0.018;
 
+    // The work section's spine world: a darker frame, a little fringing, grain.
+    const spine = director.main === 'spine';
+    if (spine) {
+      u.uRing.value = 0;
+      u.uCA.value = 0.3;
+      u.uGlow.value = quality.bloom ? 0 : 0.6;
+      u.uWhite.value = 0;
+      u.uBlur.value = 0;
+      u.uExposure.value = 1.05;
+      u.uVignette.value = 0.75;
+      u.uToneMap.value = 1;
+      u.uGrain.value = 0.03;
+    }
+
     screens.needMips = u.uBlur.value > 0.01 || u.uGlow.value > 0.001;
 
     if (bloom.current) {
       const base = p < T.swapIntro ? 0 : p < T.swapRoom ? 0.55 : lerp(0.25, 0.7, span(p, T.pullBack));
-      bloom.current.intensity = base + (inSpace ? bloomRamp * 3.5 + bell(span(p, T.lens)) * 0.4 : 0);
+      bloom.current.intensity = spine ? 0.75 : base + (inSpace ? bloomRamp * 3.5 + bell(span(p, T.lens)) * 0.4 : 0);
     }
   }, -2);
 

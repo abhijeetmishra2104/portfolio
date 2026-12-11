@@ -22,7 +22,7 @@ export const screens = {
   version: 0,
 };
 
-const ALL: WorldId[] = ['intro', 'space', 'room', 'stage'];
+const ALL: WorldId[] = ['intro', 'space', 'room', 'stage', 'spine'];
 
 function screenTargetSize(sA: number, W: number, H: number, scale: number) {
   const vA = W / H;
@@ -102,8 +102,15 @@ export function Director({ quality, onReady }: { quality: Quality; onReady: () =
     }
     director.velocity = dt > 0 ? (director.p - prev) / dt : 0;
 
+    // The work section has its own progress. Its world takes over the instant its
+    // curtain covers the view (raw value), while the camera follows the smoothed one.
+    const w = director.work;
+    if (!w.on) w.p = w.target;
+    else w.p = damp(w.p, w.target, 4.2, dt);
+    for (const fn of director.workListeners) fn(w.p);
+
     director.warming = warmFrames;
-    const { main, active } = worldsAt(director.p, director.p < T.monitorExit[1]);
+    const { main, active } = worldsAt(director.p, director.p < T.monitorExit[1], w.on);
     director.main = main;
     director.active.clear();
     if (warmFrames > 0) for (const id of ALL) director.active.add(id);

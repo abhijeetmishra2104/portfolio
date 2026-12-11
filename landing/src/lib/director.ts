@@ -3,7 +3,7 @@ import { T } from './timeline';
 // Shared, mutable per-frame state. Deliberately not React state: it changes
 // every frame and nothing should re-render because of it.
 
-export type WorldId = 'intro' | 'space' | 'room' | 'stage';
+export type WorldId = 'intro' | 'space' | 'room' | 'stage' | 'spine';
 
 type Listener = (p: number) => void;
 
@@ -28,7 +28,20 @@ export const director = {
   warming: 0,
   /** How strongly the smoothed value lags behind scroll. Lower = heavier. */
   lambda: 3.6,
+  /**
+   * The work section after the sequence. `on` once its curtain covers the
+   * view; `target` (raw) and `p` (smoothed) run 0..1 along its track.
+   */
+  work: { on: false, target: 0, p: 0 },
+  workListeners: new Set<Listener>(),
 };
+
+export function onWork(fn: Listener) {
+  director.workListeners.add(fn);
+  return () => {
+    director.workListeners.delete(fn);
+  };
+}
 
 if (import.meta.env.DEV) (window as unknown as { __director: typeof director }).__director = director;
 
@@ -40,8 +53,9 @@ export function onProgress(fn: Listener) {
 }
 
 /** Which world is main, and which worlds are needed, at progress p. */
-export function worldsAt(p: number, monitorVisible: boolean): { main: WorldId; active: WorldId[] } {
+export function worldsAt(p: number, monitorVisible: boolean, inWork = false): { main: WorldId; active: WorldId[] } {
   if (FORCED) return { main: FORCED, active: [FORCED] };
+  if (inWork) return { main: 'spine', active: ['spine'] };
   if (p < T.swapIntro) return { main: 'intro', active: ['intro', 'space'] };
   if (p < T.swapRoom) return { main: 'space', active: ['space'] };
   if (p < T.swapStage) return { main: 'room', active: ['room'] };

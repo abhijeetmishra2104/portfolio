@@ -1,66 +1,105 @@
-import { content } from '../content';
-import { scrollToElement } from '../lib/scroll';
+import { content, projectLink } from "../content";
+import { scrollToElement } from "../lib/scroll";
+import { WorkSpiral } from "./WorkSpiral";
 
-export function Sections() {
+/**
+ * The page after the sequence. With the 3D experience the work section is the
+ * spine; without it (reduced motion) it is a plain list.
+ */
+export function Sections({ spiral }: { spiral: boolean }) {
   return (
-    <div id="sections" className="sections">
-      <section id="work" className="block" aria-labelledby="work-title">
-        <header className="block__head">
-          <span className="eyebrow">01</span>
-          <h2 id="work-title">Selected work</h2>
-        </header>
-        <ol className="work">
-          {content.projects.map((p, i) => (
-            <li key={p.title}>
-              <a className="work__row" href={p.link} target="_blank" rel="noreferrer">
-                <span className="work__index">{String(i + 1).padStart(2, '0')}</span>
-                <span className="work__title">{p.title}</span>
-                <span className="work__line">{p.line}</span>
-                <span className="work__arrow" aria-hidden="true">↗</span>
-              </a>
-            </li>
-          ))}
-        </ol>
-      </section>
+    <div
+      id="sections"
+      className={spiral ? "sections sections--spiral" : "sections"}
+    >
+      {spiral && <WorkSpiral />}
+      <div className="sections__rest">
+        {!spiral && (
+          <section id="work" className="block" aria-labelledby="work-title">
+            <header className="block__head">
+              <span className="eyebrow">01</span>
+              <h2 id="work-title">Selected work</h2>
+            </header>
+            <ol className="work">
+              {content.projects.map((p, i) => (
+                <li key={p.title}>
+                  <a
+                    className="work__row"
+                    href={projectLink(p)}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <span className="work__index">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="work__title">{p.title}</span>
+                    <span className="work__line">{p.kind}</span>
+                    <span className="work__arrow" aria-hidden="true">
+                      ↗
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
 
-      <section id="about" className="block" aria-labelledby="about-title">
-        <header className="block__head">
-          <span className="eyebrow">02</span>
-          <h2 id="about-title">{content.about.title}</h2>
-        </header>
-        <div className="about">
-          <p className="about__role">{content.role}</p>
-          {content.about.body.map((t) => (
-            <p key={t}>{t}</p>
-          ))}
-        </div>
-      </section>
+        <section id="about" className="block" aria-labelledby="about-title">
+          <header className="block__head">
+            <span className="eyebrow">02</span>
+            <h2 id="about-title">{content.about.title}</h2>
+          </header>
+          <div className="about">
+            <p className="about__role">{content.role}</p>
+            {content.about.body.map((t) => (
+              <p key={t}>{t}</p>
+            ))}
+          </div>
+        </section>
 
-      <section id="contact" className="block block--contact" aria-labelledby="contact-title">
-        <header className="block__head">
-          <span className="eyebrow">03</span>
-          <h2 id="contact-title">{content.contact.title}</h2>
-        </header>
-        <a className="contact__email" href={`mailto:${content.contact.email}`}>
-          {content.contact.email}
-        </a>
-        <ul className="contact__links">
-          {content.contact.links.map((l) => (
-            <li key={l.href}>
-              <a className="pill pill--ghost" href={l.href} target="_blank" rel="noreferrer">
-                {l.label} <span aria-hidden="true">↗</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+        <section
+          id="contact"
+          className="block block--contact"
+          aria-labelledby="contact-title"
+        >
+          <header className="block__head">
+            <span className="eyebrow">03</span>
+            <h2 id="contact-title">{content.contact.title}</h2>
+          </header>
+          <a
+            className="contact__email"
+            href={`mailto:${content.contact.email}`}
+          >
+            {content.contact.email}
+          </a>
+          <ul className="contact__links">
+            {content.contact.links.map((l) => (
+              <li key={l.href}>
+                <a
+                  className="pill pill--ghost"
+                  href={l.href}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {l.label} <span aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      <footer className="footer">
-        <span>© {new Date().getFullYear()} {content.name}</span>
-        <button className="pill pill--ghost" onClick={() => scrollToElement('#top')}>
-          Back to top <span aria-hidden="true">↑</span>
-        </button>
-      </footer>
+        <footer className="footer">
+          <span>
+            © {new Date().getFullYear()} {content.name}
+          </span>
+          <button
+            className="pill pill--ghost"
+            onClick={() => scrollToElement("#top")}
+          >
+            Back to top <span aria-hidden="true">↑</span>
+          </button>
+        </footer>
+      </div>
     </div>
   );
 }
