@@ -70,8 +70,17 @@ export function Nav({ reduced }: { reduced: boolean }) {
   useEffect(() => {
     if (!open) return;
     const close = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    // A click or tap anywhere outside the menu (and its own button, which toggles) closes it.
+    const away = (e: PointerEvent) => {
+      if (e.target instanceof Element && e.target.closest('#site-menu, [aria-controls="site-menu"]')) return;
+      setOpen(false);
+    };
     window.addEventListener('keydown', close);
-    return () => window.removeEventListener('keydown', close);
+    window.addEventListener('pointerdown', away);
+    return () => {
+      window.removeEventListener('keydown', close);
+      window.removeEventListener('pointerdown', away);
+    };
   }, [open]);
 
   const go = (id: string) => {
