@@ -177,6 +177,8 @@ export function Composite({ quality }: { quality: Quality }) {
     u.uToneMap.value = into;
     u.uGrain.value = into * 0.018;
 
+    screens.needMips = u.uBlur.value > 0.01 || u.uGlow.value > 0.001;
+
     if (bloom.current) {
       const base = p < T.swapIntro ? 0 : p < T.swapRoom ? 0.55 : p < T.swapStage ? 0.25 : 0.7;
       bloom.current.intensity = base + (inSpace ? bloomRamp * 3.5 + bell(span(p, T.lens)) * 0.4 : 0);

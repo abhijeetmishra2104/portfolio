@@ -16,6 +16,8 @@ export const screens = {
   viewAspect: 1,
   deviceAspect: 1,
   monitorAspect: 1,
+  /** Set by the composite: whether this frame samples the main target's mip chain. */
+  needMips: false,
   /** Bumped whenever sizes change, so worlds can rebuild layout. */
   version: 0,
 };
@@ -75,6 +77,7 @@ export function Director({ quality, onReady }: { quality: Quality; onReady: () =
     screens.monitorAspect = monitorAspect(vA);
     screens.version++;
     targets.main.setSize(W, H);
+    mipsDirty = true;
     targets.device.setSize(...screenTargetSize(screens.deviceAspect, W, H, 1));
     targets.monitor.setSize(...screenTargetSize(screens.monitorAspect, W, H, 0.85));
     for (const w of worlds.values()) {
@@ -99,6 +102,7 @@ export function Director({ quality, onReady }: { quality: Quality; onReady: () =
     }
     director.velocity = dt > 0 ? (director.p - prev) / dt : 0;
 
+    director.warming = warmFrames;
     const { main, active } = worldsAt(director.p, director.p < T.monitorExit[1]);
     director.main = main;
     director.active.clear();
@@ -140,6 +144,10 @@ export function Director({ quality, onReady }: { quality: Quality; onReady: () =
 
     if (director.main === 'intro') renderWorld('space', targets.device, screens.deviceAspect);
     if (director.main === 'stage' && director.active.has('room')) renderWorld('room', targets.monitor, screens.monitorAspect);
+    // Storage for the mip chain is allocated on the first render after a resize,
+    // so that frame must ask for mips; later frames generate them only when used.
+    targets.main.texture.generateMipmaps = screens.needMips || mipsDirty;
+    mipsDirty = false;
     renderWorld(director.main, targets.main);
     gl.setRenderTarget(null);
   }, -1);
@@ -149,4 +157,5 @@ export function Director({ quality, onReady }: { quality: Quality; onReady: () =
 }
 
 let warmFrames = 6;
+let mipsDirty = true;
 const onReadyRef: { fn?: () => void } = {};

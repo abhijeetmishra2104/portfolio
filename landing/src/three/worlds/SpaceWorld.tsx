@@ -7,15 +7,22 @@ import { clamp, lerp, seg, smooth, span } from '../../lib/math';
 import { visibleHeight } from '../../lib/screens';
 import { T } from '../../lib/timeline';
 import type { Quality } from '../../lib/tier';
-import { driveAvatar, makeLook, useAvatarInstance } from '../avatar';
+import { driveAvatar, makeLook, setTranslucent, useAvatarInstance, type AvatarInstance } from '../avatar';
 import { AvatarLights } from '../AvatarLights';
 import { useWorld, World } from '../World';
 import { avatarZ, cameraZ } from '../space/path';
 import { usePlanet } from '../space/Planet';
 import { useStars } from '../space/Stars';
 import { Headline } from '../space/Headline';
+import { paletteAt, useTunnel } from '../space/Tunnel';
 
 const FOV = 40;
+const GHOST_OFFSETS: [number, number, number][] = [
+  [-1.1, 0.35, -2.2],
+  [1.0, -0.45, -4.4],
+  [0.25, 0.8, -6.6],
+];
+const BG_SPACE = new THREE.Color('#020306');
 type Rig = { key: THREE.DirectionalLight; rim1: THREE.DirectionalLight; rim2: THREE.DirectionalLight };
 
 export function SpaceWorld(props: { quality: Quality }) {
@@ -27,7 +34,9 @@ export function SpaceWorld(props: { quality: Quality }) {
 }
 
 function SpaceContent({ quality }: { quality: Quality }) {
-  const { camera } = useWorld();
+  const { camera, scene } = useWorld();
+  const tunnel = useTunnel(quality);
+  const ghosts = useRef<(AvatarInstance | null)[]>([]);
   const size = useThree((s) => s.size);
   const dpr = useThree((s) => s.viewport.dpr);
   const look = useMemo(() => makeLook('#c9dbff', 1.25, 2.6), []);
@@ -57,7 +66,8 @@ function SpaceContent({ quality }: { quality: Quality }) {
     const cz = cameraZ(p);
     const drift = smooth(seg(p, T.swapIntro, 0.3));
     camera.position.set(0, lerp(0.12, 0.3, drift), cz);
-    camera.rotation.set(lerp(0, -0.03, drift), 0, 0);
+    const roll = seg(p, 0.38, T.swapRoom);
+    camera.rotation.set(lerp(0, -0.03, drift) * (1 - roll), 0, roll * roll * 2.4 + Math.sin(roll * 9) * 0.06);
     if (camera.fov !== FOV) {
       camera.fov = FOV;
       camera.updateProjectionMatrix();
@@ -98,9 +108,55 @@ function SpaceContent({ quality }: { quality: Quality }) {
 
     headline.update(span(p, T.headlineIn), span(p, T.spread), cz);
 
+    // Tunnel
+    const reveal = smooth(span(p, T.tunnelIn));
+    const pal = paletteAt(p, T.palette);
+    const tu = tunnel.uniforms;
+    tunnel.group.visible = reveal > 0.001;
+    tu.uReveal.value = reveal;
+    tu.uCamZ.value = cz;
+    tu.uTime.value = director.time;
+    tu.uPx.value = dpr;
+    tu.uColA.value.copy(pal.a);
+    tu.uColB.value.copy(pal.b);
+    tu.uGlint.value.copy(pal.glint);
+    tu.uBoost.value = 1 + smooth(span(p, T.bloom)) * 2.5;
+    (scene.background as THREE.Color).copy(BG_SPACE).lerp(pal.bg, reveal);
+    stars.uniforms.uOpacity.value = 1 - reveal * 0.7;
+
+    // Avatar look: translucent in the tunnel, rim takes the palette colour.
+    const glass = smooth(span(p, T.translucent));
+    look.glass.value = glass * 0.8;
+    look.rimColor.value.set('#c9dbff').lerp(pal.rim, inTunnel);
+    look.rimStrength.value = 1.25 + inTunnel * 0.8;
+    const warm = director.warming;
+    setTranslucent(avatar, warm ? warm % 2 === 0 : glass > 0.01);
+
+    const ghostAmt = smooth(span(p, T.ghosts));
+    ghosts.current.forEach((g, i) => {
+      if (!g) return;
+      const vis = ghostAmt > 0.01 || warm > 0;
+      g.root.visible = vis;
+      if (!vis) return;
+      const o = GHOST_OFFSETS[i];
+      const lag = 0.6 + i * 0.45;
+      g.root.position.set(
+        r.position.x + o[0] * ghostAmt + Math.sin(director.time * 0.9 + i * 2) * 0.25,
+        r.position.y + o[1] * ghostAmt,
+        r.position.z + o[2] * ghostAmt,
+      );
+      g.root.rotation.order = 'YXZ';
+      g.root.rotation.set(0, r.rotation.y - lag * 0.6, 0);
+      g.look.rimColor.value.copy(pal.rim);
+      g.look.opacity.value = ghostAmt * (0.55 - i * 0.12);
+      driveAvatar(g, { Tumble: 1 }, dt, { fade: 30 });
+    });
+
     if (rig.current) {
-      rig.current.rim1.intensity = 5.5;
-      rig.current.key.intensity = lerp(2.4, 1.6, clamp(fall));
+      rig.current.rim1.color.set('#8fb4ff').lerp(pal.a, inTunnel);
+      rig.current.rim2.color.set('#ffffff').lerp(pal.glint, inTunnel);
+      rig.current.rim1.intensity = 5.5 + inTunnel * 3;
+      rig.current.key.intensity = lerp(2.4, 1.2, clamp(fall));
     }
   }, -2);
 
@@ -109,9 +165,33 @@ function SpaceContent({ quality }: { quality: Quality }) {
       <primitive object={stars.points} />
       <primitive object={planet.group} />
       <primitive object={headline.group} />
+      <primitive object={tunnel.group} />
       <primitive object={avatar.root} />
+      {Array.from({ length: quality.ghosts }, (_, i) => (
+        <Ghost key={i} index={i} out={ghosts} />
+      ))}
       <primitive object={anchor} />
       <AvatarLights target={anchor} rig={rig} rimA="#8fb4ff" rimB="#ffffff" rimIntensity={5.5} ground="#0a1020" fill={0.55} />
     </>
   );
+}
+
+/** A see-through echo of the avatar that trails it down the tunnel. */
+function Ghost({ index, out }: { index: number; out: React.MutableRefObject<(AvatarInstance | null)[]> }) {
+  const look = useMemo(() => {
+    const l = makeLook('#ffffff', 2.2, 1.6);
+    l.glass.value = 1;
+    return l;
+  }, []);
+  const g = useAvatarInstance(look);
+  useEffect(() => {
+    setTranslucent(g, true, true);
+    g.mixer.setTime(0.7 + index * 0.55); // out of step with the original
+    g.root.visible = false;
+    out.current[index] = g;
+    return () => {
+      out.current[index] = null;
+    };
+  }, [g, index, out]);
+  return <primitive object={g.root} />;
 }

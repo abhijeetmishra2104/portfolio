@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Canvas, useThree } from '@react-three/fiber';
 import { PerformanceMonitor } from '@react-three/drei';
-import { Suspense, use, useEffect } from 'react';
+import { Suspense, use, useEffect, useState } from 'react';
 import { preloadFonts } from '../lib/fonts';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { Quality } from '../lib/tier';
@@ -52,9 +52,13 @@ export function Experience({
   onDecline: () => void;
   container: React.RefObject<HTMLDivElement | null>;
 }) {
+  // Resolution adapts first; only if that is not enough do we drop a tier.
+  const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio || 1, quality.dpr));
+  useEffect(() => setDpr(Math.min(window.devicePixelRatio || 1, quality.dpr)), [quality]);
+
   return (
     <Canvas
-      dpr={[1, quality.dpr]}
+      dpr={dpr}
       gl={{ antialias: false, powerPreference: 'high-performance', alpha: false, stencil: false }}
       camera={{ position: [0, 0, 1] }}
       onCreated={({ gl }) => {
@@ -71,7 +75,14 @@ export function Experience({
         <StageWorld quality={quality} />
         <Composite quality={quality} />
       </Suspense>
-      <PerformanceMonitor flipflops={2} onDecline={onDecline} />
+      <PerformanceMonitor
+        flipflops={3}
+        onDecline={() => {
+          if (dpr > 1.05) setDpr((d) => Math.max(1, +(d - 0.25).toFixed(2)));
+          else onDecline();
+        }}
+        onIncline={() => setDpr((d) => Math.min(Math.min(window.devicePixelRatio || 1, quality.dpr), +(d + 0.25).toFixed(2)))}
+      />
       <Pauser container={container} />
     </Canvas>
   );

@@ -27,7 +27,7 @@ export function detectTier(): Tier {
 }
 
 export const QUALITY = {
-  high: { dpr: 2, particles: 4200, beamsPerRing: 10, ringStep: 2.2, ghosts: 3, bloom: true, msaa: 4, sparkles: 260, shards: 140 },
+  high: { dpr: 1.5, particles: 4200, beamsPerRing: 10, ringStep: 2.2, ghosts: 3, bloom: true, msaa: 4, sparkles: 260, shards: 140 },
   low: { dpr: 1.25, particles: 1100, beamsPerRing: 8, ringStep: 3.2, ghosts: 1, bloom: false, msaa: 0, sparkles: 90, shards: 60 },
 } as const;
 

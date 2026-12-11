@@ -24,6 +24,8 @@ export const director = {
   /** Snap p to target on the next frame (after resize or load). */
   snap: true,
   listeners: new Set<Listener>(),
+  /** Counts down while the loader is up: worlds show every variant so all shaders compile. */
+  warming: 0,
   /** How strongly the smoothed value lags behind scroll. Lower = heavier. */
   lambda: 3.6,
 };
