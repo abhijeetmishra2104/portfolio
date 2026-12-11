@@ -4,7 +4,7 @@ import { content, projectLink } from '../content';
 import { director, onWork } from '../lib/director';
 import { clamp } from '../lib/math';
 import { scrollAnchors, scrollState, scrollToY } from '../lib/scroll';
-import { activeCard, progressOfCard, TRACK_SCREENS, WORK_COUNT } from '../lib/work';
+import { activeCard, cardAt, progressOfCard, TRACK_SCREENS, WORK_COUNT } from '../lib/work';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -82,8 +82,8 @@ export function WorkSpiral() {
       const i = activeCard(w);
       if (i !== current) setActive((current = i));
       if (bar.current) bar.current.style.setProperty('--w', w.toFixed(4));
-      // The overlay comes in once the curtain has gone.
-      const show = director.work.on && w > 0.012 ? 1 : 0;
+      // The overlay comes in as the first card approaches, after the skull.
+      const show = director.work.on && cardAt(w) > -0.45 ? 1 : 0;
       if (show !== shown && hud.current) {
         shown = show;
         hud.current.dataset.on = show ? 'on' : 'off';

@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "avatar": "node scripts/build-mannequin.mjs scripts/source/UAL1_Standard.glb scripts/avatar-raw.glb && gltf-transform meshopt scripts/avatar-raw.glb public/models/avatar.glb",
-    "spacekit": "node scripts/build-spacekit.mjs \"scripts/source/Ultimate Space Kit\" scripts/spacekit-raw.glb && gltf-transform meshopt scripts/spacekit-raw.glb public/models/spacekit.glb"
+    "spacekit": "node scripts/build-spacekit.mjs \"scripts/source/Ultimate Space Kit\" scripts/spacekit-raw.glb && gltf-transform meshopt scripts/spacekit-raw.glb public/models/spacekit.glb",
+    "skull": "node scripts/build-skull.mjs scripts/source/skull/ScatteringSkull.glb scripts/skull-raw.glb && gltf-transform meshopt scripts/skull-raw.glb public/models/skull.glb"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.1",

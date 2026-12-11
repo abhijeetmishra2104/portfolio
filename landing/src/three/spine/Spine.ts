@@ -380,8 +380,8 @@ ${common}
 ${SNOISE}
 varying float vFade;
 void main() {
-  // The top of the neck and the ends of the ribs crumble into the dark.
-  float crumble = max(smoothstep(6.0, ${SPINE_TOP.toFixed(1)}, vW.y), smoothstep(0.42, 1.0, vFade));
+  // The ends of the ribs crumble into the dark.
+  float crumble = smoothstep(0.42, 1.0, vFade);
   float grit = snoise(vW * 3.2) * 0.5 + 0.5;
   if (grit < crumble) discard;
   float ember = crumble > 0.001 ? 1.0 - smoothstep(0.0, 0.1, grit - crumble) : 0.0;
@@ -505,6 +505,6 @@ export function useSpine(fog: SpineUniforms) {
     halo.renderOrder = 1;
     for (const m of [bones, discs, cord, halo]) m.frustumCulled = false;
     group.add(halo, bones, discs, cord);
-    return { group };
+    return { group, boneMaterial: bones.material as THREE.ShaderMaterial };
   }, [fog]);
 }

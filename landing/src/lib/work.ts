@@ -12,9 +12,10 @@ export const CARD_ANGLE = 1.02;
 /** Distance of a card's centre from the spine's axis. */
 export const CARD_RADIUS = 4.2;
 /** Scroll length of the track, in viewport heights. */
-export const TRACK_SCREENS = WORK_COUNT * 0.75 + 0.9;
+export const TRACK_SCREENS = WORK_COUNT * 0.75 + 1.5;
 
-const S0 = -1.0; // the camera starts above the first card, looking down the spine
+/** Where the track starts: below zero the camera is still on its way down from the skull. */
+export const S0 = -1.8;
 const S1 = WORK_COUNT - 1 + 0.55;
 
 /** Continuous card position for track progress w (0..1): 0 = first card in front. */

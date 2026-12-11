@@ -4,14 +4,15 @@ import { useTexture } from '@react-three/drei';
 import { useEffect, useMemo, useRef } from 'react';
 import { content } from '../../content';
 import { director } from '../../lib/director';
-import { clamp, damp, smooth } from '../../lib/math';
+import { clamp, damp, lerp, smooth, smoother } from '../../lib/math';
 import { fitFov } from '../../lib/screens';
 import type { Quality } from '../../lib/tier';
-import { activeCard, CARD_ANGLE, CARD_RADIUS, CARD_STEP, cardAt, spineOffset } from '../../lib/work';
+import { activeCard, CARD_ANGLE, CARD_RADIUS, CARD_STEP, cardAt, S0, spineOffset, spineZ } from '../../lib/work';
 import { useWorld, World } from '../World';
 import { makeCards, scrambleTitle } from '../spine/Cards';
 import { useGrowths } from '../spine/Growths';
 import { SPINE_BOTTOM, SPINE_TOP, useSpine, type SpineUniforms } from '../spine/Spine';
+import { SKULL_CENTER, updateSkull, useSkull } from '../spine/Skull';
 
 const FOV = 38;
 const FOG = '#05060b';
@@ -63,6 +64,7 @@ function SpineContent({ quality }: { quality: Quality }) {
     [],
   );
   const spine = useSpine(fog);
+  const skull = useSkull(spine.boneMaterial);
   const growths = useGrowths(SPINE_TOP - 1, SPINE_BOTTOM + 1, Math.round(quality.particles * 3.6), fog);
   const cards = useMemo(() => makeCards(content.projects, textures, fog), [textures, fog]);
   useEffect(
@@ -93,6 +95,8 @@ function SpineContent({ quality }: { quality: Quality }) {
     active: -1,
     look: new THREE.Vector3(),
     card: new THREE.Vector3(),
+    pos: new THREE.Vector3(),
+    skullLook: new THREE.Vector3(),
     fwd: new THREE.Vector3(),
     right: new THREE.Vector3(),
     off: { x: 0, z: 0 },
@@ -117,36 +121,48 @@ function SpineContent({ quality }: { quality: Quality }) {
       camera.updateProjectionMatrix();
     }
     const st = state.current;
-    const yCard = -s * CARD_STEP;
-    spineOffset(yCard, st.off);
-    // Seen a little from the side, so the spine shows beside the card.
-    const camA = s * CARD_ANGLE - (portrait ? 0.12 : 0.34);
-    const camR = CARD_RADIUS + (portrait ? 4.1 : 5.9);
-    const intro = 1 - smooth(clamp(s + 1)); // above the first card: higher and further out
-    camera.position.set(
-      st.off.x + Math.sin(camA) * (camR + intro * 2.5),
-      yCard + 0.45 + intro * 2.4 + Math.sin(t * 0.4) * 0.05,
-      st.off.z + Math.cos(camA) * (camR + intro * 2.5),
-    );
-    // Aim beside the card so it lands where the overlay leaves room:
+    // Aim beside a point so it lands where the overlay leaves room:
     // left of centre on wide screens, upper middle on tall ones.
-    const cardA = s * CARD_ANGLE;
-    const card = st.card.set(
-      st.off.x + Math.sin(cardA) * CARD_RADIUS * 0.92,
-      yCard - intro * 1.6,
-      st.off.z + Math.cos(cardA) * CARD_RADIUS * 0.92,
+    const aimAt = (target: THREE.Vector3, fx: number, fy: number, out: THREE.Vector3) => {
+      const d = camera.position.distanceTo(target);
+      const halfH = d * Math.tan(THREE.MathUtils.degToRad(fov / 2));
+      st.fwd.subVectors(target, camera.position).normalize();
+      st.right.crossVectors(st.fwd, UP).normalize();
+      return out
+        .copy(target)
+        .addScaledVector(st.right, (0.5 - fx) * 2 * halfH * vA)
+        .addScaledVector(UP, -(0.5 - fy) * 2 * halfH);
+    };
+    // On the helix: card s in front, seen a little from the side so the spine shows beside it.
+    const sc = Math.max(0, s);
+    const yCard = -sc * CARD_STEP;
+    spineOffset(yCard, st.off);
+    const camA = sc * CARD_ANGLE - (portrait ? 0.12 : 0.34);
+    const camR = CARD_RADIUS + (portrait ? 4.1 : 5.9);
+    camera.position.set(
+      st.off.x + Math.sin(camA) * camR,
+      yCard + 0.45 + Math.sin(t * 0.4) * 0.05,
+      st.off.z + Math.cos(camA) * camR,
     );
-    const d = camera.position.distanceTo(card);
-    const halfH = d * Math.tan(THREE.MathUtils.degToRad(fov / 2));
-    const halfW = halfH * vA;
-    const fx = portrait ? 0.5 : 0.41;
-    const fy = portrait ? 0.37 : 0.48;
-    st.fwd.subVectors(card, camera.position).normalize();
-    st.right.crossVectors(st.fwd, UP).normalize();
-    st.look
-      .copy(card)
-      .addScaledVector(st.right, (0.5 - fx) * 2 * halfW)
-      .addScaledVector(UP, -(0.5 - fy) * 2 * halfH);
+    const cardA = sc * CARD_ANGLE;
+    st.card.set(st.off.x + Math.sin(cardA) * CARD_RADIUS * 0.92, yCard, st.off.z + Math.cos(cardA) * CARD_RADIUS * 0.92);
+    aimAt(st.card, portrait ? 0.5 : 0.41, portrait ? 0.37 : 0.48, st.look);
+
+    // Before the first card: coming down from the skull, which faces the camera three-quarters on.
+    const u = s < 0 ? smoother(clamp((s - S0) / -S0)) : 1;
+    if (u < 1) {
+      // Pull back first and let the gaze drop down the spine, then descend:
+      // the camera never passes under the jaw.
+      const down = smooth(clamp((u - 0.3) / 0.7));
+      const a = lerp(0.62, camA, u);
+      const r = lerp(portrait ? 14 : 15.5, camR, u) + Math.sin(Math.PI * u) * 5;
+      const y = lerp(SKULL_CENTER.y + 0.4, camera.position.y, down);
+      st.pos.set(Math.sin(a) * r, y + Math.sin(t * 0.4) * 0.05, spineZ(y) + Math.cos(a) * r);
+      camera.position.copy(st.pos);
+      aimAt(SKULL_CENTER, 0.5, portrait ? 0.42 : 0.5, st.skullLook);
+      st.look.lerpVectors(st.skullLook, st.look, smooth(clamp(u / 0.85)));
+    }
+    fog.uFogDensity.value = lerp(0.03, 0.05, u);
     camera.lookAt(st.look);
     if (import.meta.env.DEV) {
       // Debug: __spineView = { pos: [x, y, z], look: [x, y, z] } overrides the camera.
@@ -156,6 +172,8 @@ function SpineContent({ quality }: { quality: Quality }) {
         camera.lookAt(st.look.fromArray(view.look));
       }
     }
+
+    updateSkull(skull, camera, t, fog.uBeat.value, dt);
 
     // Cards: the one in front wakes up (sharp, bright, its title decodes).
     const now = director.work.on ? activeCard(w) : -1;
@@ -187,6 +205,7 @@ function SpineContent({ quality }: { quality: Quality }) {
     <>
       <primitive object={backdrop} />
       <primitive object={spine.group} />
+      <primitive object={skull.pivot} />
       <primitive object={growths.points} />
       {cards.map((c) => (
         <primitive key={c.project.title} object={c.group} />

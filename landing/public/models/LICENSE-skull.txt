@@ -1,0 +1,8 @@
+skull.glb is derived from "ScatteringSkull" by Vladimir Petkovic, from the
+Khronos Group glTF Sample Assets:
+https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ScatteringSkull
+
+Licence: Creative Commons Zero v1.0 Universal (CC0-1.0)
+https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+Only the shape is used (simplified and compressed); the original material was removed.
