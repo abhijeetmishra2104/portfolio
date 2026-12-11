@@ -39,18 +39,17 @@ function Eq({ on }: { on: boolean }) {
  * The music studio: a record under the nav pills. It spins while music plays;
  * opening it shows the track list. The music itself lives in lib/music.
  */
-export function MusicStudio({ hidden, ready }: { hidden: boolean; ready: boolean }) {
+export function MusicStudio({ hidden }: { hidden: boolean }) {
   const [s, setS] = useState(getMusic);
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
 
-  useEffect(() => onMusic(setS), []);
-  // Start once the site has finished loading (the loader is gone).
   useEffect(() => {
-    if (!ready) return;
-    initMusic();
+    const off = onMusic(setS);
+    initMusic(); // as the page starts, not when it has finished loading
     setS(getMusic());
-  }, [ready]);
+    return off;
+  }, []);
 
   useEffect(() => {
     if (!open) return;

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { content } from './content';
 import { initScroll, stopScroll } from './lib/scroll';
 import { SEQUENCE_SCREENS } from './lib/timeline';
@@ -32,6 +32,9 @@ export function App() {
   const [tier, setTier] = useState<Tier>(() => detectTier());
   const quality = useMemo(() => QUALITY[tier], [tier]);
   const [ready, setReady] = useState(false);
+  // The loader has lifted (after "Enter with sound" when the browser asked for a click).
+  const [opened, setOpened] = useState(false);
+  const markOpened = useCallback(() => setOpened(true), []);
   const sequence = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
 
@@ -42,13 +45,13 @@ export function App() {
   }, [reduced]);
 
   useEffect(() => {
-    stopScroll(!ready && !reduced);
-  }, [ready, reduced]);
+    stopScroll(!(ready && opened) && !reduced);
+  }, [ready, opened, reduced]);
 
   return (
     <>
-      <Loader ready={ready || reduced} />
-      <Nav reduced={reduced} ready={ready || reduced} />
+      <Loader ready={ready || reduced} onOpen={markOpened} />
+      <Nav reduced={reduced} />
 
       {reduced ? (
         <Suspense fallback={null}>
