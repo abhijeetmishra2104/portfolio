@@ -1054,6 +1054,7 @@ html[data-mode='static'] .sections {
   color: rgba(236, 234, 255, 0.45);
   font: 500 10px/1 var(--display);
   letter-spacing: 0.1em;
+  white-space: nowrap;
   cursor: pointer;
   pointer-events: auto;
   transition: color 0.3s ease;
