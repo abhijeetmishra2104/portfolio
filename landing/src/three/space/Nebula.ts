@@ -13,6 +13,7 @@ void main() {
 const frag = /* glsl */ `
 uniform float uOpacity;
 uniform float uTime;
+uniform float uFlow; // how far the camera has come: the clouds stream past
 uniform int uOctaves;
 varying vec3 vDir;
 
@@ -42,7 +43,7 @@ float fbm(vec3 p) {
 }
 void main() {
   vec3 d = normalize(vDir);
-  vec3 q = d * 2.2 + vec3(0.0, 0.0, uTime * 0.004);
+  vec3 q = d * 2.2 + vec3(0.0, 0.0, uTime * 0.004 + uFlow);
   float warp = fbm(q + fbm(q * 1.7) * 1.6);
   float band = smoothstep(0.62, 0.0, abs(d.y + 0.15 + 0.35 * (warp - 0.5)));
   float clouds = smoothstep(0.38, 0.85, warp) * (0.35 + 0.65 * band);
@@ -60,12 +61,13 @@ export function useNebula(octaves: number) {
   return useMemo(() => {
     const opacity = { value: 1 };
     const time = { value: 0 };
+    const flow = { value: 0 };
     const mesh = new THREE.Mesh(
       new THREE.SphereGeometry(100, 48, 24),
       new THREE.ShaderMaterial({
         vertexShader: vert,
         fragmentShader: frag,
-        uniforms: { uOpacity: opacity, uTime: time, uOctaves: { value: octaves } },
+        uniforms: { uOpacity: opacity, uTime: time, uFlow: flow, uOctaves: { value: octaves } },
         side: THREE.BackSide,
         depthWrite: false,
         depthTest: false,
@@ -74,6 +76,6 @@ export function useNebula(octaves: number) {
     );
     mesh.renderOrder = -10;
     mesh.frustumCulled = false;
-    return { mesh, opacity, time };
+    return { mesh, opacity, time, flow };
   }, [octaves]);
 }

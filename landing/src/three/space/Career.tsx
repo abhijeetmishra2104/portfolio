@@ -9,14 +9,16 @@ import { CAREER_AT } from '../../lib/timeline';
 import type { Quality } from '../../lib/tier';
 import { useWorld } from '../World';
 import { KIT_URL, kitSolid, makeFactory, setMaterial } from './KitLayer';
-import { CAREER_TRAVEL, cameraZ } from './path';
+import { cameraZ, careerPace, careerTravel } from './path';
+import { useWarp } from './Warp';
+import { fitFov } from '../../lib/screens';
 
 // The career journey's stops: small moons with outposts for the campus roles,
 // planets for the jobs, the current one a ringed giant. They sit still in
 // space; the camera cruises past them while the story holds (see SpaceWorld).
 
 /** How far ahead of the camera a stop is when its panel is centred. */
-const AHEAD = 20;
+const AHEAD = 30;
 
 interface Look {
   body: string;
@@ -28,6 +30,9 @@ interface Look {
   /** The broad ring of the current planet. */
   rings?: boolean;
 }
+
+/** Everything a little bigger than life: the stops are passed from further off during the dive. */
+const SCALE = 1.2;
 
 const LOOKS: Look[] = [
   { body: 'Planet_3', size: 3.4, outpost: [['GeodesicDome', 0.2, 0.34], ['Roof_Antenna', 1.5, 0.3]], color: '#6af0ff' },
@@ -112,11 +117,11 @@ export function CareerLayer({ quality }: { quality: Quality }) {
     const up = new THREE.Vector3(0, 1, 0);
 
     const stops: Stop[] = LOOKS.slice(0, STOP_COUNT).map((look, i) => {
-      const r = look.size / 2;
+      const r = (look.size * SCALE) / 2;
       const stop = new THREE.Group();
       const spin = new THREE.Group();
       spin.rotation.z = (i % 2 ? -1 : 1) * 0.18;
-      const body = make(look.body, look.size);
+      const body = make(look.body, look.size * SCALE);
       setMaterial(body, solid);
       spin.add(body);
 
@@ -124,7 +129,7 @@ export function CareerLayer({ quality }: { quality: Quality }) {
       let top: THREE.Vector3 | null = null;
       for (const [name, around, share] of look.outpost) {
         const n = new THREE.Vector3(Math.sin(around) * 0.42, 1, Math.cos(around) * 0.42 + 0.25).normalize();
-        const s = look.size * share;
+        const s = look.size * SCALE * share;
         const part = make(name, s);
         setMaterial(part, solid);
         part.quaternion.setFromUnitVectors(up, n);
@@ -191,6 +196,8 @@ export function CareerLayer({ quality }: { quality: Quality }) {
     [layer],
   );
 
+  const warp = useWarp(quality.particles > 2000 ? 900 : 450);
+  if (import.meta.env.DEV) (window as unknown as { __warp: unknown }).__warp = warp;
   const tmp = useMemo(() => new THREE.Vector3(), []);
   const z0 = useMemo(() => cameraZ(CAREER_AT), []);
 
@@ -211,7 +218,8 @@ export function CareerLayer({ quality }: { quality: Quality }) {
     const c = director.career;
     const vA = size.width / size.height;
     const portrait = vA < 0.9;
-    const halfH = AHEAD * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    // Lay out against the resting field of view: the dive widens the real one.
+    const halfH = AHEAD * Math.tan(THREE.MathUtils.degToRad(fitFov(40, vA, 0.9) / 2));
     const halfW = halfH * vA;
     // The stops come into being just before the journey starts.
     const pre = smooth(seg(director.p, CAREER_AT - 0.02, CAREER_AT));
@@ -225,15 +233,15 @@ export function CareerLayer({ quality }: { quality: Quality }) {
       const r = s.radius * k;
       const x = portrait ? side * (halfW * 0.12 + r * 0.35) : side * (halfW * 0.26 + r * 1.05);
       const y = portrait ? 0.3 + halfH * 0.34 : 0.3 + halfH * 0.06;
-      const z = z0 - CAREER_TRAVEL * stopAt(i) - AHEAD;
+      const z = z0 - careerTravel(stopAt(i)) - AHEAD;
       // Once its turn is over a stop swings out of frame a little faster than
       // parallax alone would take it, so it does not loom behind the panel.
       const dist = camZ - z;
-      const out = Math.max(0, AHEAD - 2 - dist);
-      s.root.position.set(x + side * out * out * 0.2, y + (portrait ? out * out * 0.06 : 0), z);
+      const out = Math.max(0, AHEAD - 14 - dist);
+      s.root.position.set(x + side * out * out * 0.12, y + (portrait ? out * out * 0.04 : 0), z);
 
       // One stop at a time: the next grows in as the current one passes.
-      const grow = smooth(clamp((AHEAD + 13 - dist) / 8)) * pre;
+      const grow = smooth(clamp((AHEAD + 28 - dist) / 12)) * pre;
       s.root.scale.setScalar(Math.max(1e-3, grow * k));
       s.root.visible = (grow > 0.001 && dist > -r * 3) || director.warming > 0;
 
@@ -250,6 +258,15 @@ export function CareerLayer({ quality }: { quality: Quality }) {
       }
       if (s.band) s.band.material.uniforms.uOpacity.value = grow;
     });
+
+    // Light streaks: on for the dive, longer the faster it goes.
+    const w = warp.uniforms;
+    const pace = careerPace(c);
+    w.uCam.value.copy(camera.position);
+    w.uTravel.value = careerTravel(c);
+    w.uLen.value = 0.6 + pace * 9;
+    w.uOpacity.value = smooth(seg(c, 0, 0.06)) * (1 - smooth(seg(c, 0.9, 1))) * (0.3 + 0.5 * pace);
+    warp.lines.visible = w.uOpacity.value > 0.001 || director.warming > 0;
 
     // Where the active stop is on screen, for the overlay's leader line.
     const on = active >= 0 && c > 0 && c < 1;
@@ -271,7 +288,12 @@ export function CareerLayer({ quality }: { quality: Quality }) {
     }
   }, -1.5);
 
-  return <primitive object={layer.root} />;
+  return (
+    <>
+      <primitive object={layer.root} />
+      <primitive object={warp.lines} />
+    </>
+  );
 }
 
 // Each stop's text is in content.ts; keep the looks in step with it.

@@ -34,12 +34,34 @@ export function cameraZ(p: number) {
 }
 
 /**
- * How far the camera travels during the career journey. The story (and with
- * it cameraZ) holds still meanwhile, so the space world moves its camera on
- * by this much, at the speed it had when the story paused.
+ * The career journey is a dive: the story (and with it cameraZ) holds still
+ * while the space world carries its camera on. It leaves at the speed the
+ * story had when it paused, surges to about three times that, and eases back
+ * at the last stop so the tunnel can launch from the same pace.
  */
-export const CAREER_TRAVEL = (speed(CAREER_AT) / STORY_SCREENS) * CAREER_SCREENS;
-export const careerTravel = (c: number) => CAREER_TRAVEL * c;
+const ENTRY_PACE = speed(CAREER_AT) / STORY_SCREENS; // world units per screen of scroll
+const PEAK_PACE = 34;
+
+/** 0 at the story's pace, 1 at full dive speed. */
+export const careerPace = (c: number) => smooth(seg(c, 0, 0.18)) * (1 - smooth(seg(c, 0.78, 1)));
+
+const CN = 1000;
+const careerTable = new Float32Array(CN + 1);
+{
+  let d = 0;
+  for (let i = 0; i <= CN; i++) {
+    careerTable[i] = d;
+    d += (lerp(ENTRY_PACE, PEAK_PACE, careerPace(i / CN)) * CAREER_SCREENS) / CN;
+  }
+}
+
+/** How far the camera has travelled at career progress c. */
+export function careerTravel(c: number) {
+  const f = Math.min(Math.max(c, 0), 1) * CN;
+  const i = Math.floor(f);
+  return lerp(careerTable[i], careerTable[Math.min(i + 1, CN)], f - i);
+}
+export const CAREER_TRAVEL = careerTravel(1);
 
 const FALL_END = T.fall[1];
 const FALL_DEPTH = 30;

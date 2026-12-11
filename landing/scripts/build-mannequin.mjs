@@ -24,8 +24,10 @@ const KEEP = {
   Jump_Land: 'Land',
 };
 
-// Materials: a warm pale ceramic body with electric-violet joints.
-const BODY = { color: [0.86, 0.84, 0.82], roughness: 0.38, metallic: 0.0 };
+// Materials: a golden ceramic body with electric-violet joints.
+// Warm golden yellow, #FFC93C in sRGB (glTF colour factors are linear): the
+// complement of the violet joints and of the purple space it falls through.
+const BODY = { color: [1.0, 0.584, 0.045], roughness: 0.4, metallic: 0.0 };
 const JOINTS = { color: [0.36, 0.3, 1.0], roughness: 0.3, metallic: 0.15 };
 
 // Wave tuning (directions are in the character's own frame: right, up, forward).

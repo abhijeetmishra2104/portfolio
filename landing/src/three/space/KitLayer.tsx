@@ -165,13 +165,10 @@ export function KitLayer({
       o.position.set(...pos);
       o.rotation.set(0.3 + hash(i) * 0.5, hash(i + 3) * 6, (hash(i + 7) - 0.5) * 0.6);
       root.add(o);
-      return { o, spin };
+      return { o, spin, z: pos[2] };
     });
 
-    // Asteroids drifting along the fall and outside the tunnel. They stay put in
-    // space during the career journey (see the frame loop), so they show the travel.
-    const rocksRoot = new THREE.Group();
-    root.add(rocksRoot);
+    // Asteroids drifting along the fall and outside the tunnel.
     const rockCount = high ? 34 : 14;
     const rocks = Array.from({ length: rockCount }, (_, i) => {
       const z = lerp(-14, -175, hash(i * 3.1));
@@ -184,8 +181,8 @@ export function KitLayer({
       setMaterial(o, solid);
       o.position.set(Math.cos(a) * r, Math.sin(a) * r, z);
       o.rotation.set(hash(i) * 6, hash(i + 1) * 6, hash(i + 2) * 6);
-      rocksRoot.add(o);
-      return { o, spin: new THREE.Vector3(hash(i + 4) - 0.5, hash(i + 5) - 0.5, hash(i + 6) - 0.5).multiplyScalar(0.5) };
+      root.add(o);
+      return { o, z, spin: new THREE.Vector3(hash(i + 4) - 0.5, hash(i + 5) - 0.5, hash(i + 6) - 0.5).multiplyScalar(0.5) };
     });
 
     // Glowing pickups tumbling through the tunnel.
@@ -218,7 +215,7 @@ export function KitLayer({
       buddy: ship(SHIPS.buddy),
     };
 
-    return { root, horizon, surface, horizonMat, sky, rocksRoot, rocks, pickups, ships };
+    return { root, horizon, surface, horizonMat, sky, rocks, pickups, ships };
   }, [gltf, planet, high]);
 
   useEffect(() => {
@@ -266,17 +263,26 @@ export function KitLayer({
     // Far things grow in as the camera approaches, so the view around the avatar stays clear.
     const cz = cameraZ(p);
     const grow = (z: number, near: number, far: number) => (warm ? 1 : smooth(Math.min(1, Math.max(0, (far - (cz - z)) / (far - near)))));
+    // This layer rides with the story's camera, which holds still during the
+    // career dive while the real camera travels on. Planets and rocks stay put
+    // in space instead, so the dive flies past them; once well behind the
+    // camera they come round again far ahead (beyond where they grow in), so
+    // the field never runs out.
+    const travel = careerTravel(director.career);
+    const place = (z0: number, behind: number, loop: number) => {
+      const z = z0 + travel;
+      const d = cz - z;
+      return d < -behind ? z - loop * Math.ceil((-behind - d) / loop) : z;
+    };
     for (const s of kit.sky) {
       s.o.rotation.y += s.spin * dt;
+      s.o.position.z = place(s.z, 40, 210);
       s.o.scale.setScalar(Math.max(1e-3, grow(s.o.position.z, 115, 150)));
     }
-    // This layer rides with the story's camera; cancel that for the rocks.
-    const travel = careerTravel(director.career);
-    kit.rocksRoot.position.z = travel;
     for (const r of kit.rocks) {
       r.o.rotation.x += r.spin.x * dt;
       r.o.rotation.y += r.spin.y * dt;
-      const z = r.o.position.z + travel;
+      const z = (r.o.position.z = place(r.z, 12, 175));
       const g = grow(z, 55, 80);
       r.o.scale.setScalar(Math.max(1e-3, g));
       r.o.visible = (g > 0.001 && z < cz + 8) || warm;

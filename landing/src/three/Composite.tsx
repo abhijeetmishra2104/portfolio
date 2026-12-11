@@ -6,6 +6,7 @@ import { useMemo, useRef } from 'react';
 import { director } from '../lib/director';
 import { bell, clamp, easeIn, lerp, seg, smooth, span } from '../lib/math';
 import { T } from '../lib/timeline';
+import { careerPace } from './space/path';
 import type { Quality } from '../lib/tier';
 import { screens } from './Director';
 
@@ -168,6 +169,8 @@ export function Composite({ quality }: { quality: Quality }) {
     u.uRing.value = inSpace ? clamp(halo * 0.18 * (1 - journey) + lens * 1.0) * (1 - white * 0.6) : 0;
     u.uRingRadius.value = lerp(0.46, 0.36, lens) + Math.sin(director.time * 0.5) * 0.004;
     u.uCA.value = inSpace ? 0.25 + lens * 2.6 + white * 2 : p >= T.swapRoom ? (1 - span(p, T.blurOut)) * 1.5 : 0;
+    // Colour fringing at the edges builds with the career dive's speed.
+    if (inSpace) u.uCA.value += careerPace(c) * 0.45;
 
     // Bloom ramp and the white frame between the tunnel and the room.
     const bloomRamp = easeIn(span(p, T.bloom));

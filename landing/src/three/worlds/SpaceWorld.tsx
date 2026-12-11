@@ -5,12 +5,12 @@ import { content } from '../../content';
 import { director } from '../../lib/director';
 import { clamp, lerp, seg, smooth, span } from '../../lib/math';
 import { fitFov, visibleHeight } from '../../lib/screens';
-import { T } from '../../lib/timeline';
+import { CAREER_AT, T } from '../../lib/timeline';
 import type { Quality } from '../../lib/tier';
 import { driveAvatar, makeLook, setTranslucent, useAvatarInstance, type AvatarInstance } from '../avatar';
 import { AvatarLights } from '../AvatarLights';
 import { useWorld, World } from '../World';
-import { avatarZ, cameraZ, careerTravel } from '../space/path';
+import { avatarZ, cameraZ, careerPace, careerTravel } from '../space/path';
 import { CareerLayer } from '../space/Career';
 import { usePlanet } from '../space/Planet';
 import { useStars } from '../space/Stars';
@@ -78,8 +78,20 @@ function SpaceContent({ quality }: { quality: Quality }) {
     const drift = smooth(seg(p, T.swapIntro, 0.3));
     camera.position.set(0, lerp(0.12, 0.3, drift), cz);
     const roll = seg(p, 0.38, T.swapRoom);
-    camera.rotation.set(lerp(0, -0.03, drift) * (1 - roll), 0, roll * roll * 2.4 + Math.sin(roll * 9) * 0.06);
-    const fov = fitFov(FOV, size.width / size.height, 0.9);
+    // The career dive: the camera sways and banks a little, and its view
+    // widens with speed.
+    const c = director.career;
+    const t = director.time;
+    const journey = smooth(seg(c, 0, 0.08)) * (1 - smooth(seg(c, 0.92, 1)));
+    const pace = careerPace(c);
+    camera.position.x += Math.sin(t * 0.43) * 0.3 * journey;
+    camera.position.y += Math.sin(t * 0.61 + 1) * 0.18 * journey;
+    camera.rotation.set(
+      lerp(0, -0.03, drift) * (1 - roll),
+      0,
+      roll * roll * 2.4 + Math.sin(roll * 9) * 0.06 + Math.sin(t * 0.37) * 0.045 * journey,
+    );
+    const fov = Math.round((fitFov(FOV, size.width / size.height, 0.9) + pace * 10) * 100) / 100;
     if (camera.fov !== fov) {
       camera.fov = fov;
       camera.updateProjectionMatrix();
@@ -95,6 +107,15 @@ function SpaceContent({ quality }: { quality: Quality }) {
     r.position.set(sway, lerp(-0.98, -1.35, Math.sin(Math.PI * fall)) + lerp(0, 0.05, inTunnel), az);
     r.rotation.order = 'YXZ';
     r.rotation.set(0.55 * smooth(seg(p, 0.25, 0.32)) * (1 - inTunnel), Math.PI * turn + inTunnel * p * 9, 0);
+    // Diving through the career journey: closer to the camera, head first into
+    // the depth, swaying. It hands back to the story's fall as the tunnel opens.
+    const dive = journey;
+    const closer = 17 * smooth(seg(c, 0, 0.1)) * (1 - smooth(seg(p, CAREER_AT, 0.42)));
+    r.position.z += closer;
+    r.position.x += Math.sin(t * 0.45) * 0.45 * dive;
+    r.position.y += lerp(0, 0.45, dive) + Math.sin(t * 0.8) * 0.12 * dive;
+    r.rotation.x = lerp(r.rotation.x, 1.2, dive);
+    r.rotation.z = Math.sin(t * 0.6) * 0.22 * dive;
     anchor.position.set(r.position.x, r.position.y + 0.95, r.position.z);
 
     driveAvatar(
@@ -138,6 +159,7 @@ function SpaceContent({ quality }: { quality: Quality }) {
     stars.uniforms.uOpacity.value = 1 - reveal * 0.7;
     nebula.mesh.position.set(camera.position.x, camera.position.y, cz);
     nebula.time.value = director.time;
+    nebula.flow.value = -(cz - travel - 5) * 0.012;
     nebula.opacity.value = 1 - reveal * 0.6;
 
     // Avatar look: translucent in the tunnel, rim takes the palette colour.
