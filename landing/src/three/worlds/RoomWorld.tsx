@@ -1,10 +1,11 @@
 import * as THREE from 'three';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { Text } from '@react-three/drei';
 import { useMemo, useRef } from 'react';
 import { director } from '../../lib/director';
 import { FONT_DISPLAY_BOLD } from '../../lib/fonts';
 import { hash, lerp, seg, smooth, span } from '../../lib/math';
+import { fitFov } from '../../lib/screens';
 import { T } from '../../lib/timeline';
 import { driveAvatar, makeLook, useAvatarInstance } from '../avatar';
 import { AvatarLights } from '../AvatarLights';
@@ -46,6 +47,7 @@ function archGeometry(holeW: number, holeH: number, depth: number) {
 
 function RoomContent() {
   const { camera } = useWorld();
+  const size = useThree((s) => s.size);
   const look = useMemo(() => makeLook('#ffffff', 0.9, 2.4), []);
   const avatar = useAvatarInstance(look);
   const anchor = useMemo(() => new THREE.Group(), []);
@@ -82,6 +84,11 @@ function RoomContent() {
     const settle = smooth(seg(p, T.swapRoom, T.swapStage));
     camera.position.set(Math.sin(director.time * 0.3) * 0.04, lerp(1.9, 1.75, settle), lerp(7.6, 6.4, settle));
     camera.lookAt(0, 1.55, -10);
+    const fov = fitFov(FOV, size.width / size.height, 0.72);
+    if (camera.fov !== fov) {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
 
     // The avatar floats up the corridor toward the screen and leaves it at the burst.
     const approach = smooth(span(p, T.roomFloat));
@@ -117,7 +124,7 @@ function RoomContent() {
       </mesh>
       <mesh position={[0, H, -12]} rotation={[Math.PI / 2, 0, 0]}>
         <planeGeometry args={[W, 44]} />
-        <meshStandardMaterial color={CORAL} roughness={1} />
+        <meshStandardMaterial color={CORAL} emissive={CORAL} emissiveIntensity={0.45} roughness={1} />
       </mesh>
       {[-1, 1].map((sd) => (
         <mesh key={sd} position={[(sd * W) / 2, H / 2, -12]} rotation={[0, -sd * (Math.PI / 2), 0]}>

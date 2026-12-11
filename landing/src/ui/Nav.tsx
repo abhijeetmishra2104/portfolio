@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { content } from '../content';
 import { director, onProgress } from '../lib/director';
 import { scrollToElement } from '../lib/scroll';
@@ -26,6 +27,20 @@ export function Nav({ reduced }: { reduced: boolean }) {
     };
     apply(director.p);
     return onProgress(apply);
+  }, [reduced]);
+
+  // Over the page sections the nav gets a soft backdrop so headings never clash with it.
+  useEffect(() => {
+    const el = ref.current;
+    const sections = document.getElementById('sections');
+    if (!el || !sections) return;
+    const st = ScrollTrigger.create({
+      trigger: sections,
+      start: 'top 80px',
+      onToggle: (self) => (el.dataset.solid = self.isActive || reduced ? 'on' : 'off'),
+    });
+    el.dataset.solid = reduced ? 'on' : 'off';
+    return () => st.kill();
   }, [reduced]);
 
   useEffect(() => {

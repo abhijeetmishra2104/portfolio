@@ -12,9 +12,12 @@ import { Sections } from './ui/Sections';
 const Experience = lazy(() => import('./three/Experience').then((m) => ({ default: m.Experience })));
 const StaticHero = lazy(() => import('./ui/StaticHero').then((m) => ({ default: m.StaticHero })));
 
+const FORCE_REDUCED = new URLSearchParams(location.search).get('motion') === 'reduce';
+
 function usePrefersReducedMotion() {
-  const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [reduced, setReduced] = useState(() => FORCE_REDUCED || matchMedia('(prefers-reduced-motion: reduce)').matches);
   useEffect(() => {
+    if (FORCE_REDUCED) return;
     const mq = matchMedia('(prefers-reduced-motion: reduce)');
     const on = () => setReduced(mq.matches);
     mq.addEventListener('change', on);

@@ -13,26 +13,56 @@ export let lenis: Lenis | null = null;
  * value once more every frame. The two stages together give the weight.
  */
 export function initScroll(sequence: HTMLElement, opts: { smooth: boolean }) {
+  const raf = (time: number) => lenis?.raf(time * 1000);
   if (opts.smooth) {
     lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, touchMultiplier: 1.4 });
     lenis.on('scroll', ScrollTrigger.update);
-    const raf = (time: number) => lenis?.raf(time * 1000);
     gsap.ticker.add(raf);
     gsap.ticker.lagSmoothing(0);
   }
 
+  // A resize changes the sequence's pixel length but not the scroll offset,
+  // which would jump the story to another beat. Remember where we were (as a
+  // progress, or as pixels past the end) and put the page back there.
+  let refreshing = false;
+  let lastProgress = 0;
+  let pastEnd = 0;
   const st = ScrollTrigger.create({
     trigger: sequence,
     start: 'top top',
     end: 'bottom bottom',
     onUpdate: (self) => {
+      if (refreshing) return;
       director.target = self.progress;
-    },
-    onRefresh: (self) => {
-      director.target = self.progress;
+      lastProgress = self.progress;
+      pastEnd = Math.max(0, window.scrollY - self.end);
     },
   });
-  director.target = st.progress;
+  // Freeze the remembered position from the moment the viewport changes: the
+  // browser and Lenis may clamp the scroll before ScrollTrigger refreshes.
+  let fallback = 0;
+  const onResize = () => {
+    refreshing = true;
+    clearTimeout(fallback);
+    // A height-only change on touch devices may not trigger a refresh at all.
+    fallback = window.setTimeout(() => (refreshing = false), 900);
+  };
+  window.addEventListener('resize', onResize);
+  const onRefreshInit = () => {
+    refreshing = true;
+  };
+  const onRefresh = () => {
+    const y = lastProgress < 1 ? st.start + lastProgress * (st.end - st.start) : st.end + pastEnd;
+    if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+    else window.scrollTo(0, y);
+    clearTimeout(fallback);
+    refreshing = false;
+    director.target = lastProgress;
+    ScrollTrigger.update();
+  };
+  ScrollTrigger.addEventListener('refreshInit', onRefreshInit);
+  ScrollTrigger.addEventListener('refresh', onRefresh);
+  director.target = lastProgress = st.progress;
   director.snap = true;
 
   if (import.meta.env.DEV) {
@@ -48,6 +78,11 @@ export function initScroll(sequence: HTMLElement, opts: { smooth: boolean }) {
   }
 
   return () => {
+    window.removeEventListener('resize', onResize);
+    clearTimeout(fallback);
+    ScrollTrigger.removeEventListener('refreshInit', onRefreshInit);
+    ScrollTrigger.removeEventListener('refresh', onRefresh);
+    gsap.ticker.remove(raf);
     st.kill();
     lenis?.destroy();
     lenis = null;
@@ -62,7 +97,7 @@ export function scrollToElement(el: HTMLElement | string) {
   }
   const target = typeof el === 'string' ? (document.querySelector(el) as HTMLElement | null) : el;
   if (!target) return;
-  if (lenis) lenis.scrollTo(target, { duration: 1.6 });
+  if (lenis) lenis.scrollTo(target, { duration: 1.6, offset: -88 });
   else target.scrollIntoView({ behavior: 'smooth' });
 }
 

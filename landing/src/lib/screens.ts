@@ -30,3 +30,12 @@ export function coverDistance(w: number, h: number, fov: number, vA: number) {
 
 /** Visible height of a plane at distance d. */
 export const visibleHeight = (d: number, fov: number) => 2 * d * Math.tan((fov * RAD) / 2);
+
+/**
+ * On viewports narrower than `ref`, widen the vertical fov so the horizontal
+ * coverage of a `ref`-wide view is kept (portrait phones still see the scene).
+ */
+export function fitFov(base: number, vA: number, ref = 1) {
+  if (vA >= ref) return base;
+  return Math.min(82, (2 * Math.atan((Math.tan((base * RAD) / 2) * ref) / vA)) / RAD);
+}

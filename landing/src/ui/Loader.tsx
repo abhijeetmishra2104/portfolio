@@ -1,10 +1,11 @@
-import { useProgress } from '@react-three/drei';
 import { useEffect, useState } from 'react';
 import { content } from '../content';
+import { onLoadProgress } from '../lib/loading';
 
 /** Covers the page until the model is loaded and every world has compiled. */
 export function Loader({ ready }: { ready: boolean }) {
-  const { progress } = useProgress();
+  const [progress, setProgress] = useState(0);
+  useEffect(() => onLoadProgress(setProgress), []);
   const [gone, setGone] = useState(false);
   const [shown, setShown] = useState(0);
   const goal = ready ? 100 : Math.min(96, progress * 0.92);

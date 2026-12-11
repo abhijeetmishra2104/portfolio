@@ -49,4 +49,4 @@ export function worldsAt(p: number, monitorVisible: boolean): { main: WorldId; a
 }
 
 /** Debug: `?world=space` pins one world full-screen. */
-const FORCED = (new URLSearchParams(location.search).get('world') as WorldId | null) ?? null;
+const FORCED = import.meta.env.DEV ? ((new URLSearchParams(location.search).get('world') as WorldId | null) ?? null) : null;

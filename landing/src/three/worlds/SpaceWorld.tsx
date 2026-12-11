@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { content } from '../../content';
 import { director } from '../../lib/director';
 import { clamp, lerp, seg, smooth, span } from '../../lib/math';
-import { visibleHeight } from '../../lib/screens';
+import { fitFov, visibleHeight } from '../../lib/screens';
 import { T } from '../../lib/timeline';
 import type { Quality } from '../../lib/tier';
 import { driveAvatar, makeLook, setTranslucent, useAvatarInstance, type AvatarInstance } from '../avatar';
@@ -52,7 +52,7 @@ function SpaceContent({ quality }: { quality: Quality }) {
   useEffect(() => {
     const vA = size.width / size.height;
     const d = cameraZ(T.headlineIn[1]) - headline.z;
-    const visH = visibleHeight(d, FOV);
+    const visH = visibleHeight(d, fitFov(FOV, vA, 0.9));
     const longest = Math.max(...content.headline.map((l) => l.length));
     headline.size = Math.min(visH * 0.17, (visH * vA * 0.82) / (longest * 0.7));
   }, [size, headline]);
@@ -68,8 +68,9 @@ function SpaceContent({ quality }: { quality: Quality }) {
     camera.position.set(0, lerp(0.12, 0.3, drift), cz);
     const roll = seg(p, 0.38, T.swapRoom);
     camera.rotation.set(lerp(0, -0.03, drift) * (1 - roll), 0, roll * roll * 2.4 + Math.sin(roll * 9) * 0.06);
-    if (camera.fov !== FOV) {
-      camera.fov = FOV;
+    const fov = fitFov(FOV, size.width / size.height, 0.9);
+    if (camera.fov !== fov) {
+      camera.fov = fov;
       camera.updateProjectionMatrix();
     }
 

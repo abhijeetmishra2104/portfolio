@@ -4,7 +4,7 @@ import { RoundedBox } from '@react-three/drei';
 import { useMemo, useRef } from 'react';
 import { director } from '../../lib/director';
 import { easeIn, easeInOut, easeOut, hash, lerp, seg, smooth, span } from '../../lib/math';
-import { coverDistance, monitorAspect } from '../../lib/screens';
+import { coverDistance, fitFov, monitorAspect } from '../../lib/screens';
 import { T } from '../../lib/timeline';
 import type { Quality } from '../../lib/tier';
 import { driveAvatar, makeLook, useAvatarInstance } from '../avatar';
@@ -258,7 +258,8 @@ function StageContent({ quality }: { quality: Quality }) {
 
     // ---- camera: starts exactly covering the screen (the swap), pulls back,
     // then settles on the landing spot.
-    const cover = coverDistance(sw, sh, FOV, vA) + DEPTH / 2 + 0.001;
+    const fov = fitFov(FOV, vA, 1.25);
+    const cover = coverDistance(sw, sh, fov, vA) + DEPTH / 2 + 0.001;
     const e1 = easeInOut(span(p, T.pullBack));
     const e2 = easeInOut(seg(p, 0.815, 0.885));
     const camPos = camera.position.set(MON.x, MON.y, MON.z + cover).lerp(CAM_B, e1);
@@ -269,8 +270,8 @@ function StageContent({ quality }: { quality: Quality }) {
     camPos.y += Math.sin(director.time * 0.5) * 0.03 * settle;
     tmp.look.set(MON.x, MON.y, MON.z - 10).lerp(LOOK_B, e1).lerp(LOOK_C, e2);
     camera.lookAt(tmp.look);
-    if (camera.fov !== FOV) {
-      camera.fov = FOV;
+    if (camera.fov !== fov) {
+      camera.fov = fov;
       camera.updateProjectionMatrix();
     }
 

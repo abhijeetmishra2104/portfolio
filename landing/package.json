@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "avatar": "node scripts/build-avatar.mjs public/models/avatar.glb"
+    "avatar": "node scripts/build-avatar.mjs scripts/avatar-raw.glb && gltf-transform meshopt scripts/avatar-raw.glb public/models/avatar.glb"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.1",
@@ -23,6 +23,7 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",

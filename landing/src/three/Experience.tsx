@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { Canvas, useThree } from '@react-three/fiber';
-import { PerformanceMonitor } from '@react-three/drei';
+import { PerformanceMonitor, useProgress } from '@react-three/drei';
 import { Suspense, use, useEffect, useState } from 'react';
 import { preloadFonts } from '../lib/fonts';
+import { setLoadProgress } from '../lib/loading';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { Quality } from '../lib/tier';
 import { Director } from './Director';
@@ -11,6 +12,13 @@ import { IntroWorld } from './worlds/IntroWorld';
 import { SpaceWorld } from './worlds/SpaceWorld';
 import { RoomWorld } from './worlds/RoomWorld';
 import { StageWorld } from './worlds/StageWorld';
+
+/** Publishes loader progress for the HTML loading screen. */
+function ProgressBridge() {
+  const { progress } = useProgress();
+  useEffect(() => setLoadProgress(progress), [progress]);
+  return null;
+}
 
 /** Suspends until the 3D-text fonts are ready. */
 function FontGate() {
@@ -75,6 +83,7 @@ export function Experience({
         <StageWorld quality={quality} />
         <Composite quality={quality} />
       </Suspense>
+      <ProgressBridge />
       <PerformanceMonitor
         flipflops={3}
         onDecline={() => {

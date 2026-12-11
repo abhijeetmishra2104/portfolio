@@ -191,6 +191,19 @@ a {
 .nav > * {
   pointer-events: auto;
 }
+.nav::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -28px;
+  z-index: -1;
+  background: linear-gradient(rgba(6, 7, 10, 0.92), rgba(6, 7, 10, 0.6) 60%, transparent);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+.nav[data-solid='on']::before {
+  opacity: 1;
+}
 .nav__mark {
   font: 500 15px/1 var(--display);
   letter-spacing: 0.06em;
@@ -283,6 +296,12 @@ a {
   background: rgba(128, 128, 140, 0.25);
   overflow: hidden;
   mix-blend-mode: difference;
+}
+.scrollbar--off {
+  opacity: 0;
+}
+.scrollbar {
+  transition: opacity 0.4s ease;
 }
 .scrollbar span {
   display: block;
@@ -511,3 +530,81 @@ a {
     --sticker-unit: min(1.9vw, 1.2vh);
   }
 }
+
+/* ---------- reduced motion: static hero ---------- */
+.static-hero {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  gap: clamp(16px, 4vw, 64px);
+  min-height: 100svh;
+  padding: calc(var(--pad) + 60px) var(--pad) var(--pad);
+  background: var(--dark);
+}
+.static-hero__art {
+  order: 2;
+  height: min(78svh, 720px);
+}
+.static-hero__text {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  max-width: 640px;
+  color: #d3d4da;
+  font-size: 17px;
+  line-height: 1.55;
+}
+.static-hero__text p {
+  margin: 0;
+}
+.static-hero h1 {
+  margin: 0 0 4px;
+  font: 500 clamp(48px, 7vw, 104px) / 0.92 var(--display);
+  letter-spacing: -0.045em;
+  color: #fff;
+}
+.static-hero__role {
+  font: 500 13px/1.2 var(--display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lime) !important;
+}
+.static-hero__kicker {
+  opacity: 1;
+  margin-top: 26px;
+}
+.static-hero__kicker .cta__rule {
+  transform: none;
+}
+.static-hero__cta {
+  margin: 0 0 10px;
+  font: 500 clamp(36px, 5vw, 72px) / 0.95 var(--display);
+  letter-spacing: -0.04em;
+  color: #fff;
+}
+@media (max-width: 820px) {
+  .static-hero {
+    grid-template-columns: 1fr;
+  }
+  .static-hero__art {
+    order: 0;
+    height: 46svh;
+  }
+}
+html[data-mode='static'] .sections {
+  border-radius: 0;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Section jumps land below the fixed nav. */
+#sections section { scroll-margin-top: 88px; }
