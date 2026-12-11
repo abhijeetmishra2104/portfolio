@@ -39,7 +39,7 @@ function SpaceContent({ quality }: { quality: Quality }) {
   const ghosts = useRef<(AvatarInstance | null)[]>([]);
   const size = useThree((s) => s.size);
   const dpr = useThree((s) => s.viewport.dpr);
-  const look = useMemo(() => makeLook('#c9dbff', 1.25, 2.6), []);
+  const look = useMemo(() => makeLook('#c9dbff', 0.9, 3), []);
   const avatar = useAvatarInstance(look);
   const anchor = useMemo(() => new THREE.Group(), []);
   const rig = useRef<Rig | null>(null);
@@ -128,7 +128,7 @@ function SpaceContent({ quality }: { quality: Quality }) {
     const glass = smooth(span(p, T.translucent));
     look.glass.value = glass * 0.8;
     look.rimColor.value.set('#c9dbff').lerp(pal.rim, inTunnel);
-    look.rimStrength.value = 1.25 + inTunnel * 0.8;
+    look.rimStrength.value = 0.9 + inTunnel * 1.1;
     const warm = director.warming;
     setTranslucent(avatar, warm ? warm % 2 === 0 : glass > 0.01);
 

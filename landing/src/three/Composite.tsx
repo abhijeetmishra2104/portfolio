@@ -173,14 +173,14 @@ export function Composite({ quality }: { quality: Quality }) {
 
     // The inner world's look fades in while its screen fills the view, so the swap has no jump.
     const into = p < T.swapIntro ? smooth(seg(span(p, T.push), 0.55, 1)) : 1;
-    u.uVignette.value = into * (p < T.swapRoom ? 0.55 : p < T.swapStage ? 0.25 : 0.5);
+    u.uVignette.value = into * (p < T.swapRoom ? 0.55 : lerp(0.2, 0.5, span(p, T.pullBack)));
     u.uToneMap.value = into;
     u.uGrain.value = into * 0.018;
 
     screens.needMips = u.uBlur.value > 0.01 || u.uGlow.value > 0.001;
 
     if (bloom.current) {
-      const base = p < T.swapIntro ? 0 : p < T.swapRoom ? 0.55 : p < T.swapStage ? 0.25 : 0.7;
+      const base = p < T.swapIntro ? 0 : p < T.swapRoom ? 0.55 : lerp(0.25, 0.7, span(p, T.pullBack));
       bloom.current.intensity = base + (inSpace ? bloomRamp * 3.5 + bell(span(p, T.lens)) * 0.4 : 0);
     }
   }, -2);
