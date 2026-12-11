@@ -81,8 +81,9 @@ void main() {
   vec3 v = normalize(cameraPosition - vW);
   float f = abs(dot(normalize(vN), v));
   float edge = pow(1.0 - f, 2.0);
-  vec3 tint = mix(vec3(1.0, 0.42, 0.27), vec3(1.0, 0.95, 0.87), step(0.5, h));
-  tint = mix(tint, vec3(0.55, 0.7, 1.0), step(0.85, h));
+  // Screen glass: mostly clear, some catching the wallpaper's violet and cyan.
+  vec3 tint = mix(vec3(0.62, 0.48, 1.0), vec3(0.92, 0.94, 1.0), step(0.45, h));
+  tint = mix(tint, vec3(0.36, 0.88, 1.0), step(0.85, h));
   vec3 col = tint * (0.12 + edge * 1.6) + pow(f, 24.0) * 2.5;
   gl_FragColor = vec4(col * uFade, (0.35 + edge * 0.6) * uFade);
 }`;
@@ -329,7 +330,7 @@ function StageContent({ quality }: { quality: Quality }) {
     <>
       <primitive object={anchor} />
       <AvatarLights target={anchor} rimA="#8fb4ff" rimB="#ffffff" rimIntensity={4.2} keyIntensity={2.6} fill={0.45} ground="#0b1020" />
-      <pointLight ref={burstLight} position={[0, MON.y, MON.z + 1]} color="#ffb08a" intensity={0} distance={12} />
+      <pointLight ref={burstLight} position={[0, MON.y, MON.z + 1]} color="#b99cff" intensity={0} distance={12} />
 
       <group ref={monitor}>
         <group position={MON}>
