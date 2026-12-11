@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "avatar": "node scripts/build-avatar.mjs scripts/avatar-raw.glb && gltf-transform meshopt scripts/avatar-raw.glb public/models/avatar.glb"
+    "avatar": "node scripts/build-mannequin.mjs scripts/source/UAL1_Standard.glb scripts/avatar-raw.glb && gltf-transform meshopt scripts/avatar-raw.glb public/models/avatar.glb"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.1",

@@ -7,7 +7,6 @@ import { damp } from '../lib/math';
 export const AVATAR_URL = '/models/avatar.glb';
 export type Clip = 'Idle' | 'Wave' | 'Float' | 'Fall' | 'Tumble' | 'Land';
 export const CLIPS: Clip[] = ['Idle', 'Wave', 'Float', 'Fall', 'Tumble', 'Land'];
-export const LAND_DURATION = 2.6;
 
 /** Uniforms shared by every material of one avatar instance. */
 export interface AvatarLook {
@@ -84,11 +83,11 @@ export function useAvatarInstance(look?: AvatarLook): AvatarInstance {
       const mesh = o as THREE.SkinnedMesh;
       if (!mesh.isMesh) return;
       mesh.frustumCulled = false; // skinned bounds are stale; the avatar is always framed anyway
+      mesh.castShadow = false;
       const swap = (m: THREE.Material) => {
         let c = cache.get(m);
         if (!c) {
           c = (m as THREE.MeshStandardMaterial).clone();
-          c.vertexColors = true;
           patchMaterial(c, l);
           cache.set(m, c);
           materials.push(c);
@@ -161,7 +160,8 @@ export function driveAvatar(
   for (const c of CLIPS) inst.actions[c].setEffectiveWeight(inst.weights[c] / (total || 1));
 
   if (opts.landT !== undefined) {
-    inst.actions.Land.time = Math.min(opts.landT, 0.999) * LAND_DURATION;
+    const land = inst.actions.Land;
+    land.time = Math.min(opts.landT, 0.999) * land.getClip().duration;
   }
   inst.mixer.update(dt * (opts.timeScale ?? 1));
 }
