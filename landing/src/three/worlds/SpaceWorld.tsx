@@ -15,6 +15,8 @@ import { usePlanet } from '../space/Planet';
 import { useStars } from '../space/Stars';
 import { Headline } from '../space/Headline';
 import { paletteAt, useTunnel } from '../space/Tunnel';
+import { KitLayer } from '../space/KitLayer';
+import { useNebula } from '../space/Nebula';
 
 const FOV = 40;
 const GHOST_OFFSETS: [number, number, number][] = [
@@ -45,6 +47,7 @@ function SpaceContent({ quality }: { quality: Quality }) {
   const rig = useRef<Rig | null>(null);
   const planet = usePlanet();
   const stars = useStars(quality.particles > 2000 ? 1600 : 700);
+  const nebula = useNebula(quality.particles > 2000 ? 5 : 3);
   const headline = useMemo(() => new Headline(content.headline), []);
   useEffect(() => () => headline.dispose(), [headline]);
 
@@ -124,6 +127,9 @@ function SpaceContent({ quality }: { quality: Quality }) {
     tu.uBoost.value = 1 + smooth(span(p, T.bloom)) * 2.5;
     (scene.background as THREE.Color).copy(BG_SPACE).lerp(pal.bg, reveal);
     stars.uniforms.uOpacity.value = 1 - reveal * 0.7;
+    nebula.mesh.position.copy(camera.position);
+    nebula.time.value = director.time;
+    nebula.opacity.value = 1 - reveal * 0.6;
 
     // Avatar look: translucent in the tunnel, rim takes the palette colour.
     const glass = smooth(span(p, T.translucent));
@@ -163,7 +169,9 @@ function SpaceContent({ quality }: { quality: Quality }) {
 
   return (
     <>
+      <primitive object={nebula.mesh} />
       <primitive object={stars.points} />
+      <KitLayer quality={quality} planet={planet} />
       <primitive object={planet.group} />
       <primitive object={headline.group} />
       <primitive object={tunnel.group} />

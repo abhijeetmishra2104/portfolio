@@ -10,8 +10,14 @@ import { App } from './App';
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 window.scrollTo(0, 0);
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+const root = createRoot(document.getElementById('root')!);
+if (import.meta.env.DEV && new URLSearchParams(location.search).has('kit')) {
+  // Dev-only contact sheet of the space kit models.
+  import('./dev/KitViewer').then(({ KitViewer }) => root.render(<KitViewer />));
+} else {
+  root.render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+}

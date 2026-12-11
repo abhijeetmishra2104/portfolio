@@ -45,7 +45,7 @@ void main() {
   vec3 v = normalize(cameraPosition - vW);
   float rim = pow(clamp(1.0 + dot(n, v) * 1.0, 0.0, 1.0), 6.0);
   float lit = 0.35 + 0.65 * max(dot(-n, uSun) * 0.5 + 0.5, 0.0);
-  vec3 col = mix(vec3(0.15, 0.45, 1.0), vec3(0.75, 0.9, 1.0), rim * rim) * rim * lit * 2.4;
+  vec3 col = mix(vec3(0.55, 0.3, 1.0), vec3(0.95, 0.8, 1.0), rim * rim) * rim * lit * 2.4;
   gl_FragColor = vec4(col * uOpacity, 1.0);
 }`;
 
@@ -76,6 +76,6 @@ export function usePlanet() {
       }),
     );
     group.add(body, atmo);
-    return { group, opacity };
+    return { group, body, atmo, opacity };
   }, []);
 }

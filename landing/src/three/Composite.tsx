@@ -35,7 +35,9 @@ varying vec2 vUv;
 vec3 tap(vec2 uv, float lod) { return textureLod(tScene, uv, lod).rgb; }
 
 vec3 blurred(vec2 uv, float lod) {
-  if (lod < 0.02) return texture2D(tScene, uv).rgb;
+  // Always level 0 here: the ring's warped UVs would otherwise make the GPU pick
+  // a higher mip level, and those hold stale frames when mips are not regenerated.
+  if (lod < 0.02) return textureLod(tScene, uv, 0.0).rgb;
   vec2 px = exp2(lod) / uRes;
   vec3 c = tap(uv, lod) * 0.25;
   c += (tap(uv + vec2(px.x, 0.0), lod) + tap(uv - vec2(px.x, 0.0), lod)
