@@ -5,7 +5,7 @@
 // Browsers refuse sound until the visitor has clicked, tapped or pressed a key
 // (unless they already trust the site); then it starts on the first such
 // gesture, and the loader ends on an "Enter with sound" button so that gesture
-// comes straight away. A pause on an earlier visit is remembered and respected.
+// comes straight away. Every visit starts the music; only the chosen track is remembered.
 
 import { content } from '../content';
 
@@ -28,7 +28,6 @@ const DEV_TRACKS: Track[] = [
 export const TRACKS: Track[] =
   content.music.tracks.length > 0 ? [...content.music.tracks] : import.meta.env.DEV ? DEV_TRACKS : [];
 
-const KEY_PAUSED = 'studio.paused';
 const KEY_TRACK = 'studio.track';
 const VOLUME = 0.55;
 
@@ -92,24 +91,32 @@ function el() {
   return audio;
 }
 
+/**
+ * Ramp the volume. Runs on a timer, not animation frames: browsers pause
+ * animation frames in background tabs, which would leave the next track
+ * silent when one ends while the visitor is in another tab.
+ */
 function fadeTo(target: number, ms: number, then?: () => void) {
   const a = el();
-  cancelAnimationFrame(fade);
+  clearInterval(fade);
   const from = a.volume;
   const t0 = performance.now();
-  const step = (now: number) => {
-    const k = Math.min(1, (now - t0) / ms);
-    a.volume = from + (target - from) * k;
-    if (k < 1) fade = requestAnimationFrame(step);
-    else then?.();
+  const step = () => {
+    // Clamped: the volume must stay within 0–1 or the browser throws.
+    const k = Math.min(1, Math.max(0, (performance.now() - t0) / ms));
+    a.volume = Math.min(1, Math.max(0, from + (target - from) * k));
+    if (k >= 1) {
+      clearInterval(fade);
+      then?.();
+    }
   };
-  fade = requestAnimationFrame(step);
+  fade = window.setInterval(step, 30);
+  step();
 }
 
 export function play() {
   if (!TRACKS.length) return;
   const a = el();
-  write(KEY_PAUSED, '0');
   a.volume = 0;
   a.play().then(
     () => fadeTo(VOLUME, 1600),
@@ -119,7 +126,6 @@ export function play() {
 
 export function pause() {
   if (!audio) return;
-  write(KEY_PAUSED, '1');
   fadeTo(0, 250, () => audio?.pause());
   set({ playing: false, waiting: false });
 }
@@ -136,7 +142,7 @@ export function select(i: number, autoplay = false) {
   set({ index, error: false });
   a.src = TRACKS[index].src;
   updateSession();
-  if (keep && !(state.waiting && read(KEY_PAUSED) === '1')) play();
+  if (keep) play();
 }
 
 export const next = () => select(state.index + 1);
@@ -171,10 +177,6 @@ export function initMusic() {
     navigator.mediaSession.setActionHandler('nexttrack', next);
     navigator.mediaSession.setActionHandler('previoustrack', prev);
   }
-  if (read(KEY_PAUSED) === '1') {
-    set({ waiting: false, blocked: false });
-    return;
-  }
   // The events browsers count as a gesture that may start sound.
   const GESTURES = ['pointerdown', 'pointerup', 'touchend', 'keydown'] as const;
   const kick = (e: Event) => {
@@ -194,7 +196,6 @@ export function initMusic() {
     tryPlay.then(
       () => {
         off();
-        write(KEY_PAUSED, '0');
         set({ blocked: false });
         fadeTo(VOLUME, 1600);
       },
@@ -208,8 +209,7 @@ export function initMusic() {
   attempt(); // right away: many browsers allow it, especially on a return visit
 }
 
-/** The loader's "Enter without sound": no music now, and remembered as a pause. */
+/** The loader's "Enter without sound": no music this visit (the player can still start it). */
 export function declineMusic() {
-  write(KEY_PAUSED, '1');
   set({ waiting: false, blocked: false });
 }
