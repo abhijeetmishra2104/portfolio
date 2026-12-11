@@ -17,6 +17,26 @@ export const content = {
     'Right now that means healthcare platforms, AI agents that check their own work, and the infrastructure that keeps all of it standing.', // DRAFT
   ],
 
+  /** Beat 1: the details around the device. */
+  hero: {
+    edition: '(Portfolio ’26)',
+    location: 'Based in India',
+    timeZone: 'Asia/Kolkata',
+    timeZoneLabel: 'IST',
+    kicker: '(01) — About',
+    now: 'Now · Full Stack Developer, Lean Protocol',
+    nowShort: 'Now · Lean Protocol',
+    latest: 'Latest · Recoup, an AI revenue recovery agent',
+    /** Figures from the experience and projects below. */
+    stats: [
+      { value: '10', label: 'projects built' },
+      { value: '45%', label: 'lower API latency' }, // DRAFT
+      { value: '500+', label: 'at HackTopia, my hackathon' }, // DRAFT
+    ],
+    scrollCue: 'Scroll to dive in',
+    stack: ['Next.js', 'React', 'TypeScript', 'Node.js', 'PostgreSQL', 'Redis', 'React Native', 'Solidity', 'Docker', 'Turborepo', 'Three.js', 'BullMQ'],
+  },
+
   /** Beat 3: the fly-through headline. One entry per line, uppercase. */
   headline: ['BUILD', 'SHIP', 'REPEAT'],
 
