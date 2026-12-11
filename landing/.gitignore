@@ -8,3 +8,5 @@ scripts/*-raw.glb
 scripts/source/skull/*.glb
 scripts/out/
 public/audio/dev/
+public/audio/local/
+src/local/

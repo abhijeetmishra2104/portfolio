@@ -1,9 +1,10 @@
 // The music studio's engine: one <audio> element, a playlist that loops, and a
 // tiny store the UI subscribes to.
 //
-// Browsers only allow sound after the visitor clicks, taps or presses a key,
-// so the music starts on the first such gesture anywhere on the page (unless
-// the visitor paused it on an earlier visit), fading in.
+// The music tries to start, fading in, the moment the site has finished
+// loading. Browsers often refuse sound before the visitor has clicked, tapped
+// or pressed a key; then it starts on the first such gesture instead. A pause
+// on an earlier visit is remembered and respected.
 
 import { content } from '../content';
 
@@ -23,8 +24,23 @@ const DEV_TRACKS: Track[] = [
   { title: 'Test tone — Nebula', artist: 'Dev', src: '/audio/dev/nebula.mp3' },
 ];
 
+/**
+ * A playlist kept on this machine only (src/local/tracks.json, files in
+ * public/audio/local/, both git-ignored), for songs that can't be published.
+ * The dev server uses it ahead of the test tones; builds never include it.
+ */
+const LOCAL_TRACKS: Track[] = import.meta.env.DEV
+  ? (Object.values(import.meta.glob<Track[]>('../local/tracks.json', { eager: true, import: 'default' }))[0] ?? [])
+  : [];
+
 export const TRACKS: Track[] =
-  content.music.tracks.length > 0 ? [...content.music.tracks] : import.meta.env.DEV ? DEV_TRACKS : [];
+  content.music.tracks.length > 0
+    ? [...content.music.tracks]
+    : LOCAL_TRACKS.length > 0
+      ? LOCAL_TRACKS
+      : import.meta.env.DEV
+        ? DEV_TRACKS
+        : [];
 
 const KEY_PAUSED = 'studio.paused';
 const KEY_TRACK = 'studio.track';
@@ -142,7 +158,7 @@ function updateSession() {
   const t = TRACKS[state.index];
   navigator.mediaSession.metadata = new MediaMetadata({
     title: t.title,
-    artist: t.artist,
+    artist: t.artist || content.name,
     album: `${content.name} — studio`,
     artwork: [
       { src: '/brand/logo-96.png', sizes: '96x96', type: 'image/png' },
@@ -152,7 +168,10 @@ function updateSession() {
 }
 
 let started = false;
-/** Call once: start the music on the first gesture, and wire the media keys. */
+/**
+ * Call once the site has finished loading: try to start the music straight
+ * away, fall back to the first gesture, and wire the media keys.
+ */
 export function initMusic() {
   if (started || !TRACKS.length) return;
   started = true;
@@ -167,16 +186,29 @@ export function initMusic() {
     set({ waiting: false });
     return;
   }
+  // The events browsers count as a gesture that may start sound.
+  const GESTURES = ['pointerdown', 'pointerup', 'touchend', 'keydown'] as const;
   const kick = (e: Event) => {
     // The studio's own buttons handle themselves.
     if (e.target instanceof Element && e.target.closest('[data-studio]')) return;
-    off();
-    if (state.waiting) play();
+    if (!state.waiting) return off();
+    attempt();
   };
-  const off = () => {
-    window.removeEventListener('pointerdown', kick, true);
-    window.removeEventListener('keydown', kick, true);
+  const off = () => GESTURES.forEach((g) => window.removeEventListener(g, kick, true));
+  const attempt = () => {
+    const a = el();
+    a.volume = 0;
+    a.play().then(
+      () => {
+        off();
+        write(KEY_PAUSED, '0');
+        fadeTo(VOLUME, 1600);
+      },
+      () => {
+        /* not allowed yet: keep waiting for a gesture */
+      },
+    );
   };
-  window.addEventListener('pointerdown', kick, true);
-  window.addEventListener('keydown', kick, true);
+  GESTURES.forEach((g) => window.addEventListener(g, kick, true));
+  attempt(); // right away: many browsers allow it, especially on a return visit
 }

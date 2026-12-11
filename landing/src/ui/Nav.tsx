@@ -6,7 +6,7 @@ import { scrollToElement } from '../lib/scroll';
 import { T } from '../lib/timeline';
 import { MusicStudio } from './MusicStudio';
 
-export function Nav({ reduced }: { reduced: boolean }) {
+export function Nav({ reduced, ready }: { reduced: boolean; ready: boolean }) {
   const ref = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
 
@@ -82,7 +82,7 @@ export function Nav({ reduced }: { reduced: boolean }) {
             </span>
           </button>
         </div>
-        <MusicStudio hidden={open} />
+        <MusicStudio hidden={open} ready={ready} />
       </div>
       <nav id="site-menu" className={`menu ${open ? 'menu--open' : ''}`} aria-label="Site" hidden={!open}>
         <ul>

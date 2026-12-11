@@ -48,7 +48,7 @@ export function App() {
   return (
     <>
       <Loader ready={ready || reduced} />
-      <Nav reduced={reduced} />
+      <Nav reduced={reduced} ready={ready || reduced} />
 
       {reduced ? (
         <Suspense fallback={null}>

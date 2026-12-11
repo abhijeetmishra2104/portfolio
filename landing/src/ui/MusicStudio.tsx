@@ -39,17 +39,18 @@ function Eq({ on }: { on: boolean }) {
  * The music studio: a record under the nav pills. It spins while music plays;
  * opening it shows the track list. The music itself lives in lib/music.
  */
-export function MusicStudio({ hidden }: { hidden: boolean }) {
+export function MusicStudio({ hidden, ready }: { hidden: boolean; ready: boolean }) {
   const [s, setS] = useState(getMusic);
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
 
+  useEffect(() => onMusic(setS), []);
+  // Start once the site has finished loading (the loader is gone).
   useEffect(() => {
-    const off = onMusic(setS);
+    if (!ready) return;
     initMusic();
     setS(getMusic());
-    return off;
-  }, []);
+  }, [ready]);
 
   useEffect(() => {
     if (!open) return;
@@ -114,7 +115,7 @@ export function MusicStudio({ hidden }: { hidden: boolean }) {
                   <span className="studio__num">{current ? <Eq on={s.playing} /> : String(i + 1).padStart(2, '0')}</span>
                   <span className="studio__meta">
                     <span className="studio__track-title">{t.title}</span>
-                    <span className="studio__artist">{t.artist}</span>
+                    {t.artist && <span className="studio__artist">{t.artist}</span>}
                   </span>
                 </button>
               </li>
