@@ -250,7 +250,7 @@ export const content = {
       { label: 'GitHub', href: 'https://github.com/abhijeetmishra2104' },
       { label: 'LinkedIn', href: 'https://www.linkedin.com/in/abhijeet-mishra-abhi2104/' },
       { label: 'X', href: 'https://x.com/AbhijeetMi53781' },
-      { label: 'Résumé', href: 'https://drive.google.com/file/d/1-RpBoxXxWQMO_JelOvgR_6RWNT5a4eq4/view?usp=sharing' },
+      { label: 'Résumé', href: 'https://drive.google.com/file/d/1rlxp_P4Ay7Hh8r9GNlpENTss5I65BNCX/view?usp=sharing' },
     ],
   },
 } as const;
