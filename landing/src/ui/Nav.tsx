@@ -82,7 +82,7 @@ export function Nav({ reduced }: { reduced: boolean }) {
       <nav id="site-menu" className={`menu ${open ? 'menu--open' : ''}`} aria-label="Site" hidden={!open}>
         <ul>
           <li><button onClick={() => go('#work')}>Selected work</button></li>
-          <li><button onClick={() => go('#about')}>About</button></li>
+          <li><button onClick={() => go('#achievements')}>Achievements</button></li>
           <li><button onClick={() => go('#contact')}>Contact</button></li>
         </ul>
         <ul className="menu__links">

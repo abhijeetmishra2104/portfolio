@@ -212,11 +212,34 @@ export const content = {
     },
   ],
 
-  about: {
-    title: 'About',
-    body: [
-      "I'm studying Electronics and Communication Engineering at IIIT Bhagalpur and working as a software developer at Lean Protocol, where I help run a four-app healthcare platform as one of two engineers.", // DRAFT
-      'I like problems where correctness matters more than cleverness: money that has to reconcile, vitals that must not lie, systems that should still be up at 3 a.m.', // DRAFT
+  /** After the work: achievements, each with its headline figure set large. */
+  achievements: {
+    title: 'Achievements',
+    items: [
+      {
+        metric: '500+',
+        title: 'DSA problems solved',
+        description: 'Across coding platforms, tracked on Codolio, with a focus on algorithm design and optimisation in C++.',
+        tag: 'Codolio',
+        date: 'Ongoing',
+        link: { label: 'Codolio profile', href: 'https://codolio.com/profile/abhijeetmishra' },
+      },
+      {
+        metric: '5th',
+        title: 'Jaipur Cybrathon 2026',
+        description: "Fifth place overall, and in the top 15 teams of the institute's Smart India Hackathon internal round.",
+        tag: '5th place',
+        date: '2026',
+        link: null,
+      },
+      {
+        metric: '500+',
+        title: 'Hackathon & Ideathon organiser',
+        description: "Organised the institute's first 24-hour hackathon (HackTopia) and a 10-hour ideathon, with more than 500 participants.",
+        tag: 'Organiser',
+        date: 'IIIT Bhagalpur',
+        link: null,
+      },
     ],
   },
 

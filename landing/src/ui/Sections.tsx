@@ -69,17 +69,34 @@ export function Sections({ spiral }: { spiral: boolean }) {
           </section>
         )}
 
-        <section id="about" className="block" aria-labelledby="about-title">
+        <section id="achievements" className="block" aria-labelledby="achievements-title">
           <header className="block__head">
             <span className="eyebrow">{spiral ? "02" : "03"}</span>
-            <h2 id="about-title">{content.about.title}</h2>
+            <h2 id="achievements-title">{content.achievements.title}</h2>
           </header>
-          <div className="about">
-            <p className="about__role">{content.role}</p>
-            {content.about.body.map((t) => (
-              <p key={t}>{t}</p>
+          <ol className="wins">
+            {content.achievements.items.map((a, i) => (
+              <li key={a.title} className="win" style={{ ["--i" as string]: i }}>
+                <span className="win__metric" aria-hidden="true">{a.metric}</span>
+                <div className="win__body">
+                  <h3 className="win__title">
+                    <span className="sr-only">{a.metric} · </span>
+                    {a.title}
+                  </h3>
+                  <p className="win__text">{a.description}</p>
+                  <p className="win__meta">
+                    <span className="win__tag">{a.tag}</span>
+                    <span>{a.date}</span>
+                    {a.link && (
+                      <a className="win__link" href={a.link.href} target="_blank" rel="noreferrer">
+                        {a.link.label} <span aria-hidden="true">↗</span>
+                      </a>
+                    )}
+                  </p>
+                </div>
+              </li>
             ))}
-          </div>
+          </ol>
         </section>
 
         <section
