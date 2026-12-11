@@ -57,8 +57,9 @@ export function Nav({ reduced }: { reduced: boolean }) {
 
   return (
     <header className="nav" ref={ref} data-theme="light" data-mark="off">
-      <a className="nav__mark" href="#top" onClick={(e) => (e.preventDefault(), scrollToElement('#top'))}>
-        {content.name}
+      <a className="nav__mark" href="#top" aria-label={`${content.name}, back to top`} onClick={(e) => (e.preventDefault(), scrollToElement('#top'))}>
+        <img className="nav__logo" src="/brand/logo-96.png" alt="" width={40} height={40} />
+        <span className="nav__name">{content.name}</span>
       </a>
       <div className="nav__pills">
         <a className="pill pill--solid" href={`mailto:${content.contact.email}`}>

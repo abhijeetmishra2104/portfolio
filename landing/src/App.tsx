@@ -85,6 +85,8 @@ export function App() {
             <div className="sr-only">
               <h1>{content.name}</h1>
               <p>{content.role}</p>
+              <p>{content.hero.heading}</p>
+              <blockquote>{content.hero.quote}</blockquote>
               {content.intro.map((t) => (
                 <p key={t}>{t}</p>
               ))}

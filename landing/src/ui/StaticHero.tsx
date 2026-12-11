@@ -58,6 +58,9 @@ export function StaticHero() {
       <div className="static-hero__text">
         <h1 id="static-name">{content.name}</h1>
         <p className="static-hero__role">{content.role}</p>
+        <p>
+          <strong>{content.hero.heading}</strong> {content.hero.quote}
+        </p>
         {content.intro.map((t) => (
           <p key={t}>{t}</p>
         ))}

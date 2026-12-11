@@ -43,7 +43,7 @@ interface Layout {
   name: { x: number; y: number; size: number };
   role: { x: number; y: number; size: number };
   rule: number | null;
-  paras: { x: number; y: number; size: number; maxWidth: number; count: number };
+  paras: { x: number; y: number; size: number; maxWidth: number; count: number; room: number };
   stats: { x: number; y: number; width: number } | null;
   cue: { x: number; y: number } | null;
   marquee: { y: number; size: number };
@@ -86,7 +86,8 @@ function layoutFor(vA: number): Layout {
       name: { x: -W / 2 + m - nameSize * 0.04, y: nameY, size: nameSize },
       role: { x: -W / 2 + m, y: roleY, size: clamp(W * 0.0105, 0.13, 0.19) },
       rule,
-      paras: { x: px, y: cy + sh / 2 + bezel, size: clamp(W * 0.0108, 0.15, 0.2), maxWidth, count: 2 },
+      // room: from below the kicker down to the figures' rule
+      paras: { x: px, y: cy + sh / 2 + bezel, size: clamp(W * 0.0108, 0.15, 0.2), maxWidth, count: 1, room: sh + bezel - 0.45 - 1.58 - 0.4 },
       stats: { x: px, y: cy - sh / 2 + 1.5, width: maxWidth },
       cue: { x: px, y: cy - sh / 2 - bezel + 0.02 },
       marquee: { y: -top + m * 0.6 + marqueeH / 2, size: 0.15 },
@@ -120,7 +121,7 @@ function layoutFor(vA: number): Layout {
     name: { x: -W / 2 + m, y: nameY, size: nameSize },
     role: { x: -W / 2 + m, y: roleY, size: W * 0.03 },
     rule: null,
-    paras: { x: -W / 2 + m, y: cy - sh / 2 - bezel - 0.55, size: W * 0.034, maxWidth: W - 2 * m, count: 1 },
+    paras: { x: -W / 2 + m, y: cy - sh / 2 - bezel - 0.45, size: W * 0.034, maxWidth: W - 2 * m, count: 1, room: cy - sh / 2 - bezel - 0.45 - (marqueeY + W * 0.03 * 2.2) - 0.3 },
     stats: null,
     cue: null,
     marquee: { y: marqueeY, size: W * 0.03 },
@@ -272,6 +273,62 @@ function Marquee({ x0, y, size }: { x0: number; y: number; size: number }) {
           {line}
         </Text>
       ))}
+    </group>
+  );
+}
+
+const heightOf = (t: unknown) => {
+  const b = (t as { textRenderInfo?: { blockBounds: number[] } }).textRenderInfo?.blockBounds;
+  return b ? b[3] - b[1] : 0;
+};
+
+/**
+ * Heading, quote and (on wide screens) the paragraph, stacked by their measured
+ * heights and scaled down together if they would run into what is below.
+ */
+function AboutColumn({ x, y, width, size, room, paragraph }: { x: number; y: number; width: number; size: number; room: number; paragraph: string | null }) {
+  const [h, setH] = useState({ head: 0, quote: 0, para: 0 });
+  const set = (k: keyof typeof h) => (t: unknown) => {
+    const v = heightOf(t);
+    setH((o) => (Math.abs(o[k] - v) < 1e-4 ? o : { ...o, [k]: v }));
+  };
+  const gap = size * 1.3;
+  const total = h.head + gap + h.quote + (paragraph ? gap + h.para : 0);
+  const k = total > 0 ? Math.min(1, room / total) : 1;
+  const ready = h.head > 0 && h.quote > 0 && (!paragraph || h.para > 0);
+  return (
+    <group position={[x, y, 0]} scale={k} visible={ready}>
+      <Text font={FONT_DISPLAY} fontSize={size * 2.1} maxWidth={width} lineHeight={1.05} letterSpacing={-0.025} anchorX="left" anchorY="top" color={INK} onSync={set('head')}>
+        {content.hero.heading}
+      </Text>
+      <Text
+        font={FONT_BODY}
+        fontSize={size * 1.08}
+        maxWidth={width}
+        lineHeight={1.45}
+        position={[0, -h.head - gap, 0]}
+        anchorX="left"
+        anchorY="top"
+        color={VIOLET}
+        onSync={set('quote')}
+      >
+        {content.hero.quote}
+      </Text>
+      {paragraph && (
+        <Text
+          font={FONT_BODY}
+          fontSize={size}
+          maxWidth={width}
+          lineHeight={1.5}
+          position={[0, -h.head - gap - h.quote - gap, 0]}
+          anchorX="left"
+          anchorY="top"
+          color="#23252c"
+          onSync={set('para')}
+        >
+          {paragraph}
+        </Text>
+      )}
     </group>
   );
 }
@@ -645,7 +702,7 @@ function IntroContent() {
           </mesh>
         )}
 
-        {/* The right-hand column: kicker, paragraphs, figures, scroll cue. */}
+        {/* The right-hand column: kicker, heading, quote, paragraph; then figures and the scroll cue. */}
         {L.wide && (
           <Text
             font={FONT_DISPLAY}
@@ -659,18 +716,14 @@ function IntroContent() {
             {hero.kicker.toUpperCase()}
           </Text>
         )}
-        <Text
-          font={FONT_BODY}
-          fontSize={L.paras.size}
-          maxWidth={L.paras.maxWidth}
-          lineHeight={1.5}
-          position={[L.paras.x + ox, L.paras.y - (L.wide ? 0.45 : 0) + oy, 0]}
-          anchorX="left"
-          anchorY="top"
-          color="#23252c"
-        >
-          {paragraphs}
-        </Text>
+        <AboutColumn
+          x={L.paras.x + ox}
+          y={L.paras.y - (L.wide ? 0.45 : 0) + oy}
+          width={L.paras.maxWidth}
+          size={L.paras.size}
+          room={L.paras.room}
+          paragraph={L.wide ? paragraphs : null}
+        />
 
         {stats && (
           <group position={[stats.x + ox, stats.y + oy, 0]}>

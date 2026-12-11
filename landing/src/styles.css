@@ -205,11 +205,30 @@ a {
   opacity: 1;
 }
 .nav__mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
   font: 500 15px/1 var(--display);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   text-decoration: none;
   transition: opacity 0.6s ease, color 0.45s ease;
+}
+/* The robot badge and name appear once the big name on the intro page is gone. */
+.nav__logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: 0 4px 16px rgba(108, 77, 255, 0.35);
+  transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+.nav__mark:hover .nav__logo {
+  transform: rotate(-8deg) scale(1.06);
+}
+.nav__mark {
+  transition: opacity 0.6s ease;
 }
 .nav[data-mark='off'] .nav__mark {
   opacity: 0;
@@ -562,6 +581,11 @@ a {
   }
   .nav__mark {
     font-size: 13px;
+    gap: 10px;
+  }
+  .nav__logo {
+    width: 34px;
+    height: 34px;
   }
   .cta__text {
     top: 27%;
@@ -1102,4 +1126,16 @@ html[data-mode='static'] .sections {
 }
 .career[data-layout='portrait'] .career__head h2 {
   font-size: 24px;
+}
+
+/* On narrow phones the robot badge stands alone; the name would crowd the pills. */
+@media (max-width: 440px) {
+  .nav__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }

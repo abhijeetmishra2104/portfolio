@@ -11,10 +11,9 @@ export const content = {
   initials: 'AM',
   role: 'Software engineer — web, Web3 and systems', // DRAFT
 
-  /** Beat 1: the two short paragraphs beside the device. */
+  /** Beat 1: the paragraph beside the device. */
   intro: [
-    'I build software that stays fast and dependable when real people lean on it: from the database schema to the last pixel of the interface.', // DRAFT
-    'Right now that means healthcare platforms, AI agents that check their own work, and the infrastructure that keeps all of it standing.', // DRAFT
+    "I'm studying for a B.Tech in Electronics and Communication Engineering at IIIT Bhagalpur. My work lives where full-stack engineering meets decentralised systems, and the infrastructure that keeps both of them standing.",
   ],
 
   /** Beat 1: the details around the device. */
@@ -24,13 +23,15 @@ export const content = {
     timeZone: 'Asia/Kolkata',
     timeZoneLabel: 'IST',
     kicker: '(01) — About',
+    heading: 'Building at the edge of infra & interfaces.',
+    quote: '“I like building things that are fast, reliable, and a little bit trustless.”',
     now: 'Now · Software Developer, Lean Protocol',
     nowShort: 'Now · Lean Protocol',
     latest: 'Latest · Recoup, an AI revenue recovery agent',
     /** Figures from the experience and projects below. */
     stats: [
+      { value: '8.93', label: 'CGPA at IIIT Bhagalpur' },
       { value: '10', label: 'projects built' },
-      { value: '45%', label: 'lower API latency' }, // DRAFT
       { value: '500+', label: 'at HackTopia, my hackathon' }, // DRAFT
     ],
     scrollCue: 'Scroll to dive in',

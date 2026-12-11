@@ -11,7 +11,10 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 window.scrollTo(0, 0);
 
 const root = createRoot(document.getElementById('root')!);
-if (import.meta.env.DEV && new URLSearchParams(location.search).has('kit')) {
+if (import.meta.env.DEV && new URLSearchParams(location.search).has('portrait')) {
+  // Dev-only render of the robot portrait used for the logo.
+  import('./dev/Portrait').then(({ Portrait }) => root.render(<Portrait />));
+} else if (import.meta.env.DEV && new URLSearchParams(location.search).has('kit')) {
   // Dev-only contact sheet of the space kit models.
   import('./dev/KitViewer').then(({ KitViewer }) => root.render(<KitViewer />));
 } else {
