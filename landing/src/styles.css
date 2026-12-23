@@ -7,6 +7,9 @@
   --muted: #9a9ca6;
   --line: rgba(255, 255, 255, 0.12);
   --lime: #c8ff4d;
+  /* Figures, and the section headings. */
+  --gold: linear-gradient(135deg, #ffd76a 0%, #ffc93c 35%, #b49bff 100%);
+  --title: linear-gradient(180deg, #f4f4f1 20%, #6c6d77 100%);
   --display: 'Space Grotesk', system-ui, sans-serif;
   --body: 'Inter', system-ui, sans-serif;
   --pad: clamp(16px, 2.4vw, 36px);
@@ -311,6 +314,36 @@ a {
 .menu button:hover {
   opacity: 0.6;
 }
+/* Opens the command palette; the keys are shown where there is a keyboard. */
+.menu .menu__find {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 14px 0 0;
+  border-top: 1px solid rgba(12, 13, 17, 0.12);
+  font: 500 15px/1.2 var(--display);
+  letter-spacing: 0;
+}
+.menu__keys {
+  display: inline-flex;
+  gap: 4px;
+}
+.menu__keys kbd {
+  min-width: 22px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(12, 13, 17, 0.18);
+  font: 500 11px/1.2 var(--display);
+  text-align: center;
+  color: rgba(12, 13, 17, 0.6);
+}
+@media (hover: none) {
+  .menu__keys {
+    display: none;
+  }
+}
 .menu__view {
   display: flex;
   align-items: baseline;
@@ -529,10 +562,18 @@ a {
   gap: 18px;
   margin-bottom: clamp(24px, 4vw, 48px);
 }
-.block__head h2 {
+.block__head h2,
+.sec__head h2 {
   margin: 0;
-  font: 500 clamp(40px, 6.4vw, 96px) / 0.95 var(--display);
-  letter-spacing: -0.04em;
+  font: 500 clamp(44px, 7.2vw, 104px) / 0.9 var(--display);
+  letter-spacing: -0.045em;
+  /* The fade is painted through the letters; the padding keeps descenders inside it. */
+  padding: 0.06em 0 0.16em;
+  margin: -0.06em 0 -0.16em;
+  background: var(--title);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 .eyebrow {
   font: 500 12px/1 var(--display);
@@ -578,46 +619,6 @@ a {
   justify-self: end;
   font-size: 20px;
   color: var(--lime);
-}
-.experience {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--line);
-}
-.experience__row {
-  display: grid;
-  grid-template-columns: minmax(140px, 1fr) 3fr;
-  gap: 20px;
-  padding: 26px 4px;
-  border-bottom: 1px solid var(--line);
-}
-.experience__period {
-  font: 500 13px/1.4 var(--display);
-  color: var(--muted);
-}
-.experience__row h3 {
-  margin: 0;
-  font: 500 clamp(22px, 2.4vw, 30px) / 1.1 var(--display);
-  letter-spacing: -0.015em;
-}
-.experience__org {
-  margin: 6px 0 12px;
-  color: var(--muted);
-}
-.experience__row ul {
-  margin: 0;
-  padding-left: 18px;
-  display: grid;
-  gap: 6px;
-  color: #c9cad1;
-  line-height: 1.5;
-}
-@media (max-width: 640px) {
-  .experience__row {
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
 }
 /* ---------- experience, in the simple view: newest first, with each stop's figures ---------- */
 .log {
@@ -823,7 +824,7 @@ a {
   color: #dcdde3;
 }
 
-/* ---------- more work: the projects after the featured ones ---------- */
+/* A featured project that has a write-up says so. */
 .work__tag {
   display: inline-block;
   margin-left: 12px;
@@ -836,130 +837,1248 @@ a {
   color: var(--lime);
   vertical-align: 2px;
 }
-.work--compact .work__row {
-  grid-template-columns: minmax(150px, 1.1fr) 1.6fr 1.5fr 24px;
-  padding: 18px 4px;
+
+/* ---------------------------------------------------------------------------
+   Space sections: More work, Skills, Education and Certifications.
+   One sky runs behind them; each holds small worlds drawn in CSS.
+   ------------------------------------------------------------------------- */
+
+/* A run of these sections, edge to edge, with the sky behind it. */
+.space {
+  --lap: clamp(40px, 6vw, 80px);
+  position: relative;
+  isolation: isolate;
+  margin: calc(-1 * var(--lap)) calc(-1 * var(--pad)) var(--lap);
 }
-.work--compact .work__title {
-  font-size: clamp(19px, 1.7vw, 24px);
-  letter-spacing: -0.01em;
-  line-height: 1.15;
+/* Clipping this way does not stop the sky below from sticking. */
+@supports (overflow: clip) {
+  .space {
+    overflow: clip;
+  }
 }
-.work--compact .work__line {
-  font-size: 15px;
+/* The sky fades in at the top of the run and out at its end. */
+.space::before,
+.space::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  height: clamp(120px, 18vw, 220px);
+  pointer-events: none;
 }
-.work__stack {
-  font: 500 12px/1.5 var(--display);
-  letter-spacing: 0.04em;
-  color: var(--muted);
+.space::before {
+  top: 0;
+  background: linear-gradient(var(--dark), transparent);
 }
-.work--compact .work__arrow {
-  font-size: 16px;
+.space::after {
+  bottom: 0;
+  background: linear-gradient(transparent, var(--dark));
+}
+/* The sky stays in the window while the run scrolls over it. */
+.space__sky {
+  position: sticky;
+  top: 0;
+  z-index: -3;
+  height: 100vh;
+  margin-bottom: -100vh;
+  overflow: hidden;
+  pointer-events: none;
+}
+@supports (height: 100lvh) {
+  .space__sky {
+    height: 100lvh;
+    margin-bottom: -100lvh;
+  }
+}
+/* Still stars, until the script draws moving ones (it never does under reduced motion). */
+.space__sky::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='560' fill='white'%3E%3Ccircle cx='466' cy='524' r='0.55' fill-opacity='.9'/%3E%3Ccircle cx='193' cy='528' r='0.7' fill-opacity='.5'/%3E%3Ccircle cx='100' cy='461' r='0.55' fill-opacity='.5'/%3E%3Ccircle cx='96' cy='555' r='0.55' fill-opacity='.5'/%3E%3Ccircle cx='409' cy='467' r='0.9' fill-opacity='.35'/%3E%3Ccircle cx='19' cy='545' r='0.9' fill-opacity='.5'/%3E%3Ccircle cx='40' cy='198' r='0.45' fill-opacity='.35'/%3E%3Ccircle cx='479' cy='338' r='0.45' fill-opacity='.35'/%3E%3Ccircle cx='535' cy='243' r='0.55' fill-opacity='.5'/%3E%3Ccircle cx='515' cy='8' r='0.9' fill-opacity='.65'/%3E%3Ccircle cx='472' cy='288' r='0.9' fill-opacity='.35'/%3E%3Ccircle cx='264' cy='326' r='0.55' fill-opacity='.35'/%3E%3Ccircle cx='34' cy='75' r='0.45' fill-opacity='.65'/%3E%3Ccircle cx='414' cy='114' r='0.7' fill-opacity='.35'/%3E%3Ccircle cx='72' cy='21' r='0.55' fill-opacity='.9'/%3E%3Ccircle cx='222' cy='218' r='0.9' fill-opacity='.35'/%3E%3Ccircle cx='388' cy='410' r='0.45' fill-opacity='.9'/%3E%3Ccircle cx='207' cy='280' r='0.55' fill-opacity='.35'/%3E%3Ccircle cx='322' cy='344' r='0.55' fill-opacity='.35'/%3E%3Ccircle cx='124' cy='141' r='0.45' fill-opacity='.9'/%3E%3Ccircle cx='15' cy='65' r='0.45' fill-opacity='.35'/%3E%3Ccircle cx='185' cy='196' r='0.55' fill-opacity='.9'/%3E%3Ccircle cx='138' cy='433' r='0.55' fill-opacity='.5'/%3E%3Ccircle cx='123' cy='408' r='0.9' fill-opacity='.9'/%3E%3Ccircle cx='4' cy='280' r='0.55' fill-opacity='.5'/%3E%3Ccircle cx='24' cy='219' r='0.7' fill-opacity='.65'/%3E%3Ccircle cx='106' cy='47' r='0.45' fill-opacity='.9'/%3E%3Ccircle cx='456' cy='268' r='0.45' fill-opacity='.5'/%3E%3Ccircle cx='307' cy='399' r='0.45' fill-opacity='.65'/%3E%3Ccircle cx='96' cy='217' r='0.45' fill-opacity='.35'/%3E%3Ccircle cx='19' cy='381' r='0.7' fill-opacity='.5'/%3E%3Ccircle cx='134' cy='499' r='0.55' fill-opacity='.9'/%3E%3Ccircle cx='399' cy='191' r='0.7' fill-opacity='.5'/%3E%3Ccircle cx='322' cy='237' r='0.9' fill-opacity='.5'/%3E%3Ccircle cx='198' cy='166' r='0.7' fill-opacity='.5'/%3E%3Ccircle cx='401' cy='498' r='0.9' fill-opacity='.5'/%3E%3Ccircle cx='435' cy='52' r='0.7' fill-opacity='.35'/%3E%3Ccircle cx='43' cy='528' r='0.45' fill-opacity='.35'/%3E%3Ccircle cx='405' cy='267' r='0.55' fill-opacity='.5'/%3E%3Ccircle cx='304' cy='536' r='0.55' fill-opacity='.9'/%3E%3Ccircle cx='133' cy='237' r='0.45' fill-opacity='.35'/%3E%3Ccircle cx='290' cy='221' r='0.55' fill-opacity='.35'/%3E%3Ccircle cx='74' cy='279' r='0.45' fill-opacity='.35'/%3E%3Ccircle cx='259' cy='65' r='0.55' fill-opacity='.9'/%3E%3Ccircle cx='292' cy='381' r='0.45' fill-opacity='.5'/%3E%3Ccircle cx='98' cy='374' r='0.7' fill-opacity='.5'/%3E%3Ccircle cx='342' cy='538' r='0.45' fill-opacity='.9'/%3E%3Ccircle cx='39' cy='22' r='0.7' fill-opacity='.5'/%3E%3Ccircle cx='323' cy='38' r='0.55' fill-opacity='.65'/%3E%3Ccircle cx='497' cy='72' r='0.45' fill-opacity='.35'/%3E%3Ccircle cx='330' cy='143' r='0.9' fill-opacity='.65'/%3E%3Ccircle cx='467' cy='380' r='0.45' fill-opacity='.35'/%3E%3Ccircle cx='136' cy='353' r='0.9' fill-opacity='.35'/%3E%3Ccircle cx='488' cy='83' r='0.55' fill-opacity='.35'/%3E%3Ccircle cx='515' cy='18' r='0.55' fill-opacity='.35'/%3E%3Ccircle cx='392' cy='16' r='0.7' fill-opacity='.9'/%3E%3Ccircle cx='86' cy='96' r='0.7' fill-opacity='.35'/%3E%3Ccircle cx='267' cy='430' r='0.9' fill-opacity='.35'/%3E%3Ccircle cx='401' cy='472' r='0.9' fill-opacity='.65'/%3E%3Ccircle cx='89' cy='535' r='0.55' fill-opacity='.9'/%3E%3Ccircle cx='321' cy='93' r='0.7' fill-opacity='.35'/%3E%3Ccircle cx='239' cy='119' r='0.55' fill-opacity='.35'/%3E%3Ccircle cx='265' cy='15' r='0.55' fill-opacity='.9'/%3E%3Ccircle cx='150' cy='211' r='0.55' fill-opacity='.65'/%3E%3Ccircle cx='354' cy='456' r='0.7' fill-opacity='.5'/%3E%3Ccircle cx='338' cy='418' r='0.55' fill-opacity='.5'/%3E%3Ccircle cx='207' cy='445' r='0.9' fill-opacity='.65'/%3E%3Ccircle cx='397' cy='228' r='0.45' fill-opacity='.5'/%3E%3Ccircle cx='218' cy='143' r='0.7' fill-opacity='.65'/%3E%3Ccircle cx='363' cy='45' r='0.45' fill-opacity='.9'/%3E%3Ccircle cx='287' cy='177' r='0.9' fill-opacity='.35'/%3E%3Ccircle cx='486' cy='285' r='0.45' fill-opacity='.9'/%3E%3Ccircle cx='395' cy='536' r='0.45' fill-opacity='.9'/%3E%3Ccircle cx='467' cy='332' r='0.55' fill-opacity='.65'/%3E%3Ccircle cx='288' cy='46' r='0.45' fill-opacity='.35'/%3E%3Ccircle cx='366' cy='320' r='0.9' fill-opacity='.65'/%3E%3Ccircle cx='143' cy='418' r='0.9' fill-opacity='.35'/%3E%3Ccircle cx='29' cy='276' r='0.55' fill-opacity='.5'/%3E%3Ccircle cx='52' cy='122' r='0.45' fill-opacity='.5'/%3E%3Ccircle cx='552' cy='381' r='0.55' fill-opacity='.35'/%3E%3Ccircle cx='208' cy='490' r='0.45' fill-opacity='.5'/%3E%3Ccircle cx='15' cy='487' r='0.55' fill-opacity='.5'/%3E%3Ccircle cx='187' cy='235' r='0.7' fill-opacity='.35'/%3E%3Ccircle cx='556' cy='536' r='0.55' fill-opacity='.65'/%3E%3Ccircle cx='406' cy='233' r='0.7' fill-opacity='.5'/%3E%3Ccircle cx='401' cy='137' r='0.45' fill-opacity='.9'/%3E%3Ccircle cx='205' cy='10' r='0.55' fill-opacity='.9'/%3E%3Ccircle cx='478' cy='338' r='0.55' fill-opacity='.65'/%3E%3Ccircle cx='105' cy='130' r='0.9' fill-opacity='.5'/%3E%3Ccircle cx='403' cy='93' r='0.45' fill-opacity='.5'/%3E%3Ccircle cx='272' cy='20' r='0.55' fill-opacity='.65'/%3E%3Ccircle cx='42' cy='455' r='0.55' fill-opacity='.35'/%3E%3Ccircle cx='285' cy='503' r='0.55' fill-opacity='.9'/%3E%3Ccircle cx='69' cy='443' r='0.45' fill-opacity='.5'/%3E%3Ccircle cx='549' cy='347' r='0.45' fill-opacity='.5'/%3E%3Ccircle cx='485' cy='156' r='0.9' fill-opacity='.5'/%3E%3C/svg%3E");
+  background-size: 560px 560px;
+  transition: opacity 0.9s ease;
+}
+.space__sky canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.space__sky[data-drawn='on']::before {
+  opacity: 0;
+}
+.space__sky[data-drawn='on'] canvas {
+  opacity: 1;
+}
+/* Nebula: the journey's violet, magenta and teal, a long way off. Placed in
+   hundredths of the window; the script moves them between sections. */
+.neb {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--w);
+  height: var(--h);
+  margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--c), transparent);
+  transform: translate3d(calc(var(--x) * 1vw), calc(var(--y) * 1vh), 0);
+  will-change: transform;
+}
+.neb--a {
+  --c: rgba(124, 77, 255, 0.26);
+  --w: clamp(280px, 73vw, 1100px);
+  --h: clamp(420px, 82vh, 760px);
+  --x: 90;
+  --y: 18;
+}
+.neb--b {
+  --c: rgba(255, 61, 154, 0.13);
+  --w: clamp(240px, 56vw, 840px);
+  --h: clamp(340px, 67vh, 620px);
+  --x: 4;
+  --y: 84;
+}
+.neb--c {
+  --c: rgba(31, 208, 192, 0.08);
+  --w: clamp(220px, 48vw, 700px);
+  --h: clamp(300px, 56vh, 520px);
+  --x: 58;
+  --y: 56;
 }
 
-/* ---------- skills ---------- */
-.skills {
-  margin: 0;
-  border-top: 1px solid var(--line);
+/* One of the sections. */
+.sec {
+  --sec-top: clamp(56px, 6.6vw, 96px);
+  position: relative;
+  padding: var(--sec-top) var(--pad) clamp(44px, 5.6vw, 80px);
 }
-.skills__row {
+/* A jump to it lands with the heading just clear of the nav. */
+#sections .sec {
+  scroll-margin-top: max(0px, 88px - var(--sec-top));
+}
+.sec__in {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+/* Faint orbits behind a section, stretched over it. */
+.orbits {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.orbits ellipse {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.09);
+  stroke-width: 1;
+  stroke-dasharray: 2 7;
+  vector-effect: non-scaling-stroke;
+}
+.sec__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: clamp(8px, 1.2vw, 12px) clamp(12px, 1.6vw, 22px);
+  margin-bottom: clamp(26px, 3.2vw, 44px);
+}
+.sec__n {
+  padding-bottom: clamp(7px, 1vw, 14px);
+  font: 500 12px/1 var(--display);
+  letter-spacing: 0.16em;
+  color: var(--muted);
+}
+/* A readout at the head's right: what the section holds, in the telemetry's voice. */
+.sec__read {
+  margin-left: auto;
+  padding-bottom: clamp(2px, 0.7vw, 10px);
+  display: flex;
+  gap: clamp(22px, 2.4vw, 34px);
+}
+.read {
   display: grid;
-  grid-template-columns: minmax(140px, 1fr) 3fr;
-  gap: 20px;
-  padding: 22px 4px;
-  border-bottom: 1px solid var(--line);
-}
-.skills dt {
-  font: 500 13px/1.4 var(--display);
-  letter-spacing: 0.02em;
-  color: var(--muted);
-  padding-top: 7px;
-}
-.skills dd {
+  gap: 6px;
   margin: 0;
+  padding-left: 14px;
+  border-left: 1px solid rgba(255, 255, 255, 0.4);
+}
+.gold,
+.read b {
+  font: 700 clamp(30px, 2.8vw, 40px) / 0.95 var(--display);
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  background: var(--gold);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.read span {
+  font: 500 11px/1.3 var(--display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #cfcde4;
+}
+.kicker {
+  font: 500 11px/1 var(--display);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(236, 234, 255, 0.6);
+}
+@media (max-width: 720px) {
+  .sec__read {
+    width: 100%;
+    margin: 4px 0 0;
+  }
 }
 
-/* ---------- education and certifications ---------- */
-.experience__row .chips {
-  padding: 0;
+/* ---------- a small world, drawn in CSS ---------- */
+/* Its two colours (--a lit, --b shaded) come from the field it belongs to. */
+.planet {
+  --size: 56px;
+  position: relative;
+  isolation: isolate;
+  display: block;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  box-shadow: 0 0 calc(var(--size) * 0.5) color-mix(in srgb, var(--a, #b49bff) 34%, transparent);
+  transition: box-shadow 0.5s ease;
+}
+/* The body, between the two halves of a ring. */
+.planet > i {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #fff 0%, var(--a, #b49bff) 16%, var(--b, #4a2bb0) 58%, #07060f 100%);
+  box-shadow: inset calc(var(--size) * -0.16) calc(var(--size) * -0.18) calc(var(--size) * 0.34) rgba(0, 0, 0, 0.62);
+}
+/* Gas bands. */
+.planet--bands > i {
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.85) 0%, transparent 34%),
+    repeating-linear-gradient(168deg, var(--a, #b49bff) 0 9%, var(--b, #4a2bb0) 9% 17%, color-mix(in srgb, var(--a, #b49bff) 60%, var(--b, #4a2bb0)) 17% 27%);
+}
+/* Craters. */
+.planet--rock > i {
+  background:
+    radial-gradient(circle at 62% 38%, rgba(0, 0, 0, 0.3) 0 9%, transparent 10%),
+    radial-gradient(circle at 36% 64%, rgba(0, 0, 0, 0.26) 0 7%, transparent 8%),
+    radial-gradient(circle at 70% 70%, rgba(0, 0, 0, 0.22) 0 5%, transparent 6%),
+    radial-gradient(circle at 32% 28%, #fff 0%, var(--a, #b49bff) 16%, var(--b, #4a2bb0) 58%, #07060f 100%);
+}
+/* A ring: the far half behind the body, the near half across it. */
+.planet--ring::before,
+.planet--ring::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 178%;
+  height: 46%;
+  border: max(1.5px, calc(var(--size) * 0.035)) solid color-mix(in srgb, var(--a, #b49bff) 70%, #fff);
+  border-radius: 50%;
+  translate: -50% -50%;
+  rotate: -16deg;
+  opacity: 0.85;
+}
+.planet--ring::before {
+  z-index: 0;
+  clip-path: inset(0 0 50% 0);
+}
+.planet--ring::after {
+  z-index: 2;
+  clip-path: inset(50% 0 0 0);
+}
+/* A moon. */
+.planet--moon::after {
+  content: '';
+  position: absolute;
+  right: -22%;
+  top: -6%;
+  z-index: 2;
+  width: 22%;
+  height: 22%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #b9bac4 60%, #3a3b45);
+}
+/* The fields a project, a skill or a certificate belongs to. */
+.is-ai { --a: #c9a8ff; --b: #5a2fd0; --tone: #c9a8ff; }
+.is-ml { --a: #ff8fc8; --b: #a01f6c; --tone: #ff8fc8; }
+.is-web { --a: #7fe9ff; --b: #1466b8; --tone: #7fe9ff; }
+.is-web3 { --a: #ffd76a; --b: #b8601a; --tone: #ffd76a; }
+.is-ops { --a: #8ff0c0; --b: #14705a; --tone: #8ff0c0; }
+.is-data { --a: #ffb37a; --b: #a8431c; --tone: #ffb37a; }
+.is-lang { --a: #e6e4ff; --b: #5a5c78; --tone: #e6e4ff; }
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 11px/1 var(--display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tone, #cfcde4);
+}
+.tag::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 10px currentColor;
+}
+.sec .chips {
+  gap: 7px;
+}
+.sec .chips li {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(8, 9, 16, 0.4);
+  font-size: 12.5px;
+  color: #e6e5f2;
+}
+.glass {
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 22px;
+  /* A dark base under the sheen, so the stars drifting behind a card stay faint under its text. */
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.018)), rgba(7, 8, 13, 0.62);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.go {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font: 500 11.5px/1 var(--display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #fff;
+  transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+}
+.go:hover {
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+.go--solid {
+  border-color: var(--paper);
+  background: var(--paper);
+  color: var(--ink);
+}
+.go--solid:hover {
+  border-color: var(--lime);
+  background: var(--lime);
+}
+.go span {
+  transition: translate 0.25s ease;
+}
+.go:hover span {
+  translate: 2px -2px;
+}
+
+/* ---------- More work: outer orbits ---------- */
+.filters {
   display: flex;
   gap: 8px;
+  margin: 0 0 22px;
+  /* On a narrow screen the row scrolls sideways. */
+  overflow-x: auto;
+  scrollbar-width: none;
 }
-.certs__label {
-  margin: clamp(28px, 3.4vw, 44px) 0 0;
-  text-transform: uppercase;
+.filters::-webkit-scrollbar {
+  display: none;
 }
-.certs {
+.filters button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font: 500 12px/1 var(--display);
+  letter-spacing: 0.06em;
+  color: #cfcde4;
+  transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+}
+.filters button b {
+  font-weight: 500;
+  color: rgba(236, 234, 255, 0.5);
+  transition: color 0.25s ease;
+}
+.filters button:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+  color: #fff;
+}
+.filters button[aria-pressed='true'] {
+  border-color: var(--lime);
+  background: var(--lime);
+  color: var(--ink);
+}
+.filters button[aria-pressed='true'] b {
+  color: rgba(12, 13, 17, 0.6);
+}
+.filters button:focus-visible {
+  outline-offset: -2px;
+}
+.worlds {
+  position: relative;
   list-style: none;
-  margin: 16px 0 0;
+  margin: 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(12px, 1.4vw, 18px);
+  gap: 18px;
 }
-.cert {
+.world {
   position: relative;
   display: grid;
-  align-content: start;
-  gap: 10px;
-  height: 100%;
-  padding: 20px 44px 20px 20px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.025);
-  text-decoration: none;
-  transition: border-color 0.3s ease, background-color 0.3s ease;
+  grid-template-rows: auto 1fr auto;
+  gap: 18px;
+  min-height: 252px;
+  padding: 22px 22px 20px;
+  transition: translate 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.35s ease, box-shadow 0.45s ease;
 }
-.cert:hover {
-  border-color: rgba(200, 255, 77, 0.45);
-  background: rgba(255, 255, 255, 0.045);
+/* Filtered out. (The rule above would otherwise show a card the filter has hidden.) */
+.world[hidden] {
+  display: none;
 }
-.cert__issuer {
-  font: 500 12px/1.3 var(--display);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.cert__title {
-  font: 500 clamp(17px, 1.4vw, 20px) / 1.25 var(--display);
-  letter-spacing: -0.01em;
-  color: #fff;
-}
-.cert__arrow {
+/* A light that follows the pointer across the card (the script says where). */
+.world::before {
+  content: '';
   position: absolute;
-  top: 18px;
-  right: 20px;
-  color: var(--lime);
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--tone) 16%, transparent), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
 }
-@media (max-width: 900px) {
-  .certs {
+.world__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.world__planet {
+  position: relative;
+}
+.world__meta {
+  display: grid;
+  justify-items: end;
+  gap: 9px;
+}
+.world__n {
+  font: 500 11px/1 var(--display);
+  letter-spacing: 0.14em;
+  color: rgba(236, 234, 255, 0.5);
+}
+.world__body {
+  position: relative;
+}
+.world h3 {
+  margin: 0;
+  font: 500 clamp(21px, 2vw, 26px) / 1.1 var(--display);
+  letter-spacing: -0.02em;
+}
+.world__kind {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: #b9bac4;
+}
+.world__stack {
+  margin: 12px 0 0;
+  font: 500 11px/1.5 var(--display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(236, 234, 255, 0.55);
+}
+.world__links {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* The orbit drawn round a card's world when the card is pointed at or focused. */
+.world__orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 112px;
+  height: 104px;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.world__orbit svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.world__orbit ellipse {
+  fill: none;
+  stroke: color-mix(in srgb, var(--tone) 70%, transparent);
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.world__orbit i {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 8px #fff;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+@supports (offset-path: path('M0 0')) {
+  .world__orbit i {
+    display: block;
+    offset-path: path('M 99.75 37.79 A 46 40 -18 1 1 12.25 66.21 A 46 40 -18 1 1 99.75 37.79');
+    offset-rotate: 0deg;
+    offset-distance: 4%;
+  }
+}
+@media (hover: hover) {
+  .world:hover,
+  .world:focus-within {
+    border-color: color-mix(in srgb, var(--tone) 55%, transparent);
+    translate: 0 -4px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .world:hover::before,
+  .world:focus-within::before {
+    opacity: 1;
+  }
+  .world:hover .planet,
+  .world:focus-within .planet {
+    box-shadow: 0 0 calc(var(--size) * 0.9) color-mix(in srgb, var(--a, #b49bff) 60%, transparent);
+  }
+  .world:hover .world__orbit ellipse,
+  .world:focus-within .world__orbit ellipse,
+  .world:hover .world__orbit i,
+  .world:focus-within .world__orbit i {
+    opacity: 1;
+  }
+}
+@keyframes world-orbit {
+  to {
+    offset-distance: 104%;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .world:hover .world__orbit i,
+  .world:focus-within .world__orbit i {
+    animation: world-orbit 5.5s linear infinite;
+  }
+}
+@media (max-width: 1000px) {
+  .worlds {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .work--compact .work__row {
-    grid-template-columns: minmax(0, 1fr) 24px;
-    gap: 4px 12px;
-  }
-  .work--compact .work__line,
-  .work--compact .work__stack {
-    grid-column: 1;
-  }
-  .work--compact .work__arrow {
-    grid-row: 1;
-    grid-column: 2;
+    gap: 14px;
   }
 }
 @media (max-width: 640px) {
-  .skills__row {
-    grid-template-columns: 1fr;
-    gap: 12px;
+  .worlds {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
   }
-  .skills dt {
-    padding-top: 0;
+  .world {
+    grid-template-columns: 62px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 4px 14px;
+    min-height: 0;
+    padding: 16px;
+    border-radius: 18px;
+  }
+  .world__top {
+    display: contents;
+  }
+  .world__planet {
+    grid-row: 1 / 3;
+    justify-self: center;
+  }
+  .world__planet .planet {
+    --size: 46px;
+  }
+  .world__orbit {
+    scale: 0.82;
+  }
+  .world__meta {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .world__body {
+    grid-column: 2;
+  }
+  .world__kind {
+    margin-top: 3px;
+    font-size: 14px;
+  }
+  .world__stack {
+    margin-top: 8px;
+    font-size: 10px;
+  }
+  .world__links {
+    grid-column: 2;
+    margin-top: 10px;
+  }
+  .world .go {
+    height: 32px;
+    padding: 0 12px;
+    font-size: 10.5px;
+  }
+  .filters {
+    margin-bottom: 16px;
   }
 }
-@media (max-width: 520px) {
-  .certs {
-    grid-template-columns: 1fr;
+
+/* ---------- Skills: seven systems ---------- */
+/* Across the top, each system's world on an arc, sized by how many tools it holds. */
+.chart {
+  position: relative;
+  height: 178px;
+  margin: -6px 0 26px;
+}
+.chart svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.chart svg path {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.4);
+  stroke-width: 1;
+  stroke-dasharray: 3 6;
+  vector-effect: non-scaling-stroke;
+}
+.chart__stop {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  translate: -50% 0;
+  text-align: center;
+  transition: opacity 0.3s ease;
+}
+.chart__stop .planet {
+  --size: calc(var(--s) * 1px);
+  translate: 0 -50%;
+  margin-bottom: calc(var(--size) * -0.5);
+}
+.chart__stop b {
+  font: 500 12px/1.2 var(--display);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.chart__stop small {
+  font: 500 10px/1 var(--display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(236, 234, 255, 0.5);
+}
+/* Pointing at a world (or its panel) picks that system out. */
+.chart[data-lit] .chart__stop:not([data-lit]) {
+  opacity: 0.4;
+}
+.chart__stop[data-lit] .planet {
+  box-shadow: 0 0 calc(var(--size) * 0.9) color-mix(in srgb, var(--a, #b49bff) 60%, transparent);
+}
+@keyframes world-float {
+  from {
+    translate: 0 calc(-50% - 3px);
+  }
+  to {
+    translate: 0 calc(-50% + 3px);
+  }
+}
+/* While the sky is live the worlds on the arc bob, each in its own time. */
+@media (min-width: 1001px) {
+  .space[data-live='on'] .chart__stop .planet {
+    animation: world-float 3.4s ease-in-out infinite alternate;
+    animation-delay: calc(var(--i) * -0.7s);
+  }
+}
+.systems {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+.system {
+  grid-column: span var(--span, 4);
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  padding: 20px 22px 22px;
+  transition: border-color 0.35s ease, background-color 0.35s ease, box-shadow 0.35s ease;
+}
+.system[data-lit] {
+  border-color: color-mix(in srgb, var(--tone) 55%, transparent);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 60px color-mix(in srgb, var(--tone) 7%, transparent);
+}
+.system__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.system__head .planet {
+  --size: 30px;
+}
+/* Room for the ring, which is wider than its planet. */
+.system__head .planet--ring {
+  margin: 0 10px 0 8px;
+}
+.system__head h3 {
+  margin: 0;
+  font: 500 19px/1.15 var(--display);
+  letter-spacing: -0.01em;
+}
+.system__count {
+  margin: 0 0 0 auto;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+.system__count .gold {
+  font-size: clamp(26px, 2.2vw, 30px);
+}
+.system__count small {
+  font: 500 10px/1 var(--display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(236, 234, 255, 0.5);
+}
+.system .chips li {
+  border-color: color-mix(in srgb, var(--tone) 30%, rgba(255, 255, 255, 0.1));
+  white-space: nowrap;
+}
+@media (max-width: 1000px) {
+  /* The arc becomes a strip: the seven worlds on one line, still sized by count. */
+  .chart {
+    display: flex;
+    align-items: center;
+    height: auto;
+    margin: 0 0 18px;
+    padding: 6px 0;
+  }
+  .chart svg,
+  .chart__stop b,
+  .chart__stop small {
+    display: none;
+  }
+  .chart__stop {
+    position: static;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    translate: none;
+  }
+  .chart__stop:first-of-type {
+    flex: none;
+  }
+  .chart__stop:not(:first-of-type)::before {
+    content: '';
+    flex: 1;
+    min-width: 6px;
+    margin-left: 10px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.35);
+  }
+  .chart__stop .planet {
+    --size: calc(var(--s) * 0.46px);
+    translate: none;
+    margin: 0;
+  }
+  .systems {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .system {
+    grid-column: auto;
+  }
+  .system:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 640px) {
+  .systems {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .system {
+    padding: 16px;
+    gap: 14px;
+    border-radius: 18px;
+  }
+  .sec .chips li {
+    padding: 7px 10px;
+    font-size: 11.5px;
+  }
+}
+
+/* ---------- Education: the trajectory ---------- */
+.school {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr) auto;
+  grid-template-areas:
+    'world tag score'
+    'world title score'
+    'world name score'
+    'world course score'
+    'flight flight flight';
+  column-gap: 40px;
+  align-items: center;
+  padding: 36px 40px 30px;
+}
+.school__world {
+  grid-area: world;
+  position: relative;
+  height: 190px;
+  display: grid;
+  place-items: center;
+}
+.school__world .planet {
+  --size: 132px;
+}
+/* The home world's orbit, and the two bodies on it. */
+.school__orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 310px;
+  height: 230px;
+  translate: -50% -50%;
+}
+.school__orbit svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.school__orbit ellipse {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.22);
+  stroke-dasharray: 2 6;
+}
+.school__orbit i {
+  position: absolute;
+  left: 287px;
+  top: 73px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff;
+}
+.school__orbit i + i {
+  left: 26px;
+  top: 156px;
+  width: 5px;
+  height: 5px;
+}
+@keyframes school-orbit {
+  to {
+    offset-distance: 100%;
+  }
+}
+@supports (offset-path: path('M0 0')) {
+  .space[data-live='on'] .school__orbit i {
+    left: 0;
+    top: 0;
+    offset-path: path('M 300.54 78.71 A 150 62 -14 1 1 9.46 151.29 A 150 62 -14 1 1 300.54 78.71');
+    offset-rotate: 0deg;
+    animation: school-orbit 26s linear infinite;
+  }
+  .space[data-live='on'] .school__orbit i + i {
+    animation-delay: -13s;
+  }
+}
+.school__tag {
+  grid-area: tag;
+  align-self: end;
+}
+.school h3 {
+  grid-area: title;
+  margin: 14px 0 10px;
+  font: 500 clamp(25px, 3.1vw, 40px) / 1.05 var(--display);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.school__name {
+  grid-area: name;
+  margin: 0;
+  font-size: clamp(15px, 1.4vw, 18px);
+  line-height: 1.4;
+  color: #cfcde4;
+}
+.school__course {
+  grid-area: course;
+  align-self: start;
+  margin-top: 22px;
+  display: grid;
+  gap: 10px;
+}
+.school__score {
+  grid-area: score;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  padding-left: 18px;
+  border-left: 1px solid rgba(255, 255, 255, 0.4);
+}
+.school__score .gold {
+  font-size: clamp(44px, 6.4vw, 84px);
+}
+.school__score small {
+  font: 500 12px/1.3 var(--display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #cfcde4;
+}
+/* Launch to arrival, with where the flight is today (--done, as a share of the line). */
+.flight {
+  grid-area: flight;
+  position: relative;
+  margin-top: 32px;
+  padding-top: 26px;
+  border-top: 1px solid var(--line);
+}
+.flight__line {
+  position: relative;
+  height: 44px;
+}
+.flight__line::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 21px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.35);
+}
+.flight__done {
+  position: absolute;
+  left: 0;
+  top: 20px;
+  width: var(--done);
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, rgba(200, 255, 77, 0.25), var(--lime));
+  box-shadow: 0 0 14px rgba(200, 255, 77, 0.5);
+  transform-origin: 0 50%;
+}
+.flight__tick {
+  position: absolute;
+  top: 15px;
+  left: var(--at);
+  width: 1px;
+  height: 13px;
+  background: rgba(255, 255, 255, 0.35);
+}
+.flight__tick span {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  translate: -50% 0;
+  white-space: nowrap;
+  font: 500 10px/1 var(--display);
+  font-style: normal;
+  letter-spacing: 0.12em;
+  color: rgba(236, 234, 255, 0.5);
+}
+.flight__end {
+  position: absolute;
+  top: 14px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  translate: -50% 0;
+  border: 2px solid #fff;
+  background: var(--dark);
+}
+.flight__end[data-done] {
+  background: #fff;
+}
+.flight__now {
+  position: absolute;
+  top: 9px;
+  left: var(--done);
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  translate: -50% 0;
+  background: var(--lime);
+  box-shadow: 0 0 0 6px rgba(200, 255, 77, 0.18), 0 0 22px rgba(200, 255, 77, 0.7);
+}
+/* A ring that keeps leaving the marker while the sky is live. */
+.flight__now::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid var(--lime);
+  opacity: 0;
+}
+@keyframes flight-ping {
+  from {
+    opacity: 0.7;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 2.6;
+  }
+}
+.space[data-live='on'] .flight__now::after {
+  animation: flight-ping 2.4s ease-out infinite;
+}
+.flight__chip {
+  --half: 78px;
+  position: absolute;
+  top: 18px;
+  margin: 0;
+  left: clamp(var(--half), var(--done), 100% - var(--half));
+  translate: -50% 0;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(200, 255, 77, 0.45);
+  background: rgba(6, 7, 10, 0.8);
+  font: 500 11px/1 var(--display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--lime);
+  white-space: nowrap;
+}
+.flight__labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 26px 0 0;
+}
+.flight__labels div {
+  display: grid;
+  gap: 6px;
+}
+.flight__labels div:last-child {
+  justify-items: end;
+  text-align: right;
+}
+.flight__labels dd {
+  margin: 0;
+  font: 500 clamp(13.5px, 1.3vw, 16px) / 1.2 var(--display);
+}
+@media (max-width: 1000px) {
+  .school {
+    grid-template-columns: 190px minmax(0, 1fr);
+    grid-template-areas:
+      'world tag'
+      'world title'
+      'world name'
+      'world score'
+      'course course'
+      'flight flight';
+    column-gap: 28px;
+    padding: 28px 28px 24px;
+  }
+  .school__world .planet {
+    --size: 104px;
+  }
+  .school__orbit {
+    scale: 0.78;
+  }
+  .school__score {
+    margin-top: 18px;
+    padding-left: 0;
+    border-left: 0;
+    grid-auto-flow: column;
+    justify-content: start;
+    align-items: baseline;
+    gap: 10px;
+  }
+}
+@media (max-width: 640px) {
+  .school {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'world tag'
+      'title title'
+      'name name'
+      'score score'
+      'course course'
+      'flight flight';
+    column-gap: 16px;
+    padding: 20px 16px 18px;
+    border-radius: 18px;
+  }
+  .school__world {
+    height: auto;
+  }
+  .school__world .planet {
+    --size: 62px;
+  }
+  .school__orbit {
+    display: none;
+  }
+  .school__tag {
+    align-self: center;
+  }
+  .school h3 {
+    margin: 18px 0 10px;
+  }
+  .school__course {
+    margin-top: 18px;
+  }
+  .flight {
+    margin-top: 22px;
+  }
+}
+
+/* ---------- Certifications: mission patches ---------- */
+.sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 16px;
+  margin: clamp(36px, 4.4vw, 56px) 0 clamp(16px, 1.8vw, 22px);
+}
+.sub h3 {
+  margin: 0;
+  font: 500 clamp(26px, 2.6vw, 34px) / 1 var(--display);
+  letter-spacing: -0.02em;
+}
+.patches {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.cert {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  height: 100%;
+  padding: 20px 22px;
+  perspective: 700px;
+  text-decoration: none;
+  transition: translate 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.35s ease, box-shadow 0.45s ease;
+}
+.patch {
+  display: block;
+  width: 104px;
+  height: 104px;
+}
+.patch text {
+  font-family: var(--display);
+}
+.cert h4 {
+  margin: 9px 0 12px;
+  font: 500 clamp(17px, 1.5vw, 20px) / 1.2 var(--display);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  color: #fff;
+}
+.cert__verify {
+  font: 500 11.5px/1 var(--display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--lime);
+}
+.cert__verify span {
+  display: inline-block;
+  transition: translate 0.25s ease;
+}
+@media (hover: hover) {
+  .cert:hover,
+  .cert:focus-visible {
+    border-color: color-mix(in srgb, var(--tone) 55%, transparent);
+    translate: 0 -4px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .cert:hover .cert__verify span {
+    translate: 2px -2px;
+  }
+}
+@media (max-width: 1000px) {
+  .patches {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+@media (max-width: 640px) {
+  .patches {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .cert {
+    grid-template-columns: 68px minmax(0, 1fr);
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 18px;
+  }
+  .patch {
+    width: 68px;
+    height: 68px;
+  }
+  .cert h4 {
+    margin: 6px 0 8px;
+  }
+}
+
+/* ---------- motion in these sections (set up by the script, never under reduced motion) ---------- */
+/* A heading split into letters to rise one by one: each letter carries the heading's gradient. */
+.sec__head h2.is-split,
+.block__head h2.is-split {
+  padding: 0.12em 0.05em 0.16em;
+  margin: -0.12em -0.05em -0.16em;
+  overflow: hidden;
+  background: none;
+}
+h2.is-split .char {
+  background: var(--title);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  .world,
+  .cert,
+  .go span,
+  .cert__verify span {
+    transition: none;
+  }
+  .world:hover,
+  .world:focus-within,
+  .cert:hover,
+  .cert:focus-visible {
+    translate: none;
   }
 }
 
@@ -1957,6 +3076,12 @@ html[data-mode='static'] .sections {
   justify-items: stretch;
   gap: 10px;
   align-self: flex-start;
+  /* Only the controls take taps. The box around them, and the room an idle,
+     hidden music control keeps under the pills, let a tap through to the page. */
+  pointer-events: none;
+}
+.nav__right > * {
+  pointer-events: auto;
 }
 .studio {
   position: relative;
@@ -2239,6 +3364,161 @@ html[data-mode='static'] .sections {
     visibility: hidden;
     pointer-events: none;
     transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0.3s;
+  }
+}
+
+/* ---------- command palette: everywhere the site can go, by key ---------- */
+.palette {
+  position: fixed;
+  inset: 0;
+  margin: 12vh auto auto;
+  width: min(620px, calc(100vw - 2 * var(--pad)));
+  max-height: min(580px, 76vh);
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 20px;
+  background: rgba(13, 14, 22, 0.94);
+  color: var(--paper);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(180, 155, 255, 0.06);
+  overflow: hidden;
+}
+.palette:not([open]) {
+  display: none;
+}
+.palette[open] {
+  display: flex;
+  flex-direction: column;
+  animation: palette-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.palette::backdrop {
+  background: rgba(6, 7, 10, 0.62);
+  backdrop-filter: blur(4px);
+}
+@keyframes palette-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.985);
+  }
+}
+.palette kbd {
+  display: inline-block;
+  min-width: 22px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font: 500 11px/1.2 var(--display);
+  text-align: center;
+  color: rgba(236, 234, 255, 0.7);
+}
+.palette__search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
+}
+/* A magnifying glass, drawn. */
+.palette__glass {
+  position: relative;
+  flex: none;
+  width: 13px;
+  height: 13px;
+  border: 1.5px solid rgba(236, 234, 255, 0.6);
+  border-radius: 50%;
+}
+.palette__glass::after {
+  content: '';
+  position: absolute;
+  right: -5px;
+  bottom: -3px;
+  width: 6px;
+  height: 1.5px;
+  background: rgba(236, 234, 255, 0.6);
+  rotate: 45deg;
+}
+.palette__search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 400 17px/1.3 var(--body);
+  outline: none;
+}
+.palette__search input::placeholder {
+  color: rgba(236, 234, 255, 0.42);
+}
+.palette__list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px 8px 10px;
+}
+.palette__group {
+  margin: 0;
+  padding: 12px 10px 6px;
+  font: 500 10.5px/1 var(--display);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(236, 234, 255, 0.45);
+}
+.palette__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  font: 500 15px/1.25 var(--display);
+}
+.palette__row small {
+  flex: none;
+  max-width: 55%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 12.5px/1.25 var(--body);
+  color: rgba(236, 234, 255, 0.5);
+}
+.palette__row[aria-selected='true'] {
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 2px 0 0 var(--lime);
+}
+.palette__row[aria-selected='true'] small {
+  color: rgba(236, 234, 255, 0.78);
+}
+.palette__none {
+  margin: 0;
+  padding: 26px 10px;
+  color: var(--muted);
+  text-align: center;
+}
+.palette__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  padding: 10px 18px;
+  border-top: 1px solid var(--line);
+  font: 400 12px/1.4 var(--body);
+  color: rgba(236, 234, 255, 0.55);
+}
+.palette__foot kbd + kbd {
+  margin-left: 3px;
+}
+.palette__tip {
+  margin-left: auto;
+}
+/* No keyboard to hint at. */
+@media (hover: none) {
+  .palette__foot,
+  .palette__search kbd {
+    display: none;
+  }
+  .palette {
+    margin-top: 9vh;
   }
 }
 

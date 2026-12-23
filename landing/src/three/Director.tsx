@@ -126,7 +126,15 @@ export function Director({ quality, onReady }: { quality: Quality; onReady: () =
     const vA = screens.viewAspect;
     const renderWorld = (id: WorldId, target: THREE.WebGLRenderTarget, screenAspect?: number) => {
       const w = worlds.get(id);
-      if (!w) return;
+      if (!w) {
+        // A world still loading (the work section's, on a slow connection): its
+        // place stays dark rather than holding the last world's final frame.
+        if (target === targets.main) {
+          gl.setRenderTarget(target);
+          gl.clear();
+        }
+        return;
+      }
       let cam = w.camera;
       if (cam.aspect !== vA) {
         cam.aspect = vA;
@@ -147,9 +155,26 @@ export function Director({ quality, onReady }: { quality: Quality; onReady: () =
     if (warmFrames > 0) {
       // Compile every world's shaders and let text lay itself out before the
       // loading screen lifts, so the first scroll never hitches.
-      for (const id of ALL) renderWorld(id, targets.scratch);
+      for (const id of ALL) {
+        renderWorld(id, targets.scratch);
+        if (worlds.has(id)) warmed.add(id);
+      }
       warmFrames--;
       if (warmFrames === 0) onReadyRef.fn?.();
+    } else {
+      // A world that arrives after the loading screen has lifted gets the same
+      // treatment: its shaders are compiled (off the main thread where the
+      // browser can), then it is drawn once, so reaching it does not hitch.
+      for (const [id, w] of worlds) {
+        if (warmed.has(id)) continue;
+        warmed.add(id);
+        gl.compileAsync(w.scene, w.camera).then(
+          () => late.push(id),
+          () => late.push(id),
+        );
+      }
+      const id = late.pop();
+      if (id) renderWorld(id, targets.scratch);
     }
 
     if (director.main === 'intro') renderWorld('space', targets.device, screens.deviceAspect);
@@ -167,5 +192,8 @@ export function Director({ quality, onReady }: { quality: Quality; onReady: () =
 }
 
 let warmFrames = 6;
+/** Worlds whose shaders have been compiled, and late ones compiled and waiting for their one draw. */
+const warmed = new Set<WorldId>();
+const late: WorldId[] = [];
 let mipsDirty = true;
 const onReadyRef: { fn?: () => void } = {};

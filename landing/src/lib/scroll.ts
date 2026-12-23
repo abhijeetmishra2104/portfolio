@@ -48,6 +48,25 @@ export function initScroll(sequence: HTMLElement, opts: { smooth: boolean }) {
       pastEnd = Math.max(0, window.scrollY - self.end);
     },
   });
+  // Below the story the page is ordinary sections, whose heights change with the
+  // window's width, and neither trigger updates down there. Remember the section
+  // at the top of the window and how far through it the reader is, so that a
+  // resize puts the page back on the same content.
+  let reading: { el: HTMLElement; through: number } | null = null;
+  let rest: HTMLElement | null = null;
+  const noteReading = () => {
+    if (scrollState.refreshing) return;
+    rest ??= document.querySelector<HTMLElement>('.sections__rest');
+    reading = null;
+    if (!rest || rest.getBoundingClientRect().top > 0) return;
+    for (const el of rest.querySelectorAll<HTMLElement>('section')) {
+      const r = el.getBoundingClientRect();
+      if (r.top > 0) break;
+      if (r.height) reading = { el, through: -r.top / r.height };
+    }
+  };
+  window.addEventListener('scroll', noteReading, { passive: true });
+
   // Freeze the remembered position from the moment the viewport changes: the
   // browser and Lenis may clamp the scroll before ScrollTrigger refreshes.
   let fallback = 0;
@@ -63,13 +82,20 @@ export function initScroll(sequence: HTMLElement, opts: { smooth: boolean }) {
   };
   const onRefresh = () => {
     let y = lastProgress < 1 ? st.start + lastProgress * (st.end - st.start) : st.end + pastEnd;
-    if (lastProgress >= 1)
+    if (reading?.el.isConnected) {
+      const r = reading.el.getBoundingClientRect();
+      y = r.top + window.scrollY + reading.through * r.height;
+    } else if (lastProgress >= 1)
       for (const anchor of scrollAnchors) {
         const v = anchor();
         if (v !== null) y = v;
       }
-    if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
-    else window.scrollTo(0, y);
+    if (lenis) {
+      // Lenis measures the page on its own schedule: with the old length it would
+      // clamp a position that only exists now that the page has grown.
+      lenis.resize();
+      lenis.scrollTo(y, { immediate: true, force: true });
+    } else window.scrollTo(0, y);
     clearTimeout(fallback);
     scrollState.refreshing = false;
     director.target = lastProgress;
@@ -99,6 +125,7 @@ export function initScroll(sequence: HTMLElement, opts: { smooth: boolean }) {
   return () => {
     window.removeEventListener('resize', onResize);
     clearTimeout(fallback);
+    window.removeEventListener('scroll', noteReading);
     ScrollTrigger.removeEventListener('refreshInit', onRefreshInit);
     ScrollTrigger.removeEventListener('refresh', onRefresh);
     gsap.ticker.remove(raf);
@@ -109,6 +136,16 @@ export function initScroll(sequence: HTMLElement, opts: { smooth: boolean }) {
   };
 }
 
+/**
+ * Room to leave above a target for the nav. A space section carries its own
+ * top padding, which already does most of that job (the stylesheet's
+ * scroll-margin-top for `.sec` says the same thing for plain anchor jumps).
+ */
+function clearance(target: HTMLElement, room = 88) {
+  if (!target.classList.contains('sec')) return room;
+  return Math.max(0, room - (parseFloat(getComputedStyle(target).paddingTop) || 0));
+}
+
 export function scrollToElement(el: HTMLElement | string) {
   if (el === '#top') {
     if (lenis) lenis.scrollTo(0, { duration: 2.2 });
@@ -117,7 +154,7 @@ export function scrollToElement(el: HTMLElement | string) {
   }
   const target = typeof el === 'string' ? (document.querySelector(el) as HTMLElement | null) : el;
   if (!target) return;
-  if (lenis) lenis.scrollTo(target, { duration: 1.6, offset: -88 });
+  if (lenis) lenis.scrollTo(target, { duration: 1.6, offset: -clearance(target) });
   else target.scrollIntoView({ behavior: 'smooth' });
 }
 
@@ -126,9 +163,10 @@ export function scrollToElement(el: HTMLElement | string) {
  * there: the story is some twenty screens long, and rushing the 3D through all
  * of it in a second would be a strobe.
  */
-export function jumpToElement(el: string) {
+export function jumpToElement(el: string, clear = 0) {
   const target = document.querySelector<HTMLElement>(el);
-  if (target) jumpTo(() => target.getBoundingClientRect().top + window.scrollY);
+  // `clear` leaves that much room above it, for the nav.
+  if (target) jumpTo(() => target.getBoundingClientRect().top + window.scrollY - (clear ? clearance(target, clear) : 0));
 }
 
 /** The same jump, to a point of the career journey (career progress c). */

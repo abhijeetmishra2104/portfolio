@@ -182,8 +182,9 @@ export const content = {
    */
   /**
    * `featured` projects are the cards on the spine, in this order; the rest
-   * follow in the compact "More work" list. `caseStudy` names a write-up in
-   * src/caseStudies.ts.
+   * follow in "More work", each filed under a `field` (what its world is
+   * coloured by, and what the filter there sorts on). `caseStudy` names a
+   * write-up in src/caseStudies.ts.
    */
   projects: [
     {
@@ -225,6 +226,7 @@ export const content = {
     {
       title: 'Recoup',
       featured: true,
+      caseStudy: 'recoup',
       kind: 'AI revenue recovery agent',
       line: 'Opens a case for every failed payment, works out what is recoverable and runs a bounded recovery loop. The model ranks and drafts; only deterministic code behind 19 policy checks can move money.',
       tech: ['Next.js 15', 'PostgreSQL', 'BullMQ', 'Claude', 'Razorpay'],
@@ -235,6 +237,7 @@ export const content = {
     {
       title: 'Retention Engine',
       featured: true,
+      caseStudy: 'retention-engine',
       kind: 'Churn model and targeting',
       line: "From two years of a UK retailer's invoices to a decision: who is about to stop buying, and who is worth a discount. The riskiest tenth of customers churned at 60.4%, and a blanket voucher would have lost £59,561.",
       tech: ['Python', 'DuckDB', 'scikit-learn', 'LightGBM', 'Streamlit'],
@@ -246,6 +249,7 @@ export const content = {
     {
       title: 'VitalSense',
       featured: true,
+      caseStudy: 'vitalsense',
       kind: 'Patient vitals monitor',
       line: 'ECG, SpO2 and temperature streamed into a server-side DSP pipeline validated against MIT-BIH at 98.7% sensitivity. When data stops, the numbers are withdrawn, not held.',
       tech: ['Node.js', 'WebSockets', 'SciPy', 'ESP32'],
@@ -255,6 +259,7 @@ export const content = {
     },
     {
       title: 'Credit Risk',
+      field: 'ml',
       kind: 'Credit-scoring decision support',
       line: 'A calibrated scorecard that estimates probability of default, sets a profit-maximising approval threshold and explains every decision with SHAP reason codes, served by Streamlit and FastAPI.',
       tech: ['Python', 'XGBoost', 'SHAP', 'Streamlit', 'FastAPI'],
@@ -264,6 +269,7 @@ export const content = {
     },
     {
       title: 'InkSight',
+      field: 'ai',
       kind: 'AI exam answer grader',
       line: 'Reads a handwritten answer sheet, maps every answer to its question, grades it and highlights exactly where on the sheet it was written.',
       tech: ['Next.js 16', 'Gemini', 'pdf.js', 'Zustand'],
@@ -273,6 +279,7 @@ export const content = {
     },
     {
       title: 'Sidekick AI',
+      field: 'ai',
       kind: 'Self-evaluating agent',
       line: 'Plans, uses real tools, grades itself against your success criterion and retries with feedback until it passes.',
       tech: ['LangGraph', 'LangChain', 'Playwright', 'Gemini'],
@@ -282,6 +289,7 @@ export const content = {
     },
     {
       title: 'SonicScribe',
+      field: 'ai',
       kind: 'Medical audio analysis',
       line: 'A full-stack platform for medical audio analysis: a Next.js app in front of Flask services that transcribe recordings with Whisper, process them with LangChain and predict risk.',
       tech: ['Next.js', 'Flask', 'Whisper', 'LangChain'],
@@ -291,6 +299,7 @@ export const content = {
     },
     {
       title: 'This Portfolio',
+      field: 'web',
       kind: 'The site you are on',
       line: 'One scroll through five 3D worlds on a single timeline, with custom shaders, a work section built around a procedural spine, and a plain version for anyone in a hurry.',
       tech: ['React 19', 'Three.js', 'React Three Fiber', 'GSAP', 'Vite'],
@@ -300,6 +309,7 @@ export const content = {
     },
     {
       title: 'Fair Lottery',
+      field: 'web3',
       kind: 'Provably fair smart contract',
       line: 'A decentralised lottery that picks winners with Chainlink VRF v2.5, tested end to end with Foundry.',
       tech: ['Solidity', 'Chainlink VRF', 'Foundry'],
@@ -309,6 +319,7 @@ export const content = {
     },
     {
       title: 'Medium',
+      field: 'web',
       kind: 'Blogging platform',
       line: 'A full-stack blogging app on Cloudflare Workers with JWT auth and a published npm package for shared validation.',
       tech: ['React', 'Cloudflare Workers', 'Prisma', 'Zod'],
@@ -318,6 +329,7 @@ export const content = {
     },
     {
       title: 'ERC-20 Token',
+      field: 'web3',
       kind: 'Fungible token from scratch',
       line: 'A simplified ERC-20 written from the Ethereum standards up, to understand how fungible tokens work inside.',
       tech: ['Solidity', 'Foundry', 'Anvil', 'Sepolia'],
@@ -327,6 +339,7 @@ export const content = {
     },
     {
       title: 'NFT Collection',
+      field: 'web3',
       kind: 'ERC-721 collections',
       line: 'Two ERC-721 collections built on OpenZeppelin with Foundry: a basic NFT, and a mood NFT that flips between happy and sad with its SVG artwork encoded on-chain.',
       tech: ['Solidity', 'Ethereum', 'Web3'],
@@ -350,7 +363,10 @@ export const content = {
     ],
   },
 
-  /** Education and certifications, as on the résumé; certificate links from the earlier site. */
+  /**
+   * Education and certifications, as on the résumé; certificate links from the
+   * earlier site. A certificate's `mark` is the few letters drawn on its patch.
+   */
   education: {
     title: 'Education',
     certificationsTitle: 'Certifications',
@@ -362,13 +378,13 @@ export const content = {
       coursework: ['Object-oriented programming', 'Operating systems', 'DBMS', 'Computer networks'],
     },
     certifications: [
-      { title: 'Certified Application Developer (CAD)', issuer: 'ServiceNow', year: 'Jun 2026', href: 'https://www.credly.com/badges/f188e150-137c-4442-8c2f-9c0fa832ac00/linked_in_profile' },
-      { title: 'Certified System Administrator (CSA)', issuer: 'ServiceNow', year: 'Jun 2026', href: 'https://www.credly.com/badges/55e500b4-1c0f-4655-9417-e4cf9c886c44/linked_in_profile' },
-      { title: 'Foundry Fundamentals', issuer: 'Cyfrin Updraft', year: '2026', href: 'https://profiles.cyfrin.io/u/abhijeetmishra2104/achievements/foundry' },
-      { title: 'Solidity Smart Contract Development', issuer: 'Cyfrin Updraft', year: '2026', href: 'https://profiles.cyfrin.io/u/abhijeetmishra2104/achievements/solidity' },
-      { title: 'Blockchain Basics', issuer: 'Cyfrin Updraft', year: '2026', href: 'https://profiles.cyfrin.io/u/abhijeetmishra2104/achievements/blockchain-basics' },
-      { title: 'Full-Stack Developer', issuer: '100xdevs', year: 'Jun 2024', href: 'https://drive.google.com/file/d/1VpmOTUYDzYc5uIiUp6V6aMtG8q1DeGJo/view?usp=sharing' },
-    ],
+      { title: 'Certified Application Developer (CAD)', mark: 'CAD', issuer: 'ServiceNow', year: 'Jun 2026', href: 'https://www.credly.com/badges/f188e150-137c-4442-8c2f-9c0fa832ac00/linked_in_profile' },
+      { title: 'Certified System Administrator (CSA)', mark: 'CSA', issuer: 'ServiceNow', year: 'Jun 2026', href: 'https://www.credly.com/badges/55e500b4-1c0f-4655-9417-e4cf9c886c44/linked_in_profile' },
+      { title: 'Foundry Fundamentals', mark: 'FF', issuer: 'Cyfrin Updraft', year: '2026', href: 'https://profiles.cyfrin.io/u/abhijeetmishra2104/achievements/foundry' },
+      { title: 'Solidity Smart Contract Development', mark: 'SOL', issuer: 'Cyfrin Updraft', year: '2026', href: 'https://profiles.cyfrin.io/u/abhijeetmishra2104/achievements/solidity' },
+      { title: 'Blockchain Basics', mark: 'BB', issuer: 'Cyfrin Updraft', year: '2026', href: 'https://profiles.cyfrin.io/u/abhijeetmishra2104/achievements/blockchain-basics' },
+      { title: 'Full-Stack Developer', mark: 'FSD', issuer: '100xdevs', year: 'Jun 2024', href: 'https://drive.google.com/file/d/1VpmOTUYDzYc5uIiUp6V6aMtG8q1DeGJo/view?usp=sharing' },
+    ] as { title: string; mark?: string; issuer: string; year: string; href: string }[],
   },
 
   /** After the work: achievements, each with its headline figure set large. */
@@ -503,7 +519,11 @@ interface ProjectEntry {
   liveNote?: string;
   featured?: boolean;
   caseStudy?: string;
+  field?: Field;
 }
+
+/** What a project in "More work" is filed under. */
+export type Field = 'ai' | 'ml' | 'web' | 'web3';
 
 export type Project = (typeof content.projects)[number];
 

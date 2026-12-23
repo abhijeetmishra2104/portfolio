@@ -1,10 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { content } from './content';
+import { caseSlugIn } from './lib/caseLinks';
+import { isPaletteKey, PALETTE_OPEN } from './lib/keys';
 import { initScroll, stopScroll } from './lib/scroll';
 import { SEQUENCE_SCREENS } from './lib/timeline';
 import { detectTier, QUALITY, type Tier } from './lib/tier';
 import { FORCED_VIEW, viewHref } from './lib/view';
-import { CaseStudyLayer } from './ui/CaseStudy';
 import { Loader } from './ui/Loader';
 import { Nav } from './ui/Nav';
 import { FinalOverlay } from './ui/FinalOverlay';
@@ -14,6 +15,47 @@ import { Sections } from './ui/Sections';
 
 const Experience = lazy(() => import('./three/Experience').then((m) => ({ default: m.Experience })));
 const StaticHero = lazy(() => import('./ui/StaticHero').then((m) => ({ default: m.StaticHero })));
+// Neither is needed to draw the page, so each arrives the first time it is asked for.
+const loadCaseStudy = () => import('./ui/CaseStudy');
+const loadPalette = () => import('./ui/Palette');
+const CaseStudyLayer = lazy(() => loadCaseStudy().then((m) => ({ default: m.CaseStudyLayer })));
+const Palette = lazy(() => loadPalette().then((m) => ({ default: m.Palette })));
+
+/**
+ * Whether a case study has been asked for yet ("#case/<slug>" in the address):
+ * 'link' when the page was opened on one, 'page' when a link on the page asked.
+ */
+function useCaseStudyAsked() {
+  const [asked, setAsked] = useState<'' | 'link' | 'page'>(() => (caseSlugIn(location.hash) ? 'link' : ''));
+  useEffect(() => {
+    if (asked) return;
+    const check = () => caseSlugIn(location.hash) && setAsked('page');
+    window.addEventListener('hashchange', check);
+    return () => window.removeEventListener('hashchange', check);
+  }, [asked]);
+  return asked;
+}
+
+/** Whether the command palette has been asked for yet: by ⌘K (Ctrl K), or from the menu. */
+function usePaletteAsked(enabled: boolean) {
+  const [asked, setAsked] = useState(false);
+  useEffect(() => {
+    if (asked || !enabled) return;
+    const ask = () => setAsked(true);
+    const onKey = (e: KeyboardEvent) => {
+      if (!isPaletteKey(e)) return;
+      e.preventDefault();
+      ask();
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener(PALETTE_OPEN, ask);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener(PALETTE_OPEN, ask);
+    };
+  }, [asked, enabled]);
+  return asked;
+}
 
 /**
  * True for the simple view: asked for in the address, or, when the address
@@ -43,6 +85,24 @@ export function App() {
   const markOpened = useCallback(() => setOpened(true), []);
   const sequence = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
+  const caseAsked = useCaseStudyAsked();
+  const paletteAsked = usePaletteAsked(opened || reduced);
+
+  // Once the page is up and the browser is idle, fetch both scripts, so the
+  // first case study or ⌘K opens without a wait.
+  useEffect(() => {
+    if (!(opened || reduced)) return;
+    const warm = () => {
+      void loadCaseStudy();
+      void loadPalette();
+    };
+    if ('requestIdleCallback' in window) {
+      const id = requestIdleCallback(warm, { timeout: 4000 });
+      return () => cancelIdleCallback(id);
+    }
+    const id = setTimeout(warm, 2500);
+    return () => clearTimeout(id);
+  }, [opened, reduced]);
 
   useEffect(() => {
     document.documentElement.dataset.mode = reduced ? 'static' : 'sequence';
@@ -131,7 +191,10 @@ export function App() {
           </section>
         )}
         <Sections spiral={!reduced} />
-        <CaseStudyLayer />
+        <Suspense fallback={null}>
+          {caseAsked && <CaseStudyLayer fromPage={caseAsked === 'page'} />}
+          {paletteAsked && <Palette simple={reduced} />}
+        </Suspense>
       </main>
     </>
   );

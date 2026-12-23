@@ -44,6 +44,26 @@ export function statusOf(period: string, today = new Date()) {
   return { now, label: now ? (length ? `Now · ${length}` : 'Now') : length };
 }
 
+/**
+ * A course of study as a flight: 'Aug 2023 — Jul 2027 (expected)' → where it
+ * starts and ends, how far along it is today (0..1, counting both end months)
+ * and which year of how many that is. Null if the period is not two months.
+ */
+export function flightOf(period: string, today = new Date()) {
+  const [from = '', to = ''] = period.split('—').map((part) => part.replace(/\(.*\)/, '').trim());
+  const a = point(from);
+  const b = point(to);
+  if (!a || !b || a.m < 0 || b.m < 0) return null;
+  const months = (b.y - a.y) * 12 + (b.m - a.m) + 1;
+  const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+  const elapsed = (today.getFullYear() - a.y) * 12 + (today.getMonth() - a.m) + (today.getDate() - 1) / daysInMonth;
+  const done = Math.max(0, Math.min(1, elapsed / months));
+  const years = Math.max(1, Math.round(months / 12));
+  const year = Math.max(1, Math.min(years, Math.floor(elapsed / 12) + 1));
+  const label = done >= 1 ? 'Completed' : done <= 0 ? `Starts ${from}` : `Now · year ${year} of ${years}`;
+  return { from, to, done, years, year, label, expected: /expected/i.test(period) && done < 1 };
+}
+
 /** 'Aug 2024 — Apr 2025' → "Aug ’24"; '2025 — Present' → '2025'. */
 export function startOf(period: string) {
   const m = period.match(/^([A-Za-z]{3})?\s*(\d{4})/);

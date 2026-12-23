@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { content } from '../content';
 import { careerView, onCareer, startOf, statusOf, STOP_COUNT, stopAt, STOPS } from '../lib/career';
+import { plainKey, stepper } from '../lib/keys';
 import { clamp } from '../lib/math';
 import { scrollToCareer } from '../lib/scroll';
 
@@ -39,6 +40,8 @@ export function CareerOverlay() {
     let shown = false;
     let side = '';
     let tall = false;
+    // Off screen, nothing in it can take focus.
+    el.inert = true;
     return onCareer(() => {
       const v = careerView;
       if (v.on !== shown) {
@@ -109,18 +112,33 @@ export function CareerOverlay() {
   const { experience } = content;
   const go = (i: number) => scrollToCareer(stopAt(clamp(i, 0, STOP_COUNT - 1)));
 
-  return (
-    <div className="career" ref={root} data-on="off" data-layout="wide" aria-hidden="true">
-      <div className="career__scrim" />
+  // ← and → step from stop to stop while the journey is up.
+  useEffect(() => {
+    const step = stepper(0, STOP_COUNT - 1);
+    const onKey = (e: KeyboardEvent) => {
+      const by = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!by || !plainKey(e) || !careerView.on || careerView.active < 0) return;
+      e.preventDefault();
+      scrollToCareer(stopAt(step(careerView.active, by)));
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
-      <header className="career__head">
+  return (
+    // The title and figures repeat the text version of the story (in App), so
+    // they are hidden from screen readers; the stepper is a control, and is not.
+    <div className="career" ref={root} data-on="off" data-layout="wide">
+      <div className="career__scrim" aria-hidden="true" />
+
+      <header className="career__head" aria-hidden="true">
         <span className="career__kicker">{experience.kicker}</span>
         <h2>{experience.title}</h2>
       </header>
 
       {stop && !portrait && (
         <>
-          <svg className="career__leads" key={`leads-${active}`}>
+          <svg className="career__leads" key={`leads-${active}`} aria-hidden="true">
             {figures.map((f, i) => (
               <g
                 key={f.label}
@@ -137,6 +155,7 @@ export function CareerOverlay() {
           {figures.map((f, i) => (
             <div
               className="career__pin"
+              aria-hidden="true"
               key={`${active}-${f.label}`}
               ref={(el) => {
                 pins.current[i] = el;
@@ -151,7 +170,7 @@ export function CareerOverlay() {
       )}
 
       {stop && status && (
-        <article className="career__title" ref={title} key={active} data-kind={stop.kind} data-long={stop.role.length > 26}>
+        <article className="career__title" ref={title} key={active} data-kind={stop.kind} data-long={stop.role.length > 26} aria-hidden="true">
           <p className="career__meta">
             <span className="career__n">
               {pad(active + 1)} / {pad(STOP_COUNT)}
@@ -197,7 +216,7 @@ export function CareerOverlay() {
       )}
 
       <nav className="career__stepper" aria-label="Experience stops">
-        <button type="button" tabIndex={-1} className="career__arrow" disabled={active <= 0} onClick={() => go(active - 1)} aria-label="Previous stop">
+        <button type="button" className="career__arrow" disabled={active <= 0} onClick={() => go(active - 1)} aria-label="Previous stop">
           ←
         </button>
         <ol>
@@ -205,9 +224,9 @@ export function CareerOverlay() {
             <li key={s.role}>
               <button
                 type="button"
-                tabIndex={-1}
                 data-state={i === active ? 'on' : i < active ? 'done' : 'todo'}
-                aria-current={i === active}
+                aria-current={i === active ? 'step' : undefined}
+                aria-label={`${s.role}, ${s.org}, ${s.period}`}
                 onClick={() => go(i)}
                 title={s.role}
               >
@@ -221,7 +240,6 @@ export function CareerOverlay() {
         </ol>
         <button
           type="button"
-          tabIndex={-1}
           className="career__arrow"
           disabled={active >= STOP_COUNT - 1}
           onClick={() => go(active + 1)}

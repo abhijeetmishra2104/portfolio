@@ -63,6 +63,10 @@ export function Experience({
 }) {
   // Resolution adapts first; only if that is not enough do we drop a tier.
   const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio || 1, quality.dpr));
+  // The work section is some twenty screens down. Its world (a skull model and
+  // the project images, about a third of everything the 3D loads) is fetched
+  // once the story is ready to show, so the loading screen does not wait for it.
+  const [storyReady, setStoryReady] = useState(false);
   useEffect(() => setDpr(Math.min(window.devicePixelRatio || 1, quality.dpr)), [quality]);
 
   return (
@@ -77,14 +81,20 @@ export function Experience({
     >
       <Suspense fallback={null}>
         <FontGate />
-        <Director quality={quality} onReady={onReady} />
+        <Director
+          quality={quality}
+          onReady={() => {
+            setStoryReady(true);
+            onReady();
+          }}
+        />
         <IntroWorld />
         <SpaceWorld quality={quality} />
         <RoomWorld />
         <StageWorld quality={quality} />
-        <SpineWorld quality={quality} />
         <Composite quality={quality} />
       </Suspense>
+      <Suspense fallback={null}>{storyReady && <SpineWorld quality={quality} />}</Suspense>
       <ProgressBridge />
       <PerformanceMonitor
         flipflops={3}

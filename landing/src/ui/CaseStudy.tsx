@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { caseHref, caseSlugIn, caseStudies, caseStudyOf } from '../caseStudies';
+import { caseStudies, caseStudyOf } from '../caseStudies';
+import { caseHref, caseSlugIn } from '../lib/caseLinks';
 import { content } from '../content';
 
 /**
@@ -9,13 +10,14 @@ import { content } from '../content';
  * It is a modal <dialog>: the browser keeps focus inside, makes the page
  * behind inert, and closes it on Escape.
  */
-export function CaseStudyLayer() {
+export function CaseStudyLayer({ fromPage }: { fromPage: boolean }) {
   const [slug, setSlug] = useState(() => caseSlugIn(location.hash));
   const dialog = useRef<HTMLDialogElement>(null);
   // Whether a case study was opened from the page itself, which added a step
   // to the history: then closing is a step Back. Opened straight from a link
   // there is no step to take. Moving on to the next one replaces the entry.
-  const arrived = useRef(false);
+  // (This script loads on the first one asked for, and `fromPage` says which it was.)
+  const arrived = useRef(fromPage);
   const shown = useRef(slug);
 
   useEffect(() => {

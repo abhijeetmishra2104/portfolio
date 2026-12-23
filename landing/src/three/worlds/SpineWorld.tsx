@@ -214,4 +214,3 @@ function SpineContent({ quality }: { quality: Quality }) {
   );
 }
 
-useTexture.preload(IMAGES);

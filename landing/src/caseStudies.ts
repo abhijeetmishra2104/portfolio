@@ -170,10 +170,162 @@ export const caseStudies: CaseStudy[] = [
       'It summarises published research. It does not give medical advice.',
     ],
   },
+  {
+    slug: 'recoup',
+    project: 'Recoup',
+    summary:
+      'An agent for revenue lost to failed payments. It detects money at risk, diagnoses why each payment failed and runs a bounded recovery workflow behind policy gates, stopping rules and a hash-chained audit trail, then measures how much actually came back.',
+    figures: [
+      { value: '3,144', label: 'of 3,145 tests pass; the one failure is kept on purpose' },
+      { value: '95.8%', label: 'coverage on the modules that decide whether money moves' },
+      { value: '607 / 608', label: 'contract tests against Razorpay’s real test-mode API' },
+      { value: '19', label: 'named policy checks an action must pass before it runs' },
+    ],
+    problem: [
+      'Businesses lose money to payments that simply fail: a card expires, a mandate lapses, an invoice goes unpaid. Most of it is recoverable if someone works each case properly.',
+      'But a system that chases money must not be able to move it wrongly, and a “recovered” figure is easy to inflate when simulated payments are counted beside real ones.',
+    ],
+    steps: [
+      {
+        name: 'Detect and diagnose',
+        text: 'Detection is deterministic code. The model then classifies why the payment failed, and its answer passes through guards before anything uses it.',
+      },
+      {
+        name: 'Score',
+        text: 'Each case is scored for recoverability by deterministic code with nine published coefficients, so a score can be recomputed and argued with.',
+      },
+      {
+        name: 'Rank and gate',
+        text: 'The model reorders a closed set of recovery strategies it was handed. The chosen action then has to pass 19 named policy checks, all deterministic.',
+      },
+      {
+        name: 'Compose and execute',
+        text: 'The model fills text slots in a message. Typed, idempotent tools carry out the action, so a retry cannot do it twice.',
+      },
+      {
+        name: 'Attribute and stop',
+        text: 'A settled payment is tied back to the action that earned it by a token, and explicit stopping rules end the case. Both are deterministic.',
+      },
+    ],
+    hardPart: {
+      title: 'An agent that cannot move money on its own',
+      text: [
+        'The model touches three of the nine steps: it classifies, reorders a list it was given and fills text slots. It has no tool it can invoke, no database handle and no network, so a bad generation costs a worse message, never a wrong action.',
+        'Every payment carries a rail. One rail is a real Razorpay test-mode transaction with a real payment id; the other is a seeded simulation. The two are never blended in a metric without a label, and no simulated result is described as recovered money.',
+        'The one failing test is a finding. Real Razorpay does not enforce receipt uniqueness and the simulator does, and that assertion is the repository’s only record of the difference, so it stays.',
+      ],
+    },
+    limits: [
+      'There is no authentication: every server action is reachable by anyone who can reach the port.',
+      'Payment-link tokens are 8 hex characters (32 bits). Widening them is recorded as an open gap in the spec.',
+      'The seeded dataset (600 customers, 1,351 payments, 240 risk cases) is entirely simulated.',
+      'It has no public deployment; it runs locally or in containers.',
+    ],
+  },
+  {
+    slug: 'retention-engine',
+    project: 'Retention Engine',
+    summary:
+      'A reproducible analysis, from raw invoices to a targeting decision, of which customers of a UK online retailer are about to stop buying and which of them are worth a discount. One command rebuilds everything, and a Streamlit app explores the result.',
+    figures: [
+      { value: '60.4%', label: 'churn in the riskiest tenth of customers, 1.89 times the average, on a quarter the model never saw' },
+      { value: '−£59,561', label: 'what a 10%-off voucher sent to every active customer would have lost' },
+      { value: '79 of 80', label: 'sets of assumptions where ranking by expected profit beat ranking by churn risk' },
+      { value: '0.533', label: 'PR AUC, against 0.384 for a recency rule and 0.320 for random order' },
+    ],
+    problem: [
+      'The retailer has no subscription and no cancel button: customers simply stop ordering. So there is no churn label. It has to be defined from the gaps between purchases, and the definition decides what the model learns.',
+      'And a discount costs money even when it works. Every voucher sent to a customer who would have bought anyway is margin given away, so the question is not who is risky but where an offer earns more than it costs.',
+    ],
+    steps: [
+      {
+        name: 'Clean',
+        text: 'SQL turns 1,067,371 invoice lines into 764,926 sales lines from 5,851 customers, with every dropped row counted and returns kept in their own table.',
+      },
+      {
+        name: 'Define churn',
+        text: 'A customer is eligible on a snapshot date if they ordered in the 90 days before it, and churned if they place no order in the 90 days after. Ninety days covers 80.6% of repeat purchases.',
+      },
+      {
+        name: 'Respect time',
+        text: 'Features use only the 180 days before each snapshot, and the six quarterly snapshots are split by time, never at random. Tests rebuild every feature with later transactions deleted and require identical results.',
+      },
+      {
+        name: 'Model',
+        text: 'LightGBM had to beat logistic regression with a bootstrap interval above zero. It did not, so the simpler, readable model was kept and calibrated with Platt scaling. The test quarter was scored after every choice was fixed.',
+      },
+      {
+        name: 'Price each decision',
+        text: 'Each customer gets an expected profit from their churn probability, likely spend and next order value. The assumptions (30% margin, 10% discount, 10% save rate) were fixed first, then tested over 80 combinations.',
+      },
+    ],
+    hardPart: {
+      title: 'A churn score is not a decision',
+      text: [
+        'The model ranks customers usefully, but ranking by churn risk fills the list with small one-time buyers: 99% of its top 384 had placed a single order in the last 180 days.',
+        'Priced out, the answer is uncomfortable. At the default assumptions no customer is worth the voucher, and the lowest save rate at which any of them pays is 13.4%.',
+        'So the recommendation is not to send a blanket discount, to contact only customers whose expected profit is above zero, and to measure the save rate with a randomised test before spending money. The analysis protects the retailer from a loss; it does not find a profit.',
+      ],
+    },
+    limits: [
+      'Nothing here measures the effect of an offer. The data contains no offers, so the save rate is assumed and none of the money figures is uplift.',
+      'There is one test quarter, in the low-churn season.',
+      'One-time buyers are barely ranked: within that group ROC AUC is 0.556.',
+      'One slip in process: a throwaway script scored the test quarter once before every choice was fixed. The model had already been chosen on validation.',
+    ],
+  },
+  {
+    slug: 'vitalsense',
+    project: 'VitalSense',
+    summary:
+      'A multi-parameter patient vitals monitor: ECG, SpO₂ and temperature streamed over WebSocket into a server-side signal pipeline, validated against cardiologist-annotated recordings and shown on a live dashboard with clinical alarms. It currently runs entirely without hardware.',
+    figures: [
+      { value: '98.69%', label: 'beat-detection sensitivity of the streaming pipeline, over 22,459 annotated beats' },
+      { value: '2.18 bpm', label: 'worst-case heart-rate error, against a ±5 bpm requirement' },
+      { value: '1.51 s', label: 'to raise a leads-off alarm, measured end to end' },
+      { value: '0 of 787', label: 'frames lost across a 30-second outage' },
+    ],
+    problem: [
+      'A number on a monitor is a claim about now. When data stops arriving, holding the last value looks exactly like a patient being fine.',
+      'And a signal pipeline that works on clean test signals proves little. It needs ground truth, and it needs to survive the noise a real amplifier and converter add.',
+    ],
+    steps: [
+      {
+        name: 'Replay in place of hardware',
+        text: 'Real MIT-BIH recordings are replayed into the server at their true 360 Hz, in the same frame format the ESP32 firmware will emit.',
+      },
+      {
+        name: 'Acquisition model',
+        text: 'Before the server sees them, the recordings can pass through a model of the analog front end: an amplifier built from real component values, electrode offset, mains pickup, 3.3 V rails and a 12-bit converter with its own errors and jitter.',
+      },
+      {
+        name: 'Signal processing',
+        text: 'The server runs bandpass filtering, Pan-Tompkins beat detection and vitals derivation as a causal streaming port of the Python pipeline, so it can be regression-tested against annotated data.',
+      },
+      {
+        name: 'Alarms',
+        text: 'An alarm engine debounces on wall-clock time. A swamped signal withholds the heart rate rather than guessing, and when data stops the numbers are withdrawn.',
+      },
+      {
+        name: 'Dashboard',
+        text: 'The bedside view marks every detected beat. The central station orders beds by worst active alarm, and a bed whose device disappears stays on screen, marked offline.',
+      },
+    ],
+    hardPart: {
+      title: 'Proving it works on converter counts, without a converter',
+      text: [
+        'There is no hardware yet, so the claim that the pipeline works on real samples had to be earned another way. The same recordings were pushed through the modelled acquisition chain first: the detector lost 0.05 points of positive predictivity and gained 0.04 of sensitivity.',
+        'Eight fault-injection scenarios then drive the real server over the real protocol and measure each requirement end to end: a leads-off alarm at 1.51 s, a 30-second outage that loses 0 of 787 frames, a swamped signal that withholds 102 of 102 rates.',
+        'The results document is generated by the validation script, which exits with an error if a requirement fails. The difficult records are reported, not tuned away.',
+      ],
+    },
+    limits: [
+      'No hardware yet: the analog front end and converter are modelled, and the firmware and sensors do not exist.',
+      'SpO₂ has no algorithm. The value is passed through from the frame.',
+      'Signal quality is partial: only the flat-line gate is built.',
+      'It is a student project and makes no claim of IEC 60601 compliance.',
+    ],
+  },
 ];
 
 export const caseStudyOf = (slug: string | undefined) => caseStudies.find((c) => c.slug === slug);
-
-/** The address of a case study on this page, and the slug in an address. */
-export const caseHref = (slug: string) => `#case/${slug}`;
-export const caseSlugIn = (hash: string) => (hash.startsWith('#case/') ? decodeURIComponent(hash.slice(6)) : '');

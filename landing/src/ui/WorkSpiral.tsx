@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { featuredProjects, projectLink } from '../content';
-import { caseHref } from '../caseStudies';
+import { caseHref } from '../lib/caseLinks';
 import { director, onWork } from '../lib/director';
+import { plainKey, stepper } from '../lib/keys';
 import { clamp } from '../lib/math';
-import { scrollAnchors, scrollState, scrollToY } from '../lib/scroll';
+import { scrollAnchors, scrollState, scrollToElement, scrollToY } from '../lib/scroll';
 import { activeCard, cardAt, progressOfCard, TRACK_SCREENS, WORK_COUNT } from '../lib/work';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -99,6 +100,25 @@ export function WorkSpiral() {
     };
     // Any input of the reader's takes the scroll back from the easing.
     const theirs = () => (own = false);
+    // The arrow keys step from card to card. Left to the browser, one press
+    // scrolls a few lines and the rest above carries the page straight back,
+    // so the keys alone could never leave a card. Past either end they move on:
+    // up to the section's title, down to what follows the track.
+    const step = stepper(-1, WORK_COUNT);
+    const onKey = (e: KeyboardEvent) => {
+      const by = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+      if (!by || !plainKey(e)) return;
+      const g = geometry.current;
+      const s = cardAt((window.scrollY - g.start - g.lead) / g.range);
+      if (!director.work.on || s <= -0.45 || s > WORK_COUNT - 1 + 0.2) return;
+      e.preventDefault();
+      own = false;
+      const next = step(clamp(Math.round(s), 0, WORK_COUNT - 1), by);
+      if (next < 0) scrollToY(g.start, 1);
+      else if (next > WORK_COUNT - 1) scrollToElement('#more-work');
+      else scrollToY(g.start + g.lead + progressOfCard(next) * g.range, 0.9);
+    };
+    window.addEventListener('keydown', onKey);
     const onTouch = (e: TouchEvent) => {
       own = false;
       touching = e.touches.length > 0;
@@ -129,6 +149,7 @@ export function WorkSpiral() {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('wheel', theirs);
       window.removeEventListener('keydown', theirs);
+      window.removeEventListener('keydown', onKey);
       for (const type of ['touchstart', 'touchend', 'touchcancel'] as const) window.removeEventListener(type, onTouch);
       scrollAnchors.delete(anchor);
       st.kill();

@@ -1,9 +1,44 @@
-import { caseHref } from "../caseStudies";
-import { content, featuredProjects, moreProjects, projectLink } from "../content";
+import { useCallback, useEffect, useRef } from "react";
+import { caseHref } from "../lib/caseLinks";
+import { content, featuredProjects, projectLink } from "../content";
 import { statusOf } from "../lib/career";
 import { scrollToElement } from "../lib/scroll";
+import type { SectionsMotion } from "../lib/sectionsMotion";
 import { CopyButton } from "./CopyButton";
+import { Education, MoreWork, Skills, Space } from "./SpaceSections";
 import { WorkSpiral } from "./WorkSpiral";
+
+/**
+ * The sections' movement is a script of its own, fetched as the reader gets
+ * near them. Returns the way to run a change to the "More work" grid: with
+ * the cards moving once the script is here, at once before.
+ */
+function useSectionsMotion(root: React.RefObject<HTMLDivElement | null>) {
+  const motion = useRef<SectionsMotion | null>(null);
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    let gone = false;
+    const near = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        near.disconnect();
+        void import("../lib/sectionsMotion").then((m) => {
+          if (!gone) motion.current = m.initSectionsMotion(el);
+        });
+      },
+      { rootMargin: "300% 0px" },
+    );
+    near.observe(el);
+    return () => {
+      gone = true;
+      near.disconnect();
+      motion.current?.destroy();
+      motion.current = null;
+    };
+  }, [root]);
+  return useCallback((change: () => void) => (motion.current ? motion.current.regrid(change) : change()), []);
+}
 
 /**
  * The page after the sequence. With the 3D experience the work section is the
@@ -13,14 +48,15 @@ export function Sections({ spiral }: { spiral: boolean }) {
   // Sections are numbered in the order they appear; the spine is the first.
   let n = spiral ? 1 : 0;
   const number = () => String(++n).padStart(2, "0");
-  const { skills, education } = content;
+  const rest = useRef<HTMLDivElement>(null);
+  const regrid = useSectionsMotion(rest);
   return (
     <div
       id="sections"
       className={spiral ? "sections sections--spiral" : "sections"}
     >
       {spiral && <WorkSpiral />}
-      <div className="sections__rest">
+      <div className="sections__rest" ref={rest}>
         {!spiral && (
           <section id="work" className="block" aria-labelledby="work-title">
             <header className="block__head">
@@ -54,26 +90,19 @@ export function Sections({ spiral }: { spiral: boolean }) {
           </section>
         )}
 
-        <section id="more-work" className="block" aria-labelledby="more-work-title">
-          <header className="block__head">
-            <span className="eyebrow">{number()}</span>
-            <h2 id="more-work-title">More work</h2>
-          </header>
-          <ol className="work work--compact">
-            {moreProjects.map((p) => (
-              <li key={p.title}>
-                <a className="work__row" href={projectLink(p)} target="_blank" rel="noreferrer">
-                  <span className="work__title">{p.title}</span>
-                  <span className="work__line">{p.kind}</span>
-                  <span className="work__stack">{p.tech.slice(0, 3).join(" · ")}</span>
-                  <span className="work__arrow" aria-hidden="true">
-                    ↗
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ol>
-        </section>
+        {/* One sky runs behind More work, Skills and Education. In the simple
+            view the experience list sits between them, so there are two runs. */}
+        {spiral ? (
+          <Space>
+            <MoreWork n={number()} regrid={regrid} />
+            <Skills n={number()} />
+            <Education n={number()} />
+          </Space>
+        ) : (
+          <Space>
+            <MoreWork n={number()} regrid={regrid} />
+          </Space>
+        )}
 
         {!spiral && (
           <section id="experience" className="block" aria-labelledby="experience-title">
@@ -131,65 +160,12 @@ export function Sections({ spiral }: { spiral: boolean }) {
           </section>
         )}
 
-        <section id="skills" className="block" aria-labelledby="skills-title">
-          <header className="block__head">
-            <span className="eyebrow">{number()}</span>
-            <h2 id="skills-title">{skills.title}</h2>
-          </header>
-          <dl className="skills">
-            {skills.groups.map((g) => (
-              <div key={g.label} className="skills__row">
-                <dt>{g.label}</dt>
-                <dd>
-                  <ul className="chips">
-                    {g.items.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
-        <section id="education" className="block" aria-labelledby="education-title">
-          <header className="block__head">
-            <span className="eyebrow">{number()}</span>
-            <h2 id="education-title">{education.title}</h2>
-          </header>
-          <div className="experience">
-            <div className="experience__row">
-              <span className="experience__period">{education.school.period}</span>
-              <div>
-                <h3>{education.school.degree}</h3>
-                <p className="experience__org">
-                  {education.school.name} · {education.school.detail}
-                </p>
-                <ul className="chips">
-                  {education.school.coursework.map((c) => (
-                    <li key={c}>{c}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>
-          <h3 className="eyebrow certs__label">{education.certificationsTitle}</h3>
-          <ul className="certs">
-            {education.certifications.map((c) => (
-              <li key={c.title}>
-                <a className="cert" href={c.href} target="_blank" rel="noreferrer">
-                  <span className="cert__issuer">
-                    {c.issuer} · {c.year}
-                  </span>
-                  <span className="cert__title">{c.title}</span>
-                  <span className="cert__arrow" aria-hidden="true">
-                    ↗
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
+        {!spiral && (
+          <Space>
+            <Skills n={number()} />
+            <Education n={number()} />
+          </Space>
+        )}
 
         <section id="achievements" className="block" aria-labelledby="achievements-title">
           <header className="block__head">

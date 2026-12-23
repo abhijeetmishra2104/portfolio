@@ -121,4 +121,3 @@ export function updateSkull(skull: Skull, camera: THREE.Camera, t: number, beat:
   skull.aura.material.opacity = 0.26 + beat * 0.14;
 }
 
-useGLTF.preload(SKULL_URL);

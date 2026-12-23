@@ -7,6 +7,7 @@ import { jumpToCareer, jumpToElement, scrollToElement } from '../lib/scroll';
 import { T } from '../lib/timeline';
 import { viewHref } from '../lib/view';
 import { MusicStudio } from './MusicStudio';
+import { openPalette, PALETTE_KEYS } from '../lib/keys';
 
 export function Nav({ reduced }: { reduced: boolean }) {
   const ref = useRef<HTMLElement>(null);
@@ -164,6 +165,21 @@ export function Nav({ reduced }: { reduced: boolean }) {
           <li><button onClick={() => go('#achievements')}>Achievements</button></li>
           <li><button onClick={() => go('#contact')}>Contact</button></li>
         </ul>
+        <button
+          type="button"
+          className="menu__find"
+          onClick={() => {
+            setOpen(false);
+            openPalette();
+          }}
+        >
+          Jump to anything
+          <span className="menu__keys" aria-hidden="true">
+            {PALETTE_KEYS.map((k) => (
+              <kbd key={k}>{k}</kbd>
+            ))}
+          </span>
+        </button>
         {/* A plain link (a reload): the two views set the page up differently from the start. */}
         {reduced ? (
           <a className="menu__view" href={viewHref('full')}>

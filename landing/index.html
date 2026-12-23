@@ -11,22 +11,30 @@
     <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
     <link rel="preload" href="/models/avatar.glb" as="fetch" crossorigin />
     <script>
-      // The 3D story's models start loading with the page. The simple view has
-      // no 3D story, so it leaves them out (the same test as src/lib/view.ts and App.tsx).
+      // What the view needs starts loading with the page, rather than after the
+      // first script has run. The 3D story needs its models and its scripts; the
+      // simple view has no 3D story, so it leaves the models out (the same test
+      // as src/lib/view.ts and App.tsx).
       (function () {
         var q = new URLSearchParams(location.search);
         var view = q.get('view');
         var simple = view === 'simple' || q.get('motion') === 'reduce' || (view !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches);
-        if (simple) return;
-        ['spacekit', 'skull'].forEach(function (name) {
+        var add = function (rel, href, more) {
           var link = document.createElement('link');
-          link.rel = 'preload';
-          link.as = 'fetch';
-          link.type = 'model/gltf-binary';
-          link.crossOrigin = 'anonymous';
-          link.href = '/models/' + name + '.glb';
+          link.rel = rel;
+          link.href = href;
+          for (var k in more) link[k] = more[k];
           document.head.appendChild(link);
+        };
+        // The scripts each view loads after the first one. Empty here; the build
+        // fills in their names (preloadChunks in vite.config.ts).
+        var chunks = /*@chunks*/ { story: [], simple: [] };
+        (simple ? chunks.simple : chunks.story).forEach(function (href) {
+          add('modulepreload', href);
         });
+        if (simple) return;
+        // (The work section's skull model is fetched later: see Experience.tsx.)
+        add('preload', '/models/spacekit.glb', { as: 'fetch', type: 'model/gltf-binary', crossOrigin: 'anonymous' });
       })();
     </script>
   </head>
