@@ -446,7 +446,8 @@ function IntroContent() {
   const k = L.wide ? 1 : 0.62;
   const popBase = useMemo(
     () => ({
-      planet: new THREE.Vector3(L.sw / 2 - 0.15 * k, L.sh / 2 - 0.05 * k, 0.9),
+      // Portrait: lower on the device's corner, clear of the role line just above it.
+      planet: new THREE.Vector3(L.sw / 2 - 0.15 * k, L.sh / 2 - (L.wide ? 0.05 : 0.55), 0.9),
       ship: new THREE.Vector3(-L.sw / 2 + 1.35 * k, -L.sh / 2 + 0.4 * k, 1.2),
       rock: new THREE.Vector3(L.sw / 2 + 0.35 * k, -L.sh * 0.18, 0.6),
     }),

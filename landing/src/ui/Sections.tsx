@@ -1,5 +1,6 @@
 import { content, projectLink } from "../content";
 import { scrollToElement } from "../lib/scroll";
+import { CopyButton } from "./CopyButton";
 import { WorkSpiral } from "./WorkSpiral";
 
 /**
@@ -57,11 +58,13 @@ export function Sections({ spiral }: { spiral: boolean }) {
                   <div>
                     <h3>{s.role}</h3>
                     <p className="experience__org">{s.org}</p>
-                    <ul>
-                      {s.highlights.map((h) => (
-                        <li key={h}>{h}</li>
-                      ))}
-                    </ul>
+                    {s.highlights.length > 0 && (
+                      <ul>
+                        {s.highlights.map((h) => (
+                          <li key={h}>{h}</li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 </li>
               ))}
@@ -108,12 +111,15 @@ export function Sections({ spiral }: { spiral: boolean }) {
             <span className="eyebrow">{spiral ? "03" : "04"}</span>
             <h2 id="contact-title">{content.contact.title}</h2>
           </header>
-          <a
-            className="contact__email"
-            href={`mailto:${content.contact.email}`}
-          >
-            {content.contact.email}
-          </a>
+          <div className="contact__row">
+            <a
+              className="contact__email"
+              href={`mailto:${content.contact.email}`}
+            >
+              {content.contact.email}
+            </a>
+            <CopyButton text={content.contact.email} label="Copy email" />
+          </div>
           <ul className="contact__links">
             {content.contact.links.map((l) => (
               <li key={l.href}>

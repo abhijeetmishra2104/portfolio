@@ -128,9 +128,19 @@ export function scrollToElement(el: HTMLElement | string) {
  */
 export function jumpToElement(el: string) {
   const target = document.querySelector<HTMLElement>(el);
-  if (!target) return;
+  if (target) jumpTo(() => target.getBoundingClientRect().top + window.scrollY);
+}
+
+/** The same jump, to a point of the career journey (career progress c). */
+export function jumpToCareer(c: number) {
+  const st = sequenceTrigger;
+  if (st) jumpTo(() => st.start + scrollOfCareer(c) * (st.end - st.start));
+}
+
+/** Land at a pixel position, measured at the moment of landing, behind the veil. */
+function jumpTo(where: () => number) {
   const land = () => {
-    const y = Math.round(target.getBoundingClientRect().top + window.scrollY);
+    const y = Math.round(where());
     if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
     else window.scrollTo(0, y);
     ScrollTrigger.update();

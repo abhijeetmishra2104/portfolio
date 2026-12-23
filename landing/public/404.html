@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#06070a" />
+    <title>Page not found — Abhijeet Mishra</title>
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <style>
+      @font-face {
+        font-family: 'Display';
+        src: url('/fonts/display-500.woff') format('woff');
+        font-weight: 500;
+        font-display: swap;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        padding: clamp(16px, 2.4vw, 36px);
+        background:
+          radial-gradient(60vmax 60vmax at 82% 12%, rgba(124, 92, 255, 0.22), transparent 62%),
+          radial-gradient(50vmax 50vmax at 8% 96%, rgba(106, 240, 255, 0.1), transparent 60%),
+          #06070a;
+        color: #f4f4f1;
+        font: 500 16px/1.5 'Display', system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      a {
+        color: inherit;
+      }
+      .mark {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        text-decoration: none;
+      }
+      .mark img {
+        border-radius: 50%;
+      }
+      main {
+        align-self: center;
+        max-width: 760px;
+      }
+      .code {
+        margin: 0;
+        font-size: 12px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #c8ff4d;
+      }
+      h1 {
+        margin: 14px 0 0;
+        font-size: clamp(44px, 8.4vw, 112px);
+        font-weight: 500;
+        line-height: 0.95;
+        letter-spacing: -0.04em;
+      }
+      p.lead {
+        max-width: 44ch;
+        margin: 22px 0 0;
+        color: #9a9ca6;
+        font-size: clamp(15px, 1.5vw, 19px);
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 32px;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        height: 40px;
+        padding: 0 18px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 999px;
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        text-decoration: none;
+        transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+      }
+      .pill:hover,
+      .pill--light {
+        border-color: #f4f4f1;
+        background: #f4f4f1;
+        color: #0c0d11;
+      }
+      .pill--light:hover {
+        border-color: #c8ff4d;
+        background: #c8ff4d;
+      }
+      .pill:focus-visible,
+      .mark:focus-visible {
+        outline: 2px solid #c8ff4d;
+        outline-offset: 3px;
+      }
+      footer {
+        color: #9a9ca6;
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        overflow-wrap: anywhere;
+      }
+    </style>
+  </head>
+  <body>
+    <a class="mark" href="/"><img src="/brand/logo-96.png" alt="" width="40" height="40" />Abhijeet Mishra</a>
+    <main>
+      <p class="code">Error 404</p>
+      <h1>Nothing at this address.</h1>
+      <p class="lead">The link is mistyped, or the page has moved. Everything on this site is one page, and these get you to it.</p>
+      <div class="actions">
+        <a class="pill pill--light" href="/">Home</a>
+        <a class="pill" href="/?view=simple#work">Selected work</a>
+        <a class="pill" href="/?view=simple#contact">Contact</a>
+      </div>
+    </main>
+    <footer id="path"></footer>
+    <script>
+      document.getElementById('path').textContent = 'Requested: ' + location.pathname;
+    </script>
+  </body>
+</html>

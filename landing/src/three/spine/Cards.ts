@@ -57,17 +57,19 @@ void main() {
   float g = (1.0 - wake) * step(0.72, hash12(vec2(slice, uSeed)));
   uv.x += g * (hash12(vec2(slice, 3.0)) - 0.5) * 0.12;
 
-  // Away from the front, cards are soft and sunk in colour; in front, sharp.
+  // Away from the front, cards are soft and sunk in colour. In front the
+  // screenshot is the point: sharp, in its own colours, the fringing almost gone.
   float lod = mix(4.5, 0.0, uActive);
+  float fringe = mix(0.003, 0.0006, uActive) + g * 0.01;
   vec3 img;
-  img.r = textureLod(tImage, uv + vec2(0.003 + g * 0.01, 0.0), lod).r;
+  img.r = textureLod(tImage, uv + vec2(fringe, 0.0), lod).r;
   img.g = textureLod(tImage, uv, lod).g;
-  img.b = textureLod(tImage, uv - vec2(0.003 + g * 0.01, 0.0), lod).b;
+  img.b = textureLod(tImage, uv - vec2(fringe, 0.0), lod).b;
 
   float lum = dot(img, vec3(0.299, 0.587, 0.114));
-  vec3 graded = mix(vec3(lum) * uTint * 1.4, img, mix(0.12, 0.85, uActive));
-  graded *= mix(0.22, 0.72, uActive);
-  graded /= 1.0 + graded * 0.55; // soft shoulder: light screenshots must not glow
+  vec3 graded = mix(vec3(lum) * uTint * 1.4, img, mix(0.12, 1.0, uActive));
+  graded *= mix(0.22, 0.92, uActive);
+  graded /= 1.0 + graded * mix(0.55, 0.3, uActive); // soft shoulder: light screenshots must not glow
 
   // Glass: a dark caption band for the text, a sheen, a lit rim and scanlines.
   vec3 col = graded;
@@ -75,9 +77,9 @@ void main() {
   col = mix(col, uTint * 0.05 + vec3(0.025, 0.028, 0.045) + graded * 0.12, band * 0.92);
   col += uTint * band * 0.04 * (0.5 + 0.5 * sin(vUv.x * 3.0 + uTime));
   float sheen = smoothstep(0.35, 0.0, abs(p.x + p.y * 0.8 - 0.6 + sin(uTime * 0.2 + uSeed) * 0.4));
-  col += vec3(0.9, 0.9, 1.0) * sheen * 0.06;
+  col += vec3(0.9, 0.9, 1.0) * sheen * mix(0.06, 0.025, uActive);
   col += mix(uTint, vec3(1.0), 0.5) * edge * mix(0.25, 0.9, uActive);
-  col *= 0.94 + 0.06 * sin(vUv.y * 420.0);
+  col *= 1.0 - mix(0.06, 0.02, uActive) * (1.0 - sin(vUv.y * 420.0)); // scanlines, faint on the card in front
 
   if (!gl_FrontFacing) {
     // From behind: dark tinted glass with a faint rim.
@@ -163,7 +165,8 @@ export function makeCards(projects: readonly Project[], textures: THREE.Texture[
     meta.letterSpacing = 0.1;
     meta.position.set(-CARD_W / 2 + pad, -CARD_H / 2 + pad + 0.29, 0.012);
 
-    const title = makeText(FONT_DISPLAY, 0.22, '#ffffff');
+    // Long titles shrink to stay on one line.
+    const title = makeText(FONT_DISPLAY, 0.22 * Math.min(1, 14 / project.title.length), '#ffffff');
     title.text = project.title.toUpperCase();
     title.letterSpacing = 0.02;
     title.maxWidth = CARD_W - pad * 2;

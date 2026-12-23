@@ -30,6 +30,7 @@ export function WorkSpiral() {
   const curtain = useRef<HTMLDivElement>(null);
   const hud = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
+  const index = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
   const geometry = useRef({ start: 0, lead: 0, range: 1 });
 
@@ -63,6 +64,50 @@ export function WorkSpiral() {
       },
     });
     measure(st);
+
+    // Rest on a card: once the scroll has been still for a moment, carry on to
+    // the next card the way the reader was going (or, after no more than a
+    // nudge, back to the one in front), so a project is never left half turned away.
+    let settle = 0;
+    let touching = false;
+    let own = false; // the scroll under way is this easing, not the reader's
+    let lastY = window.scrollY;
+    let dir = 0;
+    const rest = () => {
+      const g = geometry.current;
+      const y = window.scrollY;
+      const w = (y - g.start - g.lead) / g.range;
+      own = false;
+      if (touching || scrollState.refreshing || !director.work.on || w <= 0 || w >= 1) return;
+      const s = cardAt(w);
+      // Not on the way down from the skull, and not once the last card is behind.
+      if (s < -0.5 || s > WORK_COUNT - 1 + 0.2) return;
+      const near = Math.round(s);
+      const pick = Math.abs(s - near) < 0.06 || dir === 0 ? near : dir > 0 ? Math.ceil(s) : Math.floor(s);
+      const target = g.start + g.lead + progressOfCard(clamp(pick, 0, WORK_COUNT - 1)) * g.range;
+      if (Math.abs(target - y) <= 4) return;
+      own = true;
+      scrollToY(target, 0.7);
+    };
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (!own && y !== lastY) dir = Math.sign(y - lastY);
+      lastY = y;
+      clearTimeout(settle);
+      settle = window.setTimeout(rest, 180);
+    };
+    // Any input of the reader's takes the scroll back from the easing.
+    const theirs = () => (own = false);
+    const onTouch = (e: TouchEvent) => {
+      own = false;
+      touching = e.touches.length > 0;
+      if (!touching) onScroll();
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('wheel', theirs, { passive: true });
+    window.addEventListener('keydown', theirs);
+    for (const type of ['touchstart', 'touchend', 'touchcancel'] as const) window.addEventListener(type, onTouch, { passive: true });
+
     // Keep the same card in front across a resize.
     const anchor = () => {
       if (!last.on) return null;
@@ -79,6 +124,11 @@ export function WorkSpiral() {
       Object.assign(window, { __work: jump, __card: (i: number) => jump(progressOfCard(i)) });
     }
     return () => {
+      clearTimeout(settle);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('wheel', theirs);
+      window.removeEventListener('keydown', theirs);
+      for (const type of ['touchstart', 'touchend', 'touchcancel'] as const) window.removeEventListener(type, onTouch);
       scrollAnchors.delete(anchor);
       st.kill();
       director.work.on = false;
@@ -112,6 +162,14 @@ export function WorkSpiral() {
     scrollToY(g.start + g.lead + progressOfCard(i) * g.range, 1.4);
   };
 
+  // On a short window the index scrolls: keep the entry for the card in front in view.
+  useEffect(() => {
+    const box = index.current;
+    const item = box?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (!box || !item || box.scrollHeight <= box.clientHeight) return;
+    box.scrollTo({ top: item.offsetTop - (box.clientHeight - item.offsetHeight) / 2, behavior: 'smooth' });
+  }, [active]);
+
   const p = content.projects[active];
 
   return (
@@ -125,7 +183,7 @@ export function WorkSpiral() {
       </div>
       <div className="work-track" style={{ height: `${TRACK_SCREENS * 100}lvh` }}>
         <div className="work-hud" ref={hud} data-on="off">
-          <nav className="work-index" aria-label="Projects">
+          <nav className="work-index" ref={index} aria-label="Projects">
             <ol>
               {content.projects.map((q, i) => (
                 <li key={q.title}>

@@ -5,14 +5,19 @@ import { clamp, lerp } from './math';
 // Shared by the 3D world and the HTML panel so both agree on what is in front.
 
 export const WORK_COUNT = content.projects.length;
+/**
+ * The spine is a fixed anatomical model (see spine/Spine.ts), so the cards
+ * share a set length of it: past eleven of them they sit closer together.
+ */
+const HELIX_SPAN = 27;
 /** Vertical distance between consecutive cards. */
-export const CARD_STEP = 2.7;
+export const CARD_STEP = Math.min(2.7, HELIX_SPAN / Math.max(1, WORK_COUNT - 1));
 /** Angle between consecutive cards around the spine (radians). */
 export const CARD_ANGLE = 1.02;
 /** Distance of a card's centre from the spine's axis. */
 export const CARD_RADIUS = 4.2;
-/** Scroll length of the track, in viewport heights. */
-export const TRACK_SCREENS = WORK_COUNT * 0.75 + 1.5;
+/** Scroll length of the track, in viewport heights: less per card as the list grows, so it stays about as long. */
+export const TRACK_SCREENS = WORK_COUNT * clamp(7.5 / WORK_COUNT, 0.55, 0.75) + 1.5;
 
 /** Where the track starts: below zero the camera is still on its way down from the skull. */
 export const S0 = -1.8;

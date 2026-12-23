@@ -53,6 +53,13 @@ export function App() {
     stopScroll(!(ready && opened) && !reduced);
   }, [ready, opened, reduced]);
 
+  // A link to a section (say /?view=simple#work, from the not-found page): the
+  // browser looked for it before React had drawn anything, so go there now.
+  useEffect(() => {
+    if (!reduced || location.hash.length < 2) return;
+    document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+  }, [reduced]);
+
   return (
     <>
       <Loader ready={ready || reduced} onOpen={markOpened} simpleHref={reduced ? undefined : viewHref('simple')} />
@@ -109,11 +116,13 @@ export function App() {
                       {s.role}, {s.org}
                     </h3>
                     <p>{s.period}</p>
-                    <ul>
-                      {s.highlights.map((h) => (
-                        <li key={h}>{h}</li>
-                      ))}
-                    </ul>
+                    {s.highlights.length > 0 && (
+                      <ul>
+                        {s.highlights.map((h) => (
+                          <li key={h}>{h}</li>
+                        ))}
+                      </ul>
+                    )}
                   </li>
                 ))}
               </ol>

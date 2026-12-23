@@ -101,11 +101,16 @@ export function FinalOverlay() {
           ))}
         </h2>
       </div>
-      <button className="pill pill--light cta__pill" onClick={() => scrollToElement('#work')}>
-        <span className="cta__pill-arrow" aria-hidden="true">↓</span>
-        {content.cta.continueLabel}
-        <span className="cta__pill-arrow" aria-hidden="true">↓</span>
-      </button>
+      <div className="cta__pill">
+        <a className="pill cta__mail" href={`mailto:${content.contact.email}`}>
+          {content.cta.emailLabel} <span aria-hidden="true">↗</span>
+        </a>
+        <button className="pill pill--light" onClick={() => scrollToElement('#work')}>
+          <span className="cta__pill-arrow" aria-hidden="true">↓</span>
+          {content.cta.continueLabel}
+          <span className="cta__pill-arrow" aria-hidden="true">↓</span>
+        </button>
+      </div>
     </div>
   );
 }

@@ -34,7 +34,7 @@ function pageText() {
     )
     .join('');
   const experience = c.experience.stops
-    .map((s) => `<li><h3>${esc(s.role)}, ${esc(s.org)}</h3><p>${esc(s.period)}</p><ul>${items(s.highlights)}</ul></li>`)
+    .map((s) => `<li><h3>${esc(s.role)}, ${esc(s.org)}</h3><p>${esc(s.period)}</p>${s.highlights.length ? `<ul>${items(s.highlights)}</ul>` : ''}</li>`)
     .join('');
   const achievements = c.achievements.items
     .map(

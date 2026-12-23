@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { content } from '../content';
 import { director, onProgress } from '../lib/director';
-import { jumpToElement, scrollToElement } from '../lib/scroll';
+import { stopAt } from '../lib/career';
+import { jumpToCareer, jumpToElement, scrollToElement } from '../lib/scroll';
 import { T } from '../lib/timeline';
 import { viewHref } from '../lib/view';
 import { MusicStudio } from './MusicStudio';
@@ -90,9 +91,35 @@ export function Nav({ reduced }: { reduced: boolean }) {
     };
   }, [open]);
 
+  // Once the page's text sections are under the nav, phones tuck the idle
+  // music control away (see .studio in styles.css): it would sit on each heading.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const check = () => {
+      const rest = document.querySelector('.sections__rest');
+      const on = rest && rest.getBoundingClientRect().top < 150 ? 'on' : 'off';
+      if (el.dataset.reading !== on) el.dataset.reading = on;
+    };
+    check();
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check);
+    return () => {
+      window.removeEventListener('scroll', check);
+      window.removeEventListener('resize', check);
+    };
+  }, []);
+
   const go = (id: string) => {
     setOpen(false);
     scrollToElement(id);
+  };
+  // In the story the career is a flight through space, a long way up the page
+  // from most places: jump there. In the simple view it is a section like the rest.
+  const toExperience = () => {
+    setOpen(false);
+    if (reduced) scrollToElement('#experience');
+    else jumpToCareer(stopAt(0));
   };
 
   return (
@@ -130,7 +157,9 @@ export function Nav({ reduced }: { reduced: boolean }) {
       </div>
       <nav id="site-menu" className={`menu ${open ? 'menu--open' : ''}`} aria-label="Site" hidden={!open}>
         <ul>
+          {!reduced && <li><button onClick={toExperience}>{content.experience.title}</button></li>}
           <li><button onClick={() => go('#work')}>Selected work</button></li>
+          {reduced && <li><button onClick={toExperience}>{content.experience.title}</button></li>}
           <li><button onClick={() => go('#achievements')}>Achievements</button></li>
           <li><button onClick={() => go('#contact')}>Contact</button></li>
         </ul>

@@ -1,8 +1,8 @@
 // ---------------------------------------------------------------------------
 // Every piece of text on the landing page lives here. Edit freely.
 //
-// Lines marked  // DRAFT  were written from the existing portfolio data
-// (src/data/portfolio.ts in the Next.js site) and still want your own voice.
+// Lines marked  // DRAFT  are wording that still wants your own voice.
+// Project lines have been checked against their repositories.
 // ---------------------------------------------------------------------------
 
 export const content = {
@@ -27,15 +27,14 @@ export const content = {
     quote: '“I like building things that are fast, reliable, and a little bit trustless.”',
     now: 'Now · Software Developer, Lean Protocol',
     nowShort: 'Now · Lean Protocol',
-    latest: 'Latest · Recoup, an AI revenue recovery agent',
+    latest: 'Latest · MedRAG, cited answers over PubMed',
     /** Figures from the experience and projects below. */
     stats: [
       { value: '8.93', label: 'CGPA at IIIT Bhagalpur' },
-      { value: '10', label: 'projects built' },
-      { value: '500+', label: 'at HackTopia, my hackathon' }, // DRAFT
+      { value: '15', label: 'projects built' },
     ],
     scrollCue: 'Scroll to dive in',
-    stack: ['Next.js', 'React', 'TypeScript', 'Node.js', 'PostgreSQL', 'Redis', 'React Native', 'Solidity', 'Docker', 'Turborepo', 'Three.js', 'BullMQ'],
+    stack: ['Next.js', 'React', 'TypeScript', 'Node.js', 'Python', 'FastAPI', 'PostgreSQL', 'Redis', 'React Native', 'Solidity', 'Docker', 'Turborepo', 'Three.js', 'BullMQ'],
   },
 
   /** Beat 3: the fly-through headline. One entry per line, uppercase. */
@@ -45,6 +44,7 @@ export const content = {
   cta: {
     kicker: 'Got an idea worth building?', // DRAFT
     headline: "Let's work together",
+    emailLabel: 'Email me',
     continueLabel: 'Continue to scroll',
   },
 
@@ -56,7 +56,8 @@ export const content = {
   /**
    * The career journey between the headline and the tunnel, oldest first.
    * `kind` 'job' stops are planets; 'campus' stops are small moons with outposts.
-   * Highlights are condensed from the portfolio's experience entries.
+   * `highlights` are optional lines under a stop. They are empty: the earlier
+   * ones were figures nobody had checked. Add only what you can stand behind.
    */
   experience: {
     kicker: 'Flight log',
@@ -67,50 +68,35 @@ export const content = {
         role: 'Student Mentor & Web Team Lead',
         org: 'Adhyaay, IIIT Bhagalpur',
         period: 'Aug 2024 — Apr 2025',
-        highlights: [
-          'Led a six-person web team and mentored 20+ students.', // DRAFT
-          'Internal tooling cut admin effort by 30% and lifted engagement by 30%.', // DRAFT
-        ],
+        highlights: [],
       },
       {
         kind: 'campus',
         role: "Training & Placement Coordinator, Batch '27",
         org: 'IIIT Bhagalpur',
         period: 'Jan 2025 — Present',
-        highlights: [
-          'Coordinate placements for 300+ students in the batch.', // DRAFT
-          'Structured employer outreach: placement rate up 20%, average package up 15%.', // DRAFT
-        ],
+        highlights: [],
       },
       {
         kind: 'campus',
         role: 'HackerRank Campus Crew',
         org: 'HackerRank',
         period: '2025 — Present',
-        highlights: [
-          "Ran the college's first 24-hour hackathon, HackTopia, with 500+ participants.", // DRAFT
-          'And its first 10-hour ideathon, with 150+.', // DRAFT
-        ],
+        highlights: [],
       },
       {
         kind: 'job',
         role: 'Web Development Intern',
         org: 'Digital Prospects Consulting · Remote',
         period: 'May 2025 — Jul 2025',
-        highlights: [
-          'Cut average API latency by 45% (Node.js, Express, MySQL, Redis) at 99.9% uptime.', // DRAFT
-          'Code reviews and a branching strategy cut integration issues by 15%.', // DRAFT
-        ],
+        highlights: [],
       },
       {
         kind: 'job',
         role: 'Software Developer',
         org: 'Lean Protocol · Remote',
         period: 'Aug 2026 — Present',
-        highlights: [
-          'Architecting a GLP-1 healthcare platform as one of two engineers: four production apps on one Node.js/TypeScript backend.', // DRAFT
-          'Six clinical domains in PostgreSQL with full history, four access tiers, one Turborepo with CI/CD.', // DRAFT
-        ],
+        highlights: [],
       },
     ] as { kind: 'job' | 'campus'; role: string; org: string; period: string; highlights: string[] }[],
   },
@@ -123,9 +109,46 @@ export const content = {
    */
   projects: [
     {
+      title: 'Support Agent',
+      kind: 'Support agent with memory',
+      line: 'Looks up orders, issues refunds and changes addresses within a written policy, remembers customers across conversations and hands off to a human. The agent loop is written by hand and every rule is enforced in code.',
+      tech: ['Python', 'OpenAI SDK', 'FastAPI', 'pgvector', 'React'],
+      github: 'https://github.com/abhijeetmishra2104/support-agent',
+      live: '',
+      image: '/projects/support-agent.jpg',
+    },
+    {
+      title: 'MedRAG',
+      kind: 'Cited answers over PubMed',
+      line: 'Answers a research question from 264,503 PubMed abstracts with every claim citing a paper, or says the papers do not answer it. It finds 86% of the relevant papers in the top 20 on held-out questions.',
+      tech: ['Python', 'Qdrant', 'BM25', 'MedCPT', 'FastAPI'],
+      github: 'https://github.com/abhijeetmishra2104/medrag',
+      live: '',
+      image: '/projects/medrag.jpg',
+    },
+    {
+      title: 'Retention Engine',
+      kind: 'Churn model and targeting',
+      line: "From two years of a UK retailer's invoices to a decision: who is about to stop buying, and who is worth a discount. The riskiest tenth of customers churned at 60.4%, and a blanket voucher would have lost £59,561.",
+      tech: ['Python', 'DuckDB', 'scikit-learn', 'LightGBM', 'Streamlit'],
+      github: 'https://github.com/abhijeetmishra2104/retention-engine',
+      live: 'https://abhijeet-retention-engine.streamlit.app',
+      liveNote: "On Streamlit's free tier: it may ask to be woken first.",
+      image: '/projects/retention-engine.jpg',
+    },
+    {
+      title: 'Credit Risk',
+      kind: 'Credit-scoring decision support',
+      line: 'A calibrated scorecard that estimates probability of default, sets a profit-maximising approval threshold and explains every decision with SHAP reason codes, served by Streamlit and FastAPI.',
+      tech: ['Python', 'XGBoost', 'SHAP', 'Streamlit', 'FastAPI'],
+      github: 'https://github.com/abhijeetmishra2104/credit-risk-analysis',
+      live: '',
+      image: '/projects/credit-risk.jpg',
+    },
+    {
       title: 'Recoup',
       kind: 'AI revenue recovery agent',
-      line: 'Opens a case for every failed payment, works out what is recoverable and runs a bounded recovery loop. The model ranks and drafts; only deterministic code behind 19 policy checks can move money.', // DRAFT
+      line: 'Opens a case for every failed payment, works out what is recoverable and runs a bounded recovery loop. The model ranks and drafts; only deterministic code behind 19 policy checks can move money.',
       tech: ['Next.js 15', 'PostgreSQL', 'BullMQ', 'Claude', 'Razorpay'],
       github: 'https://github.com/abhijeetmishra2104/Recoup-AI',
       live: '',
@@ -134,7 +157,7 @@ export const content = {
     {
       title: 'InkSight',
       kind: 'AI exam answer grader',
-      line: 'Reads a handwritten answer sheet, maps every answer to its question, grades it and highlights exactly where on the sheet it was written.', // DRAFT
+      line: 'Reads a handwritten answer sheet, maps every answer to its question, grades it and highlights exactly where on the sheet it was written.',
       tech: ['Next.js 16', 'Gemini', 'pdf.js', 'Zustand'],
       github: 'https://github.com/abhijeetmishra2104/InkSight',
       live: 'https://inksight-sand.vercel.app/',
@@ -143,7 +166,7 @@ export const content = {
     {
       title: 'VitalSense',
       kind: 'Patient vitals monitor',
-      line: 'ECG, SpO2 and temperature streamed into a server-side DSP pipeline validated against MIT-BIH at 98.7% sensitivity. When data stops, the numbers are withdrawn, not held.', // DRAFT
+      line: 'ECG, SpO2 and temperature streamed into a server-side DSP pipeline validated against MIT-BIH at 98.7% sensitivity. When data stops, the numbers are withdrawn, not held.',
       tech: ['Node.js', 'WebSockets', 'SciPy', 'ESP32'],
       github: 'https://github.com/abhijeetmishra2104/vitalSense',
       live: '',
@@ -152,7 +175,7 @@ export const content = {
     {
       title: 'Sidekick AI',
       kind: 'Self-evaluating agent',
-      line: 'Plans, uses real tools, grades itself against your success criterion and retries with feedback until it passes.', // DRAFT
+      line: 'Plans, uses real tools, grades itself against your success criterion and retries with feedback until it passes.',
       tech: ['LangGraph', 'LangChain', 'Playwright', 'Gemini'],
       github: 'https://github.com/abhijeetmishra2104/sideKickAI',
       live: '',
@@ -161,7 +184,7 @@ export const content = {
     {
       title: 'AsyncForge',
       kind: 'Async AI task processing',
-      line: 'Fault-tolerant, horizontally scalable asynchronous AI task processing on PostgreSQL and RabbitMQ.', // DRAFT
+      line: 'Fault-tolerant, horizontally scalable asynchronous AI task processing on PostgreSQL and RabbitMQ.',
       tech: ['TypeScript', 'RabbitMQ', 'PostgreSQL', 'Groq'],
       github: 'https://github.com/abhijeetmishra2104/asyncForge',
       live: 'https://asyncforge.onrender.com',
@@ -173,16 +196,25 @@ export const content = {
     {
       title: 'SonicScribe',
       kind: 'Medical audio analysis',
-      line: 'A production full-stack platform for medical audio analysis that has processed more than 1,000 recordings end to end.', // DRAFT
+      line: 'A full-stack platform for medical audio analysis: a Next.js app in front of Flask services that transcribe recordings with Whisper, process them with LangChain and predict risk.',
       tech: ['Next.js', 'Flask', 'Whisper', 'LangChain'],
       github: 'https://github.com/abhijeetmishra2104/SonicScribe',
       live: 'https://sonicscribe-web.vercel.app/',
       image: '/projects/sonicscribe.jpg',
     },
     {
+      title: 'This Portfolio',
+      kind: 'The site you are on',
+      line: 'One scroll through five 3D worlds on a single timeline, with custom shaders, a work section built around a procedural spine, and a plain version for anyone in a hurry.',
+      tech: ['React 19', 'Three.js', 'React Three Fiber', 'GSAP', 'Vite'],
+      github: 'https://github.com/abhijeetmishra2104/portfolio',
+      live: '',
+      image: '/projects/portfolio.jpg',
+    },
+    {
       title: 'ERC-20 Token',
       kind: 'Fungible token from scratch',
-      line: 'A simplified ERC-20 written from the Ethereum standards up, to understand how fungible tokens work inside.', // DRAFT
+      line: 'A simplified ERC-20 written from the Ethereum standards up, to understand how fungible tokens work inside.',
       tech: ['Solidity', 'Foundry', 'Anvil', 'Sepolia'],
       github: 'https://github.com/abhijeetmishra2104/ERC-20-token',
       live: '',
@@ -191,7 +223,7 @@ export const content = {
     {
       title: 'Fair Lottery',
       kind: 'Provably fair smart contract',
-      line: 'A decentralised lottery that picks winners with Chainlink VRF v2.5, tested end to end with Foundry.', // DRAFT
+      line: 'A decentralised lottery that picks winners with Chainlink VRF v2.5, tested end to end with Foundry.',
       tech: ['Solidity', 'Chainlink VRF', 'Foundry'],
       github: 'https://github.com/abhijeetmishra2104/smart-contract-lottery',
       live: '',
@@ -200,7 +232,7 @@ export const content = {
     {
       title: 'Medium',
       kind: 'Blogging platform',
-      line: 'A full-stack blogging app on Cloudflare Workers with JWT auth and a published npm package for shared validation.', // DRAFT
+      line: 'A full-stack blogging app on Cloudflare Workers with JWT auth and a published npm package for shared validation.',
       tech: ['React', 'Cloudflare Workers', 'Prisma', 'Zod'],
       github: 'https://github.com/abhijeetmishra2104/medium-2',
       live: 'https://medium-2-kappa.vercel.app/',
@@ -208,8 +240,8 @@ export const content = {
     },
     {
       title: 'NFT Collection',
-      kind: 'ERC-721 implementation',
-      line: 'A custom implementation of the ERC-721 non-fungible token standard.', // DRAFT
+      kind: 'ERC-721 collections',
+      line: 'Two ERC-721 collections built on OpenZeppelin with Foundry: a basic NFT, and a mood NFT that flips between happy and sad with its SVG artwork encoded on-chain.',
       tech: ['Solidity', 'Ethereum', 'Web3'],
       github: 'https://github.com/abhijeetmishra2104/NFT-ERC-721-',
       live: '',
@@ -238,7 +270,7 @@ export const content = {
         link: null,
       },
       {
-        metric: '500+',
+        metric: '24h',
         title: 'Hackathon & Ideathon organiser',
         description: "Organised the institute's first 24-hour hackathon (HackTopia) and a 10-hour ideathon, with more than 500 participants.",
         tag: 'Organiser',
@@ -309,7 +341,8 @@ export const content = {
       { label: 'GitHub', href: 'https://github.com/abhijeetmishra2104' },
       { label: 'LinkedIn', href: 'https://www.linkedin.com/in/abhijeet-mishra-abhi2104/' },
       { label: 'X', href: 'https://x.com/AbhijeetMi53781' },
-      { label: 'Résumé', href: 'https://drive.google.com/file/d/1rlxp_P4Ay7Hh8r9GNlpENTss5I65BNCX/view?usp=sharing' },
+      // The file is public/resume.pdf: replace it there, under the same name, and this link shows the new one.
+      { label: 'Résumé', href: '/resume.pdf' },
     ],
   },
 } as const;

@@ -97,11 +97,13 @@ export function CareerOverlay() {
             {stop.org}
             <span>{stop.period}</span>
           </p>
-          <ul>
-            {stop.highlights.map((h) => (
-              <li key={h}>{h}</li>
-            ))}
-          </ul>
+          {stop.highlights.length > 0 && (
+            <ul>
+              {stop.highlights.map((h) => (
+                <li key={h}>{h}</li>
+              ))}
+            </ul>
+          )}
         </article>
       )}
 
