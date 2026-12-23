@@ -46,7 +46,7 @@ export function MusicStudio({ hidden }: { hidden: boolean }) {
 
   useEffect(() => {
     const off = onMusic(setS);
-    initMusic(); // as the page starts, not when it has finished loading
+    initMusic();
     setS(getMusic());
     return off;
   }, []);
@@ -67,13 +67,12 @@ export function MusicStudio({ hidden }: { hidden: boolean }) {
 
   if (!TRACKS.length) return null;
   const track = TRACKS[s.index];
-  const status = s.error ? 'Can’t play this one' : s.waiting ? 'Tap for sound' : s.playing ? 'Now playing' : 'Paused';
+  const status = s.error ? 'Can’t play this one' : s.playing ? 'Now playing' : s.started ? 'Paused' : 'Play music';
 
   return (
     <div
       ref={root}
       className="studio"
-      data-studio
       data-open={open ? 'on' : 'off'}
       data-playing={s.playing ? 'on' : 'off'}
       data-hidden={hidden ? 'on' : 'off'}

@@ -9,6 +9,17 @@ import { activeCard, cardAt, progressOfCard, TRACK_SCREENS, WORK_COUNT } from '.
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /**
+ * Some live demos sit on hosts that sleep when idle and take half a minute to
+ * answer the first request. One request as the visitor reaches the work
+ * starts them waking, so they are likelier to be up by the time of a click.
+ */
+function wakeHosts() {
+  for (const q of content.projects) {
+    if (q.wake && q.live) fetch(q.live, { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
+  }
+}
+
+/**
  * The work section over the spine world: a dark curtain that slides up over
  * the closing screen (the 3D world switches while it covers the view), then a
  * transparent track whose scroll walks the camera down the spine. A sticky
@@ -78,7 +89,12 @@ export function WorkSpiral() {
   useEffect(() => {
     let current = 0;
     let shown = -1;
+    let woken = false;
     return onWork((w) => {
+      if (!woken && director.work.on) {
+        woken = true;
+        wakeHosts();
+      }
       const i = activeCard(w);
       if (i !== current) setActive((current = i));
       if (bar.current) bar.current.style.setProperty('--w', w.toFixed(4));
@@ -149,6 +165,7 @@ export function WorkSpiral() {
                 Source <span aria-hidden="true">↗</span>
               </a>
             </div>
+            {p.live && p.liveNote && <p className="work-detail__note">{p.liveNote}</p>}
           </article>
         </div>
       </div>

@@ -118,6 +118,8 @@ export const content = {
   /**
    * Selected work, in spiral order. `link` is the main destination (live site,
    * else the repository). Lines are condensed from the portfolio descriptions.
+   * Optional: `wake` for a live site on a host that sleeps when idle, and
+   * `liveNote`, a short caution shown beside its link.
    */
   projects: [
     {
@@ -163,6 +165,9 @@ export const content = {
       tech: ['TypeScript', 'RabbitMQ', 'PostgreSQL', 'Groq'],
       github: 'https://github.com/abhijeetmishra2104/asyncForge',
       live: 'https://asyncforge.onrender.com',
+      // The host sleeps when idle: the page pings it early, and says the first load is slow.
+      wake: true,
+      liveNote: 'Free-tier server: the first load can take half a minute.',
       image: '/projects/asyncforge.jpg',
     },
     {
@@ -171,7 +176,7 @@ export const content = {
       line: 'A production full-stack platform for medical audio analysis that has processed more than 1,000 recordings end to end.', // DRAFT
       tech: ['Next.js', 'Flask', 'Whisper', 'LangChain'],
       github: 'https://github.com/abhijeetmishra2104/SonicScribe',
-      live: 'https://sonicscribe-web-git-main-abhijeetmishra2104s-projects.vercel.app/',
+      live: 'https://sonicscribe-web.vercel.app/',
       image: '/projects/sonicscribe.jpg',
     },
     {
@@ -210,7 +215,7 @@ export const content = {
       live: '',
       image: '/projects/nft.jpg',
     },
-  ],
+  ] as readonly ProjectEntry[],
 
   /** After the work: achievements, each with its headline figure set large. */
   achievements: {
@@ -243,6 +248,48 @@ export const content = {
     ],
   },
 
+  /**
+   * Beat 5: what is open on the computer's desktop while the robot flies back
+   * out of its wallpaper. The windows are drawn from these lines.
+   */
+  desktop: {
+    /** The terminal: a Claude Code session at work on this site. `added` is a line of a step's diff, where it shows one. */
+    terminal: {
+      cwd: '~/Developer/portfolio',
+      ask: 'make the intro skippable and open the site silent',
+      reply: 'Adding a skip control, then making music opt-in.',
+      steps: [
+        { tool: 'Update(src/ui/Nav.tsx)', result: 'Updated with 14 additions and 2 removals', added: '126 + <button className="pill skip">' },
+        { tool: 'Bash(npm run build)', result: '✓ built in 417ms', added: '' },
+      ],
+      working: 'Building',
+      done: 'Done. The intro can be skipped; the site opens silent.',
+    },
+    /** Docker Desktop: the containers shown as running, with their resting CPU share in percent. */
+    containers: [
+      { name: 'recoup-web', image: 'node:22-alpine', cpu: 1.8 },
+      { name: 'recoup-postgres', image: 'postgres:16', cpu: 0.6 },
+      { name: 'recoup-redis', image: 'redis:7', cpu: 0.3 },
+      { name: 'asyncforge-rabbitmq', image: 'rabbitmq:3', cpu: 1.1 },
+      { name: 'asyncforge-worker', image: 'node:22-alpine', cpu: 4.2 },
+    ],
+    /** The browser tab that is playing: `at` is where the episode has got to. */
+    watching: { show: 'Breaking Bad', episode: 'S5 · E14', title: 'Ozymandias', at: '31:07', length: '47:55' },
+    /** Spotify: the first track is the one playing (`at` is how far in), the rest are up next. */
+    listening: {
+      playlist: 'Daily rotation',
+      at: '1:42',
+      tracks: [
+        { title: 'SICKO MODE', artist: 'Travis Scott', length: '5:12' },
+        { title: 'Jimmy Cooks', artist: 'Drake, 21 Savage', length: '3:38' },
+        { title: 'Mask Off', artist: 'Future', length: '3:24' },
+        { title: 'No Role Modelz', artist: 'J. Cole', length: '4:52' },
+        { title: 'A Milli', artist: 'Lil Wayne', length: '3:41' },
+        { title: 'Nonstop', artist: 'Drake', length: '3:58' },
+      ],
+    },
+  },
+
   /** The music studio under the nav: files in public/audio/tracks/, played in this order. */
   music: {
     tracks: [
@@ -268,6 +315,18 @@ export const content = {
 } as const;
 
 export type Content = typeof content;
+
+interface ProjectEntry {
+  title: string;
+  kind: string;
+  line: string;
+  tech: readonly string[];
+  github: string;
+  live: string;
+  image: string;
+  wake?: boolean;
+  liveNote?: string;
+}
 
 export type Project = (typeof content.projects)[number];
 

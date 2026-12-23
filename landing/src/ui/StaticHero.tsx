@@ -3,6 +3,7 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { Suspense, useLayoutEffect, useMemo } from 'react';
 import { content } from '../content';
 import { scrollToElement } from '../lib/scroll';
+import { viewHref } from '../lib/view';
 import { makeLook, useAvatarInstance } from '../three/avatar';
 import { AvatarLights } from '../three/AvatarLights';
 
@@ -69,9 +70,14 @@ export function StaticHero() {
           {content.cta.kicker}
         </p>
         <h2 className="static-hero__cta">{content.cta.headline}</h2>
-        <button className="pill pill--light" onClick={() => scrollToElement('#work')}>
-          {content.cta.continueLabel} <span aria-hidden="true">↓</span>
-        </button>
+        <div className="static-hero__actions">
+          <button className="pill pill--light" onClick={() => scrollToElement('#work')}>
+            {content.cta.continueLabel} <span aria-hidden="true">↓</span>
+          </button>
+          <a className="pill pill--ghost" href={viewHref('full')}>
+            Full 3D experience <span aria-hidden="true">↗</span>
+          </a>
+        </div>
       </div>
     </section>
   );

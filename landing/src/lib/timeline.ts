@@ -33,7 +33,7 @@ export const T = {
 
   // Beat 5 — out of the screen
   whiteOut: [0.7, 0.735] as R,
-  blurOut: [0.7, 0.755] as R,
+  blurOut: [0.7, 0.744] as R, // in focus early enough to read what is open on the desktop
   roomFloat: [0.7, 0.8] as R,
   swapStage: 0.765,
   pullBack: [0.765, 0.805] as R,

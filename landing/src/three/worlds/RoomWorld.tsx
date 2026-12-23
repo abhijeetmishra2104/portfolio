@@ -3,11 +3,13 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { useEffect, useMemo } from 'react';
 import { director } from '../../lib/director';
-import { lerp, seg, smooth, span } from '../../lib/math';
+import { clamp, easeOut, lerp, seg, smooth, span } from '../../lib/math';
 import { fitFov } from '../../lib/screens';
 import { T } from '../../lib/timeline';
 import { driveAvatar, makeLook, useAvatarInstance } from '../avatar';
 import { AvatarLights } from '../AvatarLights';
+import { roundRect, UI_FONT } from '../room/canvas';
+import { DESKTOP_WINDOWS, WINDOW_PX } from '../room/windows';
 import { KIT_URL, kitSolid, makeFactory, setMaterial } from '../space/KitLayer';
 import { useNebula } from '../space/Nebula';
 import { useStars } from '../space/Stars';
@@ -30,27 +32,32 @@ export function RoomWorld() {
 }
 
 // ---------------------------------------------------------------------------
-// The desktop: a menu bar and a dock, drawn in screen space over the wallpaper.
-// Sizes are in units of screen height (2 = full height), so they keep their
-// proportions full screen and on the monitor alike.
+// The desktop: a menu bar, a dock and the open windows, drawn in screen space
+// over the wallpaper. Sizes are in units of screen height (2 = full height), so
+// they keep their proportions full screen and on the monitor alike.
 
 const hudVert = /* glsl */ `
 uniform vec2 uAnchor;  // -1, 0 or 1 on each axis
-uniform vec2 uMargin;  // x: gap from the anchored edge; y: distance of the centre from it
+uniform vec2 uMargin;  // x: gap from the anchored edge; y: distance of the centre from it (uEdge: of the near edge)
 uniform vec2 uSize;    // size, in screen-height units
-uniform float uMaxW;   // the widest it may be, as a share of the screen width
+uniform vec2 uMaxW;    // the widest it may be, as a share of the screen width: on a wide screen, on a tall one
 uniform float uFull;   // 1: stretch across the full width
+uniform float uEdge;   // 1: a window. Both margins are gaps from the anchored corner, and the side gap shrinks with it
+uniform float uScale;  // grows from its own centre
 varying vec2 vUv;
 void main() {
   vUv = uv;
   float aspect = projectionMatrix[1][1] / projectionMatrix[0][0];
   // Narrow screens shrink an element rather than let it run off the edge.
-  float k = min(1.0, uMaxW * 2.0 * aspect / uSize.x);
+  float maxW = mix(uMaxW.y, uMaxW.x, smoothstep(0.55, 0.85, aspect));
+  float k = min(1.0, maxW * 2.0 * aspect / uSize.x);
   float w = uSize.x * k / aspect;
   float h = uSize.y * mix(k, 1.0, uFull);
-  float x = uAnchor.x - uAnchor.x * (uMargin.x / aspect + w * 0.5) + position.x * w;
-  x = mix(x, position.x * 2.0, uFull);
-  float y = uAnchor.y * (1.0 - uMargin.y) + position.y * h;
+  float gap = uMargin.x * mix(1.0, k, uEdge) / aspect;
+  float cx = uAnchor.x - uAnchor.x * (gap + w * 0.5);
+  float cy = uAnchor.y * (1.0 - uMargin.y - uEdge * h * 0.5);
+  float x = mix(cx + position.x * w * uScale, position.x * 2.0, uFull);
+  float y = cy + position.y * h * uScale;
   gl_Position = vec4(x, y, 0.0, 1.0);
 }`;
 const hudFrag = /* glsl */ `
@@ -69,7 +76,11 @@ function hudMaterial(opts: {
   margin: [number, number];
   size: [number, number];
   maxW?: number;
+  /** The share of the width it may take on a tall screen; maxW when not given. */
+  maxWTall?: number;
   full?: boolean;
+  /** A window: see uEdge. */
+  edge?: boolean;
   map?: THREE.Texture;
   color?: [number, number, number, number];
 }) {
@@ -83,8 +94,10 @@ function hudMaterial(opts: {
       uAnchor: { value: new THREE.Vector2(...opts.anchor) },
       uMargin: { value: new THREE.Vector2(...opts.margin) },
       uSize: { value: new THREE.Vector2(...opts.size) },
-      uMaxW: { value: opts.maxW ?? 1 },
+      uMaxW: { value: new THREE.Vector2(opts.maxW ?? 1, opts.maxWTall ?? opts.maxW ?? 1) },
       uFull: { value: opts.full ? 1 : 0 },
+      uEdge: { value: opts.edge ? 1 : 0 },
+      uScale: { value: 1 },
       tMap: { value: opts.map ?? null },
       uUseMap: { value: opts.map ? 1 : 0 },
       uColor: { value: new THREE.Vector4(...(opts.color ?? [0, 0, 0, 0])) },
@@ -103,18 +116,6 @@ function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => 
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
   return t;
-}
-
-const UI_FONT = '"Inter", "Helvetica Neue", Arial, sans-serif';
-
-function roundRect(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  g.beginPath();
-  g.moveTo(x + r, y);
-  g.arcTo(x + w, y, x + w, y + h, r);
-  g.arcTo(x + w, y + h, x, y + h, r);
-  g.arcTo(x, y + h, x, y, r);
-  g.arcTo(x, y, x + w, y, r);
-  g.closePath();
 }
 
 const menuLeftTex = () =>
@@ -265,23 +266,92 @@ function clockText() {
     .replace(',', '');
 }
 
+/** How many times a second each window is redrawn. */
+const WINDOW_FPS = 8;
+/** The least space between the two windows on a side, in screen-height units. */
+const WINDOW_SPACE = 0.02;
+
 function useDesktop() {
   return useMemo(() => {
     const quad = new THREE.PlaneGeometry(1, 1);
     const BAR = 0.062;
+    const group = new THREE.Group();
+    const add = (m: THREE.ShaderMaterial, order: number) => {
+      const mesh = new THREE.Mesh(quad, m);
+      mesh.frustumCulled = false;
+      mesh.renderOrder = order;
+      group.add(mesh);
+      return mesh;
+    };
+
+    // The open windows, under the menu bar and the dock. On a wide screen they
+    // keep to the sides; on a tall one they are smaller, in a row top and bottom.
+    const windows = DESKTOP_WINDOWS.map((w, i) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = WINDOW_PX.w;
+      canvas.height = WINDOW_PX.h;
+      const g = canvas.getContext('2d')!;
+      w.draw(g, 0);
+      const map = new THREE.CanvasTexture(canvas);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.anisotropy = 4;
+      const mat = hudMaterial({
+        anchor: w.anchor,
+        margin: w.gap,
+        size: [w.width, (w.width * WINDOW_PX.h) / WINDOW_PX.w],
+        maxW: 0.31,
+        maxWTall: 0.47,
+        edge: true,
+        map,
+      });
+      return { spec: w, height: (w.width * WINDOW_PX.h) / WINDOW_PX.w, g, map, mat, mesh: add(mat, 10 + i) };
+    });
+    /**
+     * Keep the windows clear of what sits over the desktop's top corners (the
+     * site's own nav, while the desktop is full screen): `top` is how far down
+     * each side has to start, in screen-height units. A side's windows shrink
+     * together when they no longer fit between that and the dock.
+     */
+    const layout = (top: { left: number; right: number }) => {
+      for (const side of [-1, 1]) {
+        const col = windows.filter((w) => w.spec.anchor[0] === side);
+        const gaps = col.map((w) => (w.spec.anchor[1] > 0 ? Math.max(w.spec.gap[1], side < 0 ? top.left : top.right) : w.spec.gap[1]));
+        const room = 2 - WINDOW_SPACE - gaps.reduce((a, b) => a + b, 0);
+        const s = Math.min(1, room / col.reduce((a, w) => a + w.height, 0));
+        col.forEach((w, i) => {
+          w.mat.uniforms.uSize.value.set(w.spec.width * s, w.height * s);
+          w.mat.uniforms.uMargin.value.y = gaps[i];
+        });
+      }
+    };
+    let turn = 0;
+    let drawn = -1;
+    /** Redraw the windows, one a call in turn, so their clocks and meters move. */
+    const animate = (time: number) => {
+      if (time - drawn < 1 / (WINDOW_FPS * windows.length)) return;
+      drawn = time;
+      const w = windows[turn];
+      turn = (turn + 1) % windows.length;
+      w.spec.draw(w.g, time);
+      w.map.needsUpdate = true;
+    };
+    /** Open the windows one after another: k runs 0..1. */
+    const open = (k: number) => {
+      windows.forEach((w, i) => {
+        const o = smooth(clamp(k * (1 + 0.45 * (windows.length - 1)) - i * 0.45));
+        w.mesh.visible = o > 0.001;
+        w.mat.uniforms.uOpacity.value = o;
+        w.mat.uniforms.uScale.value = lerp(0.9, 1, easeOut(o));
+      });
+    };
+
     const mats = {
       bar: hudMaterial({ anchor: [0, 1], margin: [0, BAR / 2], size: [1, BAR], full: true, color: [0.04, 0.03, 0.1, 0.42] }),
       left: hudMaterial({ anchor: [-1, 1], margin: [0.04, BAR / 2], size: [0.96, 0.06], maxW: 0.55, map: menuLeftTex() }),
       right: hudMaterial({ anchor: [1, 1], margin: [0.04, BAR / 2], size: [0.48, 0.06], maxW: 0.32, map: menuRightTex(clockText()) }),
       dock: hudMaterial({ anchor: [0, -1], margin: [0, 0.03 + 0.12], size: [1.28, 0.24], maxW: 0.9, map: dockTex() }),
     };
-    const group = new THREE.Group();
-    Object.values(mats).forEach((m, i) => {
-      const mesh = new THREE.Mesh(quad, m);
-      mesh.frustumCulled = false;
-      mesh.renderOrder = 20 + i;
-      group.add(mesh);
-    });
+    Object.values(mats).forEach((m, i) => add(m, 20 + i));
     const tick = () => {
       (mats.right.uniforms.tMap.value as THREE.Texture).dispose();
       mats.right.uniforms.tMap.value = menuRightTex(clockText());
@@ -292,12 +362,12 @@ function useDesktop() {
     };
     const dispose = () => {
       quad.dispose();
-      Object.values(mats).forEach((m) => {
+      [...Object.values(mats), ...windows.map((w) => w.mat)].forEach((m) => {
         (m.uniforms.tMap.value as THREE.Texture | null)?.dispose();
         m.dispose();
       });
     };
-    return { group, tick, setOpacity, dispose };
+    return { group, tick, setOpacity, open, animate, layout, dispose };
   }, []);
 }
 
@@ -363,6 +433,16 @@ function WallpaperContent() {
     };
   }, [desktop, kit, trail]);
 
+  // The site's nav lies over the top corners of the desktop while it fills the
+  // view: start the windows below it. Measured in px, used in screen heights.
+  useEffect(() => {
+    const below = (selector: string) => {
+      const bottom = document.querySelector(selector)?.getBoundingClientRect().bottom ?? 0;
+      return bottom > 0 ? (bottom / size.height) * 2 + 0.03 : 0;
+    };
+    desktop.layout({ left: below('.nav__mark'), right: below('.studio') });
+  }, [desktop, size]);
+
   useFrame(() => {
     if (!director.active.has('room')) return;
     const p = director.p;
@@ -404,7 +484,13 @@ function WallpaperContent() {
     trail.scale.set(sz, sz, 1);
     trail.material.opacity = 0.55 * (1 - seg(p, 0.77, 0.8));
 
-    desktop.setOpacity(smooth(seg(p, T.swapRoom, T.swapRoom + 0.012)));
+    // The desktop fades up with the room, then its windows open one by one as
+    // the screen comes into focus. While the scenes warm up it shows faintly,
+    // so its textures are on the GPU before the first real frame.
+    const warm = director.warming > 0;
+    desktop.setOpacity(warm ? 0.01 : smooth(seg(p, T.swapRoom, T.swapRoom + 0.012)));
+    desktop.open(warm ? 1 : seg(p, T.swapRoom + 0.006, T.blurOut[1] - 0.008));
+    if (p >= T.swapRoom && p < T.monitorExit[1]) desktop.animate(time);
   }, -2);
 
   return (

@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { content } from '../content';
 import { director, onProgress } from '../lib/director';
-import { scrollToElement } from '../lib/scroll';
+import { jumpToElement, scrollToElement } from '../lib/scroll';
 import { T } from '../lib/timeline';
+import { viewHref } from '../lib/view';
 import { MusicStudio } from './MusicStudio';
 
 export function Nav({ reduced }: { reduced: boolean }) {
@@ -16,10 +17,12 @@ export function Nav({ reduced }: { reduced: boolean }) {
     if (reduced) {
       el.dataset.theme = 'dark';
       el.dataset.mark = 'on';
+      el.dataset.skip = 'off';
       return;
     }
     let theme = '';
     let mark = '';
+    let skip = '';
     // Past the 3D sequence the canvas may stop updating progress (say after a
     // jump to the bottom), so the page sections switch the logo on themselves.
     let inSections = false;
@@ -30,6 +33,10 @@ export function Nav({ reduced }: { reduced: boolean }) {
       const m = p >= T.swapIntro || inSections ? 'on' : 'off';
       if (t !== theme) el.dataset.theme = theme = t;
       if (m !== mark) el.dataset.mark = mark = m;
+      // "Skip to work" is offered while the story plays, until its finale
+      // starts: that runs straight to the closing screen, which has its own way on.
+      const k = p < T.white[0] && !inSections ? 'on' : 'off';
+      if (k !== skip) el.dataset.skip = skip = k;
     };
     apply(director.p);
     // Measured on every scroll rather than with a ScrollTrigger, whose cached
@@ -89,7 +96,7 @@ export function Nav({ reduced }: { reduced: boolean }) {
   };
 
   return (
-    <header className="nav" ref={ref} data-theme="light" data-mark="off">
+    <header className="nav" ref={ref} data-theme="light" data-mark="off" data-skip="off" data-menu={open ? 'open' : 'closed'}>
       <a className="nav__mark" href="#top" aria-label={`${content.name}, back to top`} onClick={(e) => (e.preventDefault(), scrollToElement('#top'))}>
         <img className="nav__logo" src="/brand/logo-96.png" alt="" width={40} height={40} />
         <span className="nav__name">{content.name}</span>
@@ -115,6 +122,11 @@ export function Nav({ reduced }: { reduced: boolean }) {
           </button>
         </div>
         <MusicStudio hidden={open} />
+        {!reduced && (
+          <button className="pill skip" onClick={() => jumpToElement('#work')}>
+            Skip to work <span aria-hidden="true">↓</span>
+          </button>
+        )}
       </div>
       <nav id="site-menu" className={`menu ${open ? 'menu--open' : ''}`} aria-label="Site" hidden={!open}>
         <ul>
@@ -122,6 +134,16 @@ export function Nav({ reduced }: { reduced: boolean }) {
           <li><button onClick={() => go('#achievements')}>Achievements</button></li>
           <li><button onClick={() => go('#contact')}>Contact</button></li>
         </ul>
+        {/* A plain link (a reload): the two views set the page up differently from the start. */}
+        {reduced ? (
+          <a className="menu__view" href={viewHref('full')}>
+            Full 3D experience <span>scroll-driven, with motion</span>
+          </a>
+        ) : (
+          <a className="menu__view" href={viewHref('simple')}>
+            Simple view <span>no 3D, straight to the content</span>
+          </a>
+        )}
         <ul className="menu__links">
           {content.contact.links.map((l) => (
             <li key={l.href}>

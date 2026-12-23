@@ -121,6 +121,31 @@ export function scrollToElement(el: HTMLElement | string) {
   else target.scrollIntoView({ behavior: 'smooth' });
 }
 
+/**
+ * Jump straight to an element behind a brief dark veil, rather than scrolling
+ * there: the story is some twenty screens long, and rushing the 3D through all
+ * of it in a second would be a strobe.
+ */
+export function jumpToElement(el: string) {
+  const target = document.querySelector<HTMLElement>(el);
+  if (!target) return;
+  const land = () => {
+    const y = Math.round(target.getBoundingClientRect().top + window.scrollY);
+    if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+    else window.scrollTo(0, y);
+    ScrollTrigger.update();
+    director.snap = true;
+  };
+  const veil = document.getElementById('veil');
+  if (!veil) return land();
+  veil.dataset.on = 'on';
+  window.setTimeout(() => {
+    land();
+    // Give the 3D a few frames to draw the new place before the veil lifts.
+    window.setTimeout(() => (veil.dataset.on = 'off'), 200);
+  }, 280);
+}
+
 /** Smooth-scroll to a pixel position. */
 export function scrollToY(y: number, duration = 1.6) {
   if (lenis) lenis.scrollTo(y, { duration });

@@ -3,6 +3,7 @@ import { content } from './content';
 import { initScroll, stopScroll } from './lib/scroll';
 import { SEQUENCE_SCREENS } from './lib/timeline';
 import { detectTier, QUALITY, type Tier } from './lib/tier';
+import { FORCED_VIEW, viewHref } from './lib/view';
 import { Loader } from './ui/Loader';
 import { Nav } from './ui/Nav';
 import { FinalOverlay } from './ui/FinalOverlay';
@@ -13,12 +14,16 @@ import { Sections } from './ui/Sections';
 const Experience = lazy(() => import('./three/Experience').then((m) => ({ default: m.Experience })));
 const StaticHero = lazy(() => import('./ui/StaticHero').then((m) => ({ default: m.StaticHero })));
 
-const FORCE_REDUCED = new URLSearchParams(location.search).get('motion') === 'reduce';
-
-function usePrefersReducedMotion() {
-  const [reduced, setReduced] = useState(() => FORCE_REDUCED || matchMedia('(prefers-reduced-motion: reduce)').matches);
+/**
+ * True for the simple view: asked for in the address, or, when the address
+ * does not say, by a system that prefers reduced motion.
+ */
+function useSimpleView() {
+  const [reduced, setReduced] = useState(() =>
+    FORCED_VIEW ? FORCED_VIEW === 'simple' : matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
   useEffect(() => {
-    if (FORCE_REDUCED) return;
+    if (FORCED_VIEW) return;
     const mq = matchMedia('(prefers-reduced-motion: reduce)');
     const on = () => setReduced(mq.matches);
     mq.addEventListener('change', on);
@@ -28,11 +33,11 @@ function usePrefersReducedMotion() {
 }
 
 export function App() {
-  const reduced = usePrefersReducedMotion();
+  const reduced = useSimpleView();
   const [tier, setTier] = useState<Tier>(() => detectTier());
   const quality = useMemo(() => QUALITY[tier], [tier]);
   const [ready, setReady] = useState(false);
-  // The loader has lifted (after "Enter with sound" when the browser asked for a click).
+  // The loader has lifted.
   const [opened, setOpened] = useState(false);
   const markOpened = useCallback(() => setOpened(true), []);
   const sequence = useRef<HTMLElement>(null);
@@ -50,7 +55,7 @@ export function App() {
 
   return (
     <>
-      <Loader ready={ready || reduced} onOpen={markOpened} />
+      <Loader ready={ready || reduced} onOpen={markOpened} simpleHref={reduced ? undefined : viewHref('simple')} />
       <Nav reduced={reduced} />
 
       {reduced ? (
@@ -72,6 +77,8 @@ export function App() {
           <CareerOverlay />
           <FinalOverlay />
           <ScrollBar />
+          {/* Covers the view for the instant a jump (skip to the work) takes. */}
+          <div id="veil" className="veil" aria-hidden="true" />
         </>
       )}
 

@@ -1,11 +1,9 @@
 // The music studio's engine: one <audio> element, a playlist that loops, and a
 // tiny store the UI subscribes to.
 //
-// The music tries to start, fading in, the moment the page starts loading.
-// Browsers refuse sound until the visitor has clicked, tapped or pressed a key
-// (unless they already trust the site); then it starts on the first such
-// gesture, and the loader ends on an "Enter with sound" button so that gesture
-// comes straight away. Every visit starts the music; only the chosen track is remembered.
+// The site opens silent. Music starts only when the visitor asks for it, from
+// the studio under the nav (afterwards the keyboard's media keys work too).
+// Only the chosen track is remembered between visits.
 
 import { content } from '../content';
 
@@ -34,10 +32,8 @@ const VOLUME = 0.55;
 export interface MusicState {
   index: number;
   playing: boolean;
-  /** No gesture yet: the music is waiting for the first click, tap or key. */
-  waiting: boolean;
-  /** The browser refused to start the music without a gesture. */
-  blocked: boolean;
+  /** The visitor has started the music at least once this visit. */
+  started: boolean;
   error: boolean;
 }
 
@@ -60,8 +56,7 @@ const saved = Number(read(KEY_TRACK));
 let state: MusicState = {
   index: Number.isInteger(saved) && saved >= 0 && saved < TRACKS.length ? saved : 0,
   playing: false,
-  waiting: TRACKS.length > 0,
-  blocked: false,
+  started: false,
   error: false,
 };
 const listeners = new Set<(s: MusicState) => void>();
@@ -84,7 +79,7 @@ function el() {
   audio = new Audio();
   audio.preload = 'none';
   audio.src = TRACKS[state.index].src;
-  audio.addEventListener('play', () => set({ playing: true, waiting: false, error: false }));
+  audio.addEventListener('play', () => set({ playing: true, started: true, error: false }));
   audio.addEventListener('pause', () => set({ playing: false }));
   audio.addEventListener('ended', () => select(state.index + 1, true));
   audio.addEventListener('error', () => set({ playing: false, error: true }));
@@ -127,7 +122,7 @@ export function play() {
 export function pause() {
   if (!audio) return;
   fadeTo(0, 250, () => audio?.pause());
-  set({ playing: false, waiting: false });
+  set({ playing: false });
 }
 
 export const toggle = () => (state.playing ? pause() : play());
@@ -137,7 +132,7 @@ export function select(i: number, autoplay = false) {
   if (!TRACKS.length) return;
   const index = ((i % TRACKS.length) + TRACKS.length) % TRACKS.length;
   const a = el();
-  const keep = autoplay || state.playing || state.waiting;
+  const keep = autoplay || state.playing;
   write(KEY_TRACK, String(index));
   set({ index, error: false });
   a.src = TRACKS[index].src;
@@ -162,14 +157,11 @@ function updateSession() {
   });
 }
 
-let started = false;
-/**
- * Call once, as the page starts: try to start the music straight away, fall
- * back to the first gesture, and wire the media keys.
- */
+let wired = false;
+/** Call once, as the page starts: wire the media keys. Nothing plays until asked. */
 export function initMusic() {
-  if (started || !TRACKS.length) return;
-  started = true;
+  if (wired || !TRACKS.length) return;
+  wired = true;
   updateSession();
   if ('mediaSession' in navigator) {
     navigator.mediaSession.setActionHandler('play', play);
@@ -177,39 +169,4 @@ export function initMusic() {
     navigator.mediaSession.setActionHandler('nexttrack', next);
     navigator.mediaSession.setActionHandler('previoustrack', prev);
   }
-  // The events browsers count as a gesture that may start sound.
-  const GESTURES = ['pointerdown', 'pointerup', 'touchend', 'keydown'] as const;
-  const kick = (e: Event) => {
-    // The studio's own buttons handle themselves.
-    if (e.target instanceof Element && e.target.closest('[data-studio]')) return;
-    if (!state.waiting) return off();
-    attempt();
-  };
-  const off = () => GESTURES.forEach((g) => window.removeEventListener(g, kick, true));
-  // Dev only: ?autoplay=block behaves like a browser that refuses sound until a click.
-  let simulateBlock = import.meta.env.DEV && new URLSearchParams(location.search).get('autoplay') === 'block';
-  const attempt = () => {
-    const a = el();
-    a.volume = 0;
-    const tryPlay = simulateBlock ? Promise.reject(new Error('blocked (simulated)')) : a.play();
-    simulateBlock = false; // the next attempt comes from a gesture
-    tryPlay.then(
-      () => {
-        off();
-        set({ blocked: false });
-        fadeTo(VOLUME, 1600);
-      },
-      () => {
-        // Not allowed yet: wait for a gesture.
-        if (state.waiting) set({ blocked: true });
-      },
-    );
-  };
-  GESTURES.forEach((g) => window.addEventListener(g, kick, true));
-  attempt(); // right away: many browsers allow it, especially on a return visit
-}
-
-/** The loader's "Enter without sound": no music this visit (the player can still start it). */
-export function declineMusic() {
-  set({ waiting: false, blocked: false });
 }

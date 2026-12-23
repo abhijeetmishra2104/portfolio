@@ -2,6 +2,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
+import { seo } from './vite.seo';
 
 /** Dev only: lets the /?portrait page save its render to scripts/out/. */
 function saveRenders(): Plugin {
@@ -41,7 +42,7 @@ function dropLocalAudio(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), saveRenders(), dropLocalAudio()],
+  plugins: [react(), seo(), saveRenders(), dropLocalAudio()],
   server: { port: 5180 },
   build: { chunkSizeWarningLimit: 1600 },
 });
