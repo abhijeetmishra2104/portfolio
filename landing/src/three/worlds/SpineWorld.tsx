@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useTexture } from '@react-three/drei';
 import { useEffect, useMemo, useRef } from 'react';
-import { content } from '../../content';
+import { featuredProjects } from '../../content';
 import { director } from '../../lib/director';
 import { clamp, damp, lerp, smooth, smoother } from '../../lib/math';
 import { fitFov } from '../../lib/screens';
@@ -16,7 +16,7 @@ import { SKULL_CENTER, updateSkull, useSkull } from '../spine/Skull';
 
 const FOV = 38;
 const FOG = '#05060b';
-const IMAGES = content.projects.map((p) => p.image);
+const IMAGES = featuredProjects.map((p) => p.image);
 const UP = new THREE.Vector3(0, 1, 0);
 
 const backdropFrag = /* glsl */ `
@@ -66,7 +66,7 @@ function SpineContent({ quality }: { quality: Quality }) {
   const spine = useSpine(fog);
   const skull = useSkull(spine.boneMaterial);
   const growths = useGrowths(SPINE_TOP - 1, SPINE_BOTTOM + 1, Math.round(quality.particles * 3.6), fog);
-  const cards = useMemo(() => makeCards(content.projects, textures, fog), [textures, fog]);
+  const cards = useMemo(() => makeCards(featuredProjects, textures, fog), [textures, fog]);
   useEffect(
     () => () => {
       for (const c of cards) for (const t of [c.title, c.meta, c.index]) t.dispose();

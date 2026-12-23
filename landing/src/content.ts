@@ -9,11 +9,11 @@ export const content = {
   name: 'Abhijeet Mishra',
   /** Short mark for the top-left of the nav. */
   initials: 'AM',
-  role: 'Software engineer — web, Web3 and systems', // DRAFT
+  role: 'Software engineer — backend, distributed systems and AI', // DRAFT
 
   /** Beat 1: the paragraph beside the device. */
   intro: [
-    "I'm studying for a B.Tech in Electronics and Communication Engineering at IIIT Bhagalpur. My work lives where full-stack engineering meets decentralised systems, and the infrastructure that keeps both of them standing.",
+    "I'm studying for a B.Tech in Electronics and Communication Engineering at IIIT Bhagalpur. I build backends, event-driven systems and LLM agents, and the tests and guardrails that keep them dependable.", // DRAFT
   ],
 
   /** Beat 1: the details around the device. */
@@ -56,8 +56,13 @@ export const content = {
   /**
    * The career journey between the headline and the tunnel, oldest first.
    * `kind` 'job' stops are planets; 'campus' stops are small moons with outposts.
-   * `highlights` are optional lines under a stop. They are empty: the earlier
-   * ones were figures nobody had checked. Add only what you can stand behind.
+   *
+   * For each stop: `short` names it in the stepper; `figures` are the three
+   * numbers pinned to its planet; `summary` is the pair of short lines beside
+   * them (**…** marks a phrase to stand out); `highlights` are the full lines,
+   * shown in the simple view's list; `stack` is what the work was built with.
+   * All of it is the résumé's (public/resume.pdf), except HackerRank Campus
+   * Crew, which the résumé does not cover: its lines are the site's earlier ones.
    */
   experience: {
     kicker: 'Flight log',
@@ -67,38 +72,106 @@ export const content = {
         kind: 'campus',
         role: 'Student Mentor & Web Team Lead',
         org: 'Adhyaay, IIIT Bhagalpur',
+        short: 'Adhyaay',
         period: 'Aug 2024 — Apr 2025',
-        highlights: [],
+        figures: [
+          { value: '6', label: 'member web team led' },
+          { value: '20+', label: 'students mentored' },
+          { value: '−50%', label: 'admin effort' },
+        ],
+        summary: [
+          'Led the web team and mentored students, **raising engagement 30%**.',
+        ],
+        highlights: [
+          'Led a 6-member web team and mentored 20+ students, cutting admin effort 50% and raising engagement 30%.',
+        ],
+        stack: [],
       },
       {
         kind: 'campus',
         role: "Training & Placement Coordinator, Batch '27",
         org: 'IIIT Bhagalpur',
+        short: 'Placements',
         period: 'Jan 2025 — Present',
-        highlights: [],
+        figures: [
+          { value: '300+', label: 'students coordinated' },
+          { value: '+20%', label: 'placement rate' },
+          { value: '+15%', label: 'package' },
+        ],
+        summary: [
+          'Coordinated placements and **recruiter communication** for the batch.',
+        ],
+        highlights: [
+          'Coordinated placements and recruiter communication for 300+ students, lifting placement rate 20% and package 15%.',
+        ],
+        stack: [],
       },
       {
         kind: 'campus',
         role: 'HackerRank Campus Crew',
         org: 'HackerRank',
+        short: 'HackerRank',
         period: '2025 — Present',
-        highlights: [],
+        figures: [
+          { value: '24h', label: 'hackathon, the college’s first' },
+          { value: '500+', label: 'hackathon participants' },
+          { value: '150+', label: 'ideathon participants' },
+        ],
+        summary: [
+          "Ran the college's first 24-hour hackathon, **HackTopia**, with 500+ participants.",
+          'And its first 10-hour ideathon, with 150+.',
+        ],
+        highlights: [
+          "Ran the college's first 24-hour hackathon, HackTopia, with 500+ participants.",
+          'And its first 10-hour ideathon, with 150+.',
+        ],
+        stack: [],
       },
       {
         kind: 'job',
         role: 'Web Development Intern',
         org: 'Digital Prospects Consulting · Remote',
+        short: 'Digital Prospects',
         period: 'May 2025 — Jul 2025',
-        highlights: [],
+        figures: [
+          { value: '45%', label: 'lower average API latency' },
+          { value: '99.9%', label: 'uptime in production' },
+          { value: '15%', label: 'fewer integration issues' },
+        ],
+        summary: [
+          'Optimized REST API endpoints with **MySQL and Redis caching**.',
+          'Hardened releases through peer code reviews and a **Git branching strategy**.',
+        ],
+        highlights: [
+          'Optimized REST API endpoints in Node.js and Express.js with MySQL and Redis caching, cutting average latency 45% and sustaining 99.9% uptime in production.',
+          'Hardened release quality through peer code reviews and a Git branching strategy, reducing integration issues 15%.',
+        ],
+        stack: ['Node.js', 'Express.js', 'MySQL', 'Redis'],
       },
       {
         kind: 'job',
         role: 'Software Developer',
         org: 'Lean Protocol · Remote',
+        short: 'Lean Protocol',
         period: 'Aug 2026 — Present',
-        highlights: [],
+        figures: [
+          { value: '340', label: 'REST endpoints for 5 client apps' },
+          { value: '900×', label: 'fewer background DB queries' },
+          { value: '2,100+', label: 'automated tests in 183 files' },
+        ],
+        summary: [
+          'Architected a GLP-1 telehealth platform as **sole engineer**.',
+          '**125 PostgreSQL tables** across 104 Prisma migrations; clinical and payment rows are append-only.',
+        ],
+        highlights: [
+          'Architected a GLP-1 telehealth platform as sole engineer: an Express.js REST API of 340 endpoints serving 5 client apps.',
+          'Modeled 125 PostgreSQL tables across 104 Prisma migrations, with clinical and payment rows append-only.',
+          'Cut background database queries 900x (43,200 to 48 a day) with a wake-on-commit transactional outbox.',
+          'Wrote 2,100+ automated tests across 183 test files.',
+        ],
+        stack: ['Express.js', 'PostgreSQL', 'Prisma', 'Neon'],
       },
-    ] as { kind: 'job' | 'campus'; role: string; org: string; period: string; highlights: string[] }[],
+    ] as CareerStop[],
   },
 
   /**
@@ -107,9 +180,16 @@ export const content = {
    * Optional: `wake` for a live site on a host that sleeps when idle, and
    * `liveNote`, a short caution shown beside its link.
    */
+  /**
+   * `featured` projects are the cards on the spine, in this order; the rest
+   * follow in the compact "More work" list. `caseStudy` names a write-up in
+   * src/caseStudies.ts.
+   */
   projects: [
     {
       title: 'Support Agent',
+      featured: true,
+      caseStudy: 'support-agent',
       kind: 'Support agent with memory',
       line: 'Looks up orders, issues refunds and changes addresses within a written policy, remembers customers across conversations and hands off to a human. The agent loop is written by hand and every rule is enforced in code.',
       tech: ['Python', 'OpenAI SDK', 'FastAPI', 'pgvector', 'React'],
@@ -118,7 +198,23 @@ export const content = {
       image: '/projects/support-agent.jpg',
     },
     {
+      title: 'AsyncForge',
+      featured: true,
+      caseStudy: 'asyncforge',
+      kind: 'Async AI task processing',
+      line: 'Fault-tolerant, horizontally scalable asynchronous AI task processing on PostgreSQL and RabbitMQ.',
+      tech: ['TypeScript', 'RabbitMQ', 'PostgreSQL', 'Gemini'],
+      github: 'https://github.com/abhijeetmishra2104/asyncForge',
+      live: 'https://asyncforge.onrender.com',
+      // The host sleeps when idle: the page pings it early, and says the first load is slow.
+      wake: true,
+      liveNote: 'Free-tier server: the first load can take half a minute.',
+      image: '/projects/asyncforge.jpg',
+    },
+    {
       title: 'MedRAG',
+      featured: true,
+      caseStudy: 'medrag',
       kind: 'Cited answers over PubMed',
       line: 'Answers a research question from 264,503 PubMed abstracts with every claim citing a paper, or says the papers do not answer it. It finds 86% of the relevant papers in the top 20 on held-out questions.',
       tech: ['Python', 'Qdrant', 'BM25', 'MedCPT', 'FastAPI'],
@@ -127,7 +223,18 @@ export const content = {
       image: '/projects/medrag.jpg',
     },
     {
+      title: 'Recoup',
+      featured: true,
+      kind: 'AI revenue recovery agent',
+      line: 'Opens a case for every failed payment, works out what is recoverable and runs a bounded recovery loop. The model ranks and drafts; only deterministic code behind 19 policy checks can move money.',
+      tech: ['Next.js 15', 'PostgreSQL', 'BullMQ', 'Claude', 'Razorpay'],
+      github: 'https://github.com/abhijeetmishra2104/Recoup-AI',
+      live: '',
+      image: '/projects/recoup.jpg',
+    },
+    {
       title: 'Retention Engine',
+      featured: true,
       kind: 'Churn model and targeting',
       line: "From two years of a UK retailer's invoices to a decision: who is about to stop buying, and who is worth a discount. The riskiest tenth of customers churned at 60.4%, and a blanket voucher would have lost £59,561.",
       tech: ['Python', 'DuckDB', 'scikit-learn', 'LightGBM', 'Streamlit'],
@@ -135,6 +242,16 @@ export const content = {
       live: 'https://abhijeet-retention-engine.streamlit.app',
       liveNote: "On Streamlit's free tier: it may ask to be woken first.",
       image: '/projects/retention-engine.jpg',
+    },
+    {
+      title: 'VitalSense',
+      featured: true,
+      kind: 'Patient vitals monitor',
+      line: 'ECG, SpO2 and temperature streamed into a server-side DSP pipeline validated against MIT-BIH at 98.7% sensitivity. When data stops, the numbers are withdrawn, not held.',
+      tech: ['Node.js', 'WebSockets', 'SciPy', 'ESP32'],
+      github: 'https://github.com/abhijeetmishra2104/vitalSense',
+      live: '',
+      image: '/projects/vitalsense.jpg',
     },
     {
       title: 'Credit Risk',
@@ -146,15 +263,6 @@ export const content = {
       image: '/projects/credit-risk.jpg',
     },
     {
-      title: 'Recoup',
-      kind: 'AI revenue recovery agent',
-      line: 'Opens a case for every failed payment, works out what is recoverable and runs a bounded recovery loop. The model ranks and drafts; only deterministic code behind 19 policy checks can move money.',
-      tech: ['Next.js 15', 'PostgreSQL', 'BullMQ', 'Claude', 'Razorpay'],
-      github: 'https://github.com/abhijeetmishra2104/Recoup-AI',
-      live: '',
-      image: '/projects/recoup.jpg',
-    },
-    {
       title: 'InkSight',
       kind: 'AI exam answer grader',
       line: 'Reads a handwritten answer sheet, maps every answer to its question, grades it and highlights exactly where on the sheet it was written.',
@@ -164,15 +272,6 @@ export const content = {
       image: '/projects/inksight.jpg',
     },
     {
-      title: 'VitalSense',
-      kind: 'Patient vitals monitor',
-      line: 'ECG, SpO2 and temperature streamed into a server-side DSP pipeline validated against MIT-BIH at 98.7% sensitivity. When data stops, the numbers are withdrawn, not held.',
-      tech: ['Node.js', 'WebSockets', 'SciPy', 'ESP32'],
-      github: 'https://github.com/abhijeetmishra2104/vitalSense',
-      live: '',
-      image: '/projects/vitalsense.jpg',
-    },
-    {
       title: 'Sidekick AI',
       kind: 'Self-evaluating agent',
       line: 'Plans, uses real tools, grades itself against your success criterion and retries with feedback until it passes.',
@@ -180,18 +279,6 @@ export const content = {
       github: 'https://github.com/abhijeetmishra2104/sideKickAI',
       live: '',
       image: '/projects/sidekickai.jpg',
-    },
-    {
-      title: 'AsyncForge',
-      kind: 'Async AI task processing',
-      line: 'Fault-tolerant, horizontally scalable asynchronous AI task processing on PostgreSQL and RabbitMQ.',
-      tech: ['TypeScript', 'RabbitMQ', 'PostgreSQL', 'Groq'],
-      github: 'https://github.com/abhijeetmishra2104/asyncForge',
-      live: 'https://asyncforge.onrender.com',
-      // The host sleeps when idle: the page pings it early, and says the first load is slow.
-      wake: true,
-      liveNote: 'Free-tier server: the first load can take half a minute.',
-      image: '/projects/asyncforge.jpg',
     },
     {
       title: 'SonicScribe',
@@ -212,15 +299,6 @@ export const content = {
       image: '/projects/portfolio.jpg',
     },
     {
-      title: 'ERC-20 Token',
-      kind: 'Fungible token from scratch',
-      line: 'A simplified ERC-20 written from the Ethereum standards up, to understand how fungible tokens work inside.',
-      tech: ['Solidity', 'Foundry', 'Anvil', 'Sepolia'],
-      github: 'https://github.com/abhijeetmishra2104/ERC-20-token',
-      live: '',
-      image: '/projects/erc-20.jpg',
-    },
-    {
       title: 'Fair Lottery',
       kind: 'Provably fair smart contract',
       line: 'A decentralised lottery that picks winners with Chainlink VRF v2.5, tested end to end with Foundry.',
@@ -239,6 +317,15 @@ export const content = {
       image: '/projects/medium.jpg',
     },
     {
+      title: 'ERC-20 Token',
+      kind: 'Fungible token from scratch',
+      line: 'A simplified ERC-20 written from the Ethereum standards up, to understand how fungible tokens work inside.',
+      tech: ['Solidity', 'Foundry', 'Anvil', 'Sepolia'],
+      github: 'https://github.com/abhijeetmishra2104/ERC-20-token',
+      live: '',
+      image: '/projects/erc-20.jpg',
+    },
+    {
       title: 'NFT Collection',
       kind: 'ERC-721 collections',
       line: 'Two ERC-721 collections built on OpenZeppelin with Foundry: a basic NFT, and a mood NFT that flips between happy and sad with its SVG artwork encoded on-chain.',
@@ -248,6 +335,41 @@ export const content = {
       image: '/projects/nft.jpg',
     },
   ] as readonly ProjectEntry[],
+
+  /** Skills, grouped as on the résumé. */
+  skills: {
+    title: 'Skills',
+    groups: [
+      { label: 'Backend', items: ['Node.js', 'Express.js', 'FastAPI', 'Flask', 'REST API design', 'GraphQL', 'gRPC', 'WebSockets', 'JWT authentication'] },
+      { label: 'Databases', items: ['PostgreSQL', 'pgvector', 'MySQL', 'Redis', 'MongoDB', 'DynamoDB', 'Prisma ORM', 'SQLAlchemy', 'Schema design'] },
+      { label: 'Messaging & architecture', items: ['RabbitMQ', 'Kafka', 'Event-driven architecture', 'Transactional outbox', 'Idempotency', 'Distributed systems'] },
+      { label: 'AI / LLM', items: ['LLM agents', 'RAG', 'Vector embeddings', 'LLM evaluation', 'Prompt engineering', 'Guardrails', 'OpenAI API', 'Ollama', 'LangChain', 'LangGraph', 'Gemini'] },
+      { label: 'DevOps & cloud', items: ['Docker', 'Kubernetes', 'Terraform', 'AWS', 'Google Cloud (GKE)', 'GitHub Actions CI/CD', 'Prometheus', 'Grafana', 'Sentry'] },
+      { label: 'Languages', items: ['JavaScript', 'TypeScript', 'Python', 'SQL', 'C++', 'Solidity'] },
+      { label: 'Frontend', items: ['React', 'Next.js', 'React Native (Expo)'] },
+    ],
+  },
+
+  /** Education and certifications, as on the résumé; certificate links from the earlier site. */
+  education: {
+    title: 'Education',
+    certificationsTitle: 'Certifications',
+    school: {
+      period: 'Aug 2023 — Jul 2027 (expected)',
+      name: 'Indian Institute of Information Technology, Bhagalpur',
+      degree: 'B.Tech, Electronics and Communication Engineering',
+      detail: 'CGPA 8.93 / 10.00',
+      coursework: ['Object-oriented programming', 'Operating systems', 'DBMS', 'Computer networks'],
+    },
+    certifications: [
+      { title: 'Certified Application Developer (CAD)', issuer: 'ServiceNow', year: 'Jun 2026', href: 'https://www.credly.com/badges/f188e150-137c-4442-8c2f-9c0fa832ac00/linked_in_profile' },
+      { title: 'Certified System Administrator (CSA)', issuer: 'ServiceNow', year: 'Jun 2026', href: 'https://www.credly.com/badges/55e500b4-1c0f-4655-9417-e4cf9c886c44/linked_in_profile' },
+      { title: 'Foundry Fundamentals', issuer: 'Cyfrin Updraft', year: '2026', href: 'https://profiles.cyfrin.io/u/abhijeetmishra2104/achievements/foundry' },
+      { title: 'Solidity Smart Contract Development', issuer: 'Cyfrin Updraft', year: '2026', href: 'https://profiles.cyfrin.io/u/abhijeetmishra2104/achievements/solidity' },
+      { title: 'Blockchain Basics', issuer: 'Cyfrin Updraft', year: '2026', href: 'https://profiles.cyfrin.io/u/abhijeetmishra2104/achievements/blockchain-basics' },
+      { title: 'Full-Stack Developer', issuer: '100xdevs', year: 'Jun 2024', href: 'https://drive.google.com/file/d/1VpmOTUYDzYc5uIiUp6V6aMtG8q1DeGJo/view?usp=sharing' },
+    ],
+  },
 
   /** After the work: achievements, each with its headline figure set large. */
   achievements: {
@@ -268,6 +390,14 @@ export const content = {
         tag: '5th place',
         date: '2026',
         link: null,
+      },
+      {
+        metric: 'Semis',
+        title: 'Flipkart GRiD 8.0',
+        description: 'Reached the semi-finals of Flipkart GRiD 8.0.',
+        tag: 'Semi-finalist',
+        date: 'Flipkart',
+        link: { label: 'Certificate', href: 'https://drive.google.com/file/d/1LwyhLe8Xw5_K2nJkkXZJmdedSSa49CQO/view' },
       },
       {
         metric: '24h',
@@ -349,6 +479,18 @@ export const content = {
 
 export type Content = typeof content;
 
+export interface CareerStop {
+  kind: 'job' | 'campus';
+  role: string;
+  org: string;
+  short: string;
+  period: string;
+  figures: { value: string; label: string }[];
+  summary: string[];
+  highlights: string[];
+  stack: string[];
+}
+
 interface ProjectEntry {
   title: string;
   kind: string;
@@ -359,9 +501,15 @@ interface ProjectEntry {
   image: string;
   wake?: boolean;
   liveNote?: string;
+  featured?: boolean;
+  caseStudy?: string;
 }
 
 export type Project = (typeof content.projects)[number];
+
+/** The cards on the spine, and the projects listed after it. */
+export const featuredProjects = content.projects.filter((p) => p.featured);
+export const moreProjects = content.projects.filter((p) => !p.featured);
 
 /** Where a project's main link goes: the live site if there is one, else the repository. */
 export const projectLink = (p: Project) => p.live || p.github;

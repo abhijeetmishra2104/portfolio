@@ -1,6 +1,7 @@
 import process from 'node:process';
 import type { HtmlTagDescriptor, Plugin } from 'vite';
-import { content } from './src/content';
+import { caseStudyOf } from './src/caseStudies';
+import { content, featuredProjects, moreProjects } from './src/content';
 
 /**
  * The site's public address, used for the canonical link, the link-preview
@@ -26,12 +27,23 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 function pageText() {
   const c = content;
   const items = (list: readonly string[]) => list.map((t) => `<li>${esc(t)}</li>`).join('');
-  const work = c.projects
-    .map(
-      (p) =>
-        `<li><h3><a href="${esc(p.live || p.github)}">${esc(p.title)}</a></h3><p>${esc(p.kind)}. ${esc(p.line)}</p>` +
-        `<p>${esc(p.tech.join(', '))}. <a href="${esc(p.github)}">Source</a></p></li>`,
-    )
+  const project = (p: (typeof c.projects)[number]) => {
+    const study = caseStudyOf(p.caseStudy);
+    return (
+      `<li><h3><a href="${esc(p.live || p.github)}">${esc(p.title)}</a></h3><p>${esc(p.kind)}. ${esc(p.line)}</p>` +
+      (study
+        ? `<p>${esc(study.summary)}</p><ul>${study.figures.map((f) => `<li>${esc(f.value)}: ${esc(f.label)}</li>`).join('')}</ul>` +
+          `<p>${esc(study.hardPart.title)}. ${study.hardPart.text.map(esc).join(' ')}</p>`
+        : '') +
+      `<p>${esc(p.tech.join(', '))}. <a href="${esc(p.github)}">Source</a></p></li>`
+    );
+  };
+  const work = featuredProjects.map(project).join('');
+  const more = moreProjects.map(project).join('');
+  const skills = c.skills.groups.map((g) => `<li>${esc(g.label)}: ${esc(g.items.join(', '))}</li>`).join('');
+  const school = c.education.school;
+  const certs = c.education.certifications
+    .map((x) => `<li><a href="${esc(x.href)}">${esc(x.title)}</a>, ${esc(x.issuer)}, ${esc(x.year)}</li>`)
     .join('');
   const experience = c.experience.stops
     .map((s) => `<li><h3>${esc(s.role)}, ${esc(s.org)}</h3><p>${esc(s.period)}</p>${s.highlights.length ? `<ul>${items(s.highlights)}</ul>` : ''}</li>`)
@@ -49,7 +61,10 @@ function pageText() {
     '<div class="prerender">' +
     `<header><h1>${esc(c.name)}</h1><p>${esc(c.role)}</p><p>${esc(c.hero.heading)}</p>${c.intro.map((t) => `<p>${esc(t)}</p>`).join('')}</header>` +
     `<section><h2>Selected work</h2><ul>${work}</ul></section>` +
+    `<section><h2>More work</h2><ul>${more}</ul></section>` +
     `<section><h2>${esc(c.experience.title)}</h2><ol>${experience}</ol></section>` +
+    `<section><h2>${esc(c.skills.title)}</h2><ul>${skills}</ul></section>` +
+    `<section><h2>${esc(c.education.title)}</h2><p>${esc(school.degree)}, ${esc(school.name)}. ${esc(school.period)}. ${esc(school.detail)}.</p><h3>${esc(c.education.certificationsTitle)}</h3><ul>${certs}</ul></section>` +
     `<section><h2>${esc(c.achievements.title)}</h2><ul>${achievements}</ul></section>` +
     `<section><h2>${esc(c.contact.title)}</h2><p><a href="mailto:${esc(c.contact.email)}">${esc(c.contact.email)}</a></p><ul>${links}</ul></section>` +
     '</div>'

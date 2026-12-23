@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { content, projectLink } from '../content';
+import { featuredProjects, projectLink } from '../content';
+import { caseHref } from '../caseStudies';
 import { director, onWork } from '../lib/director';
 import { clamp } from '../lib/math';
 import { scrollAnchors, scrollState, scrollToY } from '../lib/scroll';
@@ -14,7 +15,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
  * starts them waking, so they are likelier to be up by the time of a click.
  */
 function wakeHosts() {
-  for (const q of content.projects) {
+  for (const q of featuredProjects) {
     if (q.wake && q.live) fetch(q.live, { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
   }
 }
@@ -170,13 +171,13 @@ export function WorkSpiral() {
     box.scrollTo({ top: item.offsetTop - (box.clientHeight - item.offsetHeight) / 2, behavior: 'smooth' });
   }, [active]);
 
-  const p = content.projects[active];
+  const p = featuredProjects[active];
 
   return (
     <section id="work" ref={root} className="work-spiral" aria-labelledby="work-title">
       <div className="work-curtain" ref={curtain}>
         <div className="work-curtain__inner">
-          <span className="eyebrow">01 — {pad(WORK_COUNT)} projects</span>
+          <span className="eyebrow">01 — {pad(WORK_COUNT)} featured</span>
           <h2 id="work-title">Selected work</h2>
           <p className="work-curtain__hint">Things I have built, end to end. Scroll to descend.</p>
         </div>
@@ -185,7 +186,7 @@ export function WorkSpiral() {
         <div className="work-hud" ref={hud} data-on="off">
           <nav className="work-index" ref={index} aria-label="Projects">
             <ol>
-              {content.projects.map((q, i) => (
+              {featuredProjects.map((q, i) => (
                 <li key={q.title}>
                   <button className="work-index__item" aria-current={i === active} onClick={() => goTo(i)}>
                     <span className="work-index__n">{pad(i + 1)}</span>
@@ -214,12 +215,17 @@ export function WorkSpiral() {
               ))}
             </ul>
             <div className="work-detail__links">
+              {p.caseStudy && (
+                <a className="pill pill--lime" href={caseHref(p.caseStudy)}>
+                  Case study <span aria-hidden="true">→</span>
+                </a>
+              )}
               {p.live && (
-                <a className="pill pill--light" href={p.live} target="_blank" rel="noreferrer">
+                <a className={p.caseStudy ? 'pill pill--ghost' : 'pill pill--light'} href={p.live} target="_blank" rel="noreferrer">
                   Visit site <span aria-hidden="true">↗</span>
                 </a>
               )}
-              <a className={p.live ? 'pill pill--ghost' : 'pill pill--light'} href={p.github} target="_blank" rel="noreferrer">
+              <a className={p.live || p.caseStudy ? 'pill pill--ghost' : 'pill pill--light'} href={p.github} target="_blank" rel="noreferrer">
                 Source <span aria-hidden="true">↗</span>
               </a>
             </div>
@@ -229,7 +235,7 @@ export function WorkSpiral() {
       </div>
       {/* The same list as plain links, for assistive technology. */}
       <ol className="sr-only">
-        {content.projects.map((q) => (
+        {featuredProjects.map((q) => (
           <li key={q.title}>
             <a href={projectLink(q)}>
               {q.title}: {q.kind}

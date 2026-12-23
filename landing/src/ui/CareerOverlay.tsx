@@ -1,28 +1,36 @@
 import { useEffect, useRef, useState } from 'react';
 import { content } from '../content';
-import { careerView, onCareer, STOP_COUNT, stopAt, STOPS } from '../lib/career';
-import { director } from '../lib/director';
+import { careerView, onCareer, startOf, statusOf, STOP_COUNT, stopAt, STOPS } from '../lib/career';
+import { clamp } from '../lib/math';
 import { scrollToCareer } from '../lib/scroll';
 
 const pad = (n: number) => String(n).padStart(2, '0');
-/** 'Aug 2024 — Apr 2025' → "Aug ’24"; '2025 — Present' → '2025'. */
-const start = (period: string) => {
-  const m = period.match(/^([A-Za-z]{3})?\s*(\d{4})/);
-  if (!m) return '';
-  return m[1] ? `${m[1]} ’${m[2].slice(2)}` : m[2];
-};
 
 /**
- * The career journey in HTML: a heading, a "mission log" panel for the stop
- * being passed with a leader line to its planet, and a timeline of the stops.
- * Positions come from the 3D layer through careerView.
+ * Where a stop's figures sit around its planet when the planet is on the
+ * right: up to the left, up to the right, down to the right. The lower left
+ * stays free for the title. Mirrored when the planet is on the left.
+ */
+const PIN_ANGLES = [-152, -25, 68].map((deg) => (deg * Math.PI) / 180);
+
+/** 'as **sole engineer**' → the marked phrase set to stand out. */
+function Rich({ text }: { text: string }) {
+  return <>{text.split('**').map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))}</>;
+}
+
+/**
+ * The career journey in HTML, as telemetry: the stop being passed is a title
+ * over the scene, its figures are pinned to its planet with leader lines, and
+ * a stepper names every stop. On a tall screen the figures sit in a row under
+ * the title instead. Positions come from the 3D layer through careerView.
  */
 export function CareerOverlay() {
   const root = useRef<HTMLDivElement>(null);
-  const panel = useRef<HTMLElement>(null);
-  const line = useRef<SVGLineElement>(null);
-  const dot = useRef<SVGCircleElement>(null);
+  const title = useRef<HTMLElement>(null);
+  const pins = useRef<(HTMLDivElement | null)[]>([]);
+  const leads = useRef<(SVGGElement | null)[]>([]);
   const [active, setActive] = useState(-1);
+  const [portrait, setPortrait] = useState(false);
 
   useEffect(() => {
     const el = root.current;
@@ -30,7 +38,7 @@ export function CareerOverlay() {
     let current = -1;
     let shown = false;
     let side = '';
-    let layout = '';
+    let tall = false;
     return onCareer(() => {
       const v = careerView;
       if (v.on !== shown) {
@@ -39,94 +47,188 @@ export function CareerOverlay() {
         el.inert = !v.on;
       }
       if (v.on && v.active !== current) setActive((current = v.active));
-      el.style.setProperty('--c', director.career.toFixed(4));
       if (!v.on) return;
 
-      // The panel sits on the other side from the planet (below it, in portrait).
+      // The title sits on the other side from the planet (below it, on a tall screen).
       const s = v.side > 0 ? 'right' : 'left';
       if (s !== side) el.dataset.planet = side = s;
-      const l = v.portrait ? 'portrait' : 'wide';
-      if (l !== layout) el.dataset.layout = layout = l;
+      if (v.portrait !== tall) {
+        tall = v.portrait;
+        el.dataset.layout = tall ? 'portrait' : 'wide';
+        setPortrait(tall);
+      }
+      if (tall) return;
 
-      const p = panel.current;
-      if (!p || !line.current || !dot.current) return;
-      const rect = p.getBoundingClientRect();
-      const ax = v.portrait ? rect.left + rect.width / 2 : v.side > 0 ? rect.right : rect.left;
-      const ay = v.portrait ? rect.top : rect.top + 30;
-      // End the line just outside the planet's edge, on the side facing the panel.
-      const dx = ax - v.x;
-      const dy = ay - v.y;
-      const d = Math.hypot(dx, dy) || 1;
-      const reach = Math.min(d * 0.85, v.r * 1.12);
-      const ex = v.x + (dx / d) * reach;
-      const ey = v.y + (dy / d) * reach;
-      line.current.setAttribute('x1', ax.toFixed(1));
-      line.current.setAttribute('y1', ay.toFixed(1));
-      line.current.setAttribute('x2', ex.toFixed(1));
-      line.current.setAttribute('y2', ey.toFixed(1));
-      dot.current.setAttribute('cx', ex.toFixed(1));
-      dot.current.setAttribute('cy', ey.toFixed(1));
+      // Pin each figure beside the planet: on screen, clear of the nav above,
+      // the stepper below and the title.
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      const edge = clamp(W * 0.024, 16, 36);
+      const top = 148;
+      const bottom = H - 100;
+      const t = title.current?.getBoundingClientRect();
+      const reach = v.r + clamp(v.r * 0.55, 56, 110);
+      for (let i = 0; i < PIN_ANGLES.length; i++) {
+        const box = pins.current[i];
+        const lead = leads.current[i];
+        if (!box || !lead) continue;
+        const a = v.side > 0 ? PIN_ANGLES[i] : Math.PI - PIN_ANGLES[i];
+        const cx = Math.cos(a);
+        const cy = Math.sin(a);
+        const w = box.offsetWidth;
+        const h = box.offsetHeight;
+        // The box grows away from the planet, from its corner nearest it.
+        let x = clamp(v.x + cx * reach - (cx < 0 ? w : 0), edge, W - edge - w);
+        let y = clamp(v.y + cy * reach - (cy < 0 ? h : 0), top, bottom - h);
+        if (t && x < t.right + 16 && x + w > t.left - 16 && y < t.bottom + 12 && y + h > t.top - 12) y = Math.max(top, t.top - 16 - h);
+        x = Math.round(x);
+        y = Math.round(y);
+        box.style.transform = `translate(${x}px, ${y}px)`;
+        // The rule runs down the side that faces the planet, and the line leaves from its end.
+        const rule = cx < 0 ? 'right' : 'left';
+        if (box.dataset.rule !== rule) box.dataset.rule = rule;
+        const px = cx < 0 ? x + w : x;
+        const py = cy < 0 ? y + h : y;
+        const ex = v.x + cx * v.r * 1.05;
+        const ey = v.y + cy * v.r * 1.05;
+        const line = lead.firstElementChild as SVGLineElement;
+        const dot = lead.lastElementChild as SVGCircleElement;
+        line.setAttribute('x1', String(px));
+        line.setAttribute('y1', String(py));
+        line.setAttribute('x2', ex.toFixed(1));
+        line.setAttribute('y2', ey.toFixed(1));
+        dot.setAttribute('cx', ex.toFixed(1));
+        dot.setAttribute('cy', ey.toFixed(1));
+      }
     });
   }, []);
 
   const stop = active >= 0 ? STOPS[active] : null;
+  const status = stop ? statusOf(stop.period) : null;
+  const figures = stop ? stop.figures.slice(0, PIN_ANGLES.length) : [];
   const { experience } = content;
+  const go = (i: number) => scrollToCareer(stopAt(clamp(i, 0, STOP_COUNT - 1)));
 
   return (
-    <div className="career" ref={root} data-on="off" aria-hidden="true">
-      <svg className="career__link">
-        <line ref={line} />
-        <circle ref={dot} r="3.5" />
-      </svg>
+    <div className="career" ref={root} data-on="off" data-layout="wide" aria-hidden="true">
+      <div className="career__scrim" />
 
       <header className="career__head">
         <span className="career__kicker">{experience.kicker}</span>
         <h2>{experience.title}</h2>
       </header>
 
-      {stop && (
-        <article className="career__panel" ref={panel} key={active} data-kind={stop.kind}>
+      {stop && !portrait && (
+        <>
+          <svg className="career__leads" key={`leads-${active}`}>
+            {figures.map((f, i) => (
+              <g
+                key={f.label}
+                ref={(el) => {
+                  leads.current[i] = el;
+                }}
+                style={{ animationDelay: `${0.2 + i * 0.09}s` }}
+              >
+                <line />
+                <circle r="3.5" />
+              </g>
+            ))}
+          </svg>
+          {figures.map((f, i) => (
+            <div
+              className="career__pin"
+              key={`${active}-${f.label}`}
+              ref={(el) => {
+                pins.current[i] = el;
+              }}
+              style={{ animationDelay: `${0.12 + i * 0.09}s` }}
+            >
+              <b>{f.value}</b>
+              <span>{f.label}</span>
+            </div>
+          ))}
+        </>
+      )}
+
+      {stop && status && (
+        <article className="career__title" ref={title} key={active} data-kind={stop.kind} data-long={stop.role.length > 26}>
           <p className="career__meta">
             <span className="career__n">
               {pad(active + 1)} / {pad(STOP_COUNT)}
             </span>
             <span className="career__kind">{stop.kind === 'job' ? 'Work' : 'Campus'}</span>
+            {status.label && (
+              <span className="career__status" data-now={status.now}>
+                {status.label}
+              </span>
+            )}
           </p>
           <h3>{stop.role}</h3>
           <p className="career__org">
-            {stop.org}
-            <span>{stop.period}</span>
+            {stop.org} <span>· {stop.period}</span>
           </p>
-          {stop.highlights.length > 0 && (
-            <ul>
-              {stop.highlights.map((h) => (
-                <li key={h}>{h}</li>
+          {portrait && figures.length > 0 && (
+            <div className="career__figures">
+              {figures.map((f) => (
+                <div key={f.label}>
+                  <b>{f.value}</b>
+                  <span>{f.label}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          {stop.summary.length > 0 && (
+            <ul className="career__lines">
+              {stop.summary.map((line) => (
+                <li key={line}>
+                  <Rich text={line} />
+                </li>
+              ))}
+            </ul>
+          )}
+          {stop.stack.length > 0 && (
+            <ul className="career__stack">
+              {stop.stack.map((item) => (
+                <li key={item}>{item}</li>
               ))}
             </ul>
           )}
         </article>
       )}
 
-      <nav className="career__timeline" aria-label="Experience stops">
-        <span className="career__track">
-          <span />
-        </span>
+      <nav className="career__stepper" aria-label="Experience stops">
+        <button type="button" tabIndex={-1} className="career__arrow" disabled={active <= 0} onClick={() => go(active - 1)} aria-label="Previous stop">
+          ←
+        </button>
         <ol>
           {STOPS.map((s, i) => (
-            <li key={s.role} style={{ left: `${stopAt(i) * 100}%` }}>
+            <li key={s.role}>
               <button
                 type="button"
                 tabIndex={-1}
+                data-state={i === active ? 'on' : i < active ? 'done' : 'todo'}
                 aria-current={i === active}
-                onClick={() => scrollToCareer(stopAt(i))}
+                onClick={() => go(i)}
                 title={s.role}
               >
-                <i />
-                <span>{start(s.period)}</span>
+                <b>
+                  {pad(i + 1)} · {s.short}
+                </b>
+                <small>{startOf(s.period)}</small>
               </button>
             </li>
           ))}
         </ol>
+        <button
+          type="button"
+          tabIndex={-1}
+          className="career__arrow"
+          disabled={active >= STOP_COUNT - 1}
+          onClick={() => go(active + 1)}
+          aria-label="Next stop"
+        >
+          →
+        </button>
       </nav>
     </div>
   );

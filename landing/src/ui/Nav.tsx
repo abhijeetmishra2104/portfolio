@@ -160,6 +160,7 @@ export function Nav({ reduced }: { reduced: boolean }) {
           {!reduced && <li><button onClick={toExperience}>{content.experience.title}</button></li>}
           <li><button onClick={() => go('#work')}>Selected work</button></li>
           {reduced && <li><button onClick={toExperience}>{content.experience.title}</button></li>}
+          <li><button onClick={() => go('#skills')}>{content.skills.title}</button></li>
           <li><button onClick={() => go('#achievements')}>Achievements</button></li>
           <li><button onClick={() => go('#contact')}>Contact</button></li>
         </ul>

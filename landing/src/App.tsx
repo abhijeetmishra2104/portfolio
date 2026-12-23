@@ -4,6 +4,7 @@ import { initScroll, stopScroll } from './lib/scroll';
 import { SEQUENCE_SCREENS } from './lib/timeline';
 import { detectTier, QUALITY, type Tier } from './lib/tier';
 import { FORCED_VIEW, viewHref } from './lib/view';
+import { CaseStudyLayer } from './ui/CaseStudy';
 import { Loader } from './ui/Loader';
 import { Nav } from './ui/Nav';
 import { FinalOverlay } from './ui/FinalOverlay';
@@ -130,6 +131,7 @@ export function App() {
           </section>
         )}
         <Sections spiral={!reduced} />
+        <CaseStudyLayer />
       </main>
     </>
   );

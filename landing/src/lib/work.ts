@@ -1,17 +1,17 @@
-import { content } from '../content';
+import { featuredProjects } from '../content';
 import { clamp, lerp } from './math';
 
 // Layout of the work section: project cards on a helix around a vertical spine.
 // Shared by the 3D world and the HTML panel so both agree on what is in front.
 
-export const WORK_COUNT = content.projects.length;
+export const WORK_COUNT = featuredProjects.length;
 /**
  * The spine is a fixed anatomical model (see spine/Spine.ts), so the cards
- * share a set length of it: past eleven of them they sit closer together.
+ * share a set length of it: a few spread out, many sit closer together.
  */
 const HELIX_SPAN = 27;
 /** Vertical distance between consecutive cards. */
-export const CARD_STEP = Math.min(2.7, HELIX_SPAN / Math.max(1, WORK_COUNT - 1));
+export const CARD_STEP = clamp(HELIX_SPAN / Math.max(1, WORK_COUNT - 1), 1.9, 3.3);
 /** Angle between consecutive cards around the spine (radians). */
 export const CARD_ANGLE = 1.02;
 /** Distance of a card's centre from the spine's axis. */
