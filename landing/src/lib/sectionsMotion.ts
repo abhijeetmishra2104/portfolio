@@ -154,18 +154,27 @@ export function initSectionsMotion(root: HTMLElement): SectionsMotion {
           const before = grid.offsetHeight;
           change();
           const after = grid.offsetHeight;
-          // The cards leave the page's flow while they move, so the grid's height is carried across by hand.
-          if (before !== after) gsap.fromTo(grid, { height: before }, { height: after, duration: 0.75, ease: 'power3.inOut', clearProps: 'height' });
-          Flip.from(state, {
+          // The grid is handed back once the cards have landed and its height has arrived, whichever is later.
+          let flip: gsap.core.Animation | undefined;
+          let hold: gsap.core.Animation | undefined;
+          const release = () => {
+            // Flip measures through the grid, which leaves it marked as GSAP's: that goes back with the height.
+            if (flip?.progress() === 1 && hold?.progress() === 1) gsap.set(grid, { clearProps: 'transform,height' });
+          };
+          // Flip measures where the cards land as it starts, so the new layout must still be untouched here:
+          // a height on the grid at this point would stretch the cards it measures.
+          flip = Flip.from(state, {
             duration: 0.75,
             ease: 'power3.inOut',
             absolute: true,
             stagger: 0.02,
-            // Flip measures through the grid, which leaves it marked as GSAP's: hand it back.
-            onComplete: () => gsap.set(grid, { clearProps: 'transform' }),
+            onComplete: release,
             onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.5, delay: 0.25, ease: 'power2.out', clearProps: CLEAR }),
             onLeave: (els) => gsap.to(els, { opacity: 0, scale: 0.8, duration: 0.3, ease: 'power2.in' }),
           });
+          // The cards leave the page's flow while they move, so the grid's height is carried across by hand until
+          // the last one lands. That holds when the height stays the same too: the grid would close up under them.
+          hold = gsap.fromTo(grid, { height: before }, { height: after, duration: 0.75, ease: 'power3.inOut', onComplete: release });
         });
       undo.push(() => (regrid = (change) => change()));
 
