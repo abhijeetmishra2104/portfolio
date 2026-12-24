@@ -196,7 +196,7 @@ export const content = {
       tech: ['Python', 'OpenAI SDK', 'FastAPI', 'pgvector', 'React'],
       github: 'https://github.com/abhijeetmishra2104/support-agent',
       live: '',
-      image: '/projects/support-agent.jpg',
+      image: '/projects/support-agent-harbor.jpg',
     },
     {
       title: 'AsyncForge',
