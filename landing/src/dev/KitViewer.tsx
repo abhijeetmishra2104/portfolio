@@ -32,7 +32,7 @@ function Sheet() {
       {items.map(({ g, name }) => (
         <group key={name}>
           <primitive object={g} />
-          <Html position={[g.position.x, g.position.y - 1.05, 0]} center style={{ color: '#ccc', font: '11px Inter', whiteSpace: 'nowrap' }}>
+          <Html position={[g.position.x, g.position.y - 1.05, 0]} center style={{ color: '#ccc', font: '11px system-ui', whiteSpace: 'nowrap' }}>
             {name}
           </Html>
         </group>

@@ -156,19 +156,19 @@ export function Composite({ quality }: { quality: Quality }) {
     u.uRes.value.set(size.width * dpr, size.height * dpr);
     u.uTime.value = director.time;
 
-    const inSpace = p >= T.swapIntro && p < T.swapRoom;
+    const inSpace = p < T.swapRoom;
     const lens = easeIn(span(p, T.lens));
     const white = span(p, T.white);
     const whiteOut = span(p, T.whiteOut);
 
     // Ring and aberration: a faint halo in the headline beat, building in the tunnel.
-    const halo = seg(p, T.swapIntro, T.headlineIn[1]) * (1 - seg(p, T.flyThrough[0], T.tunnelIn[1]) * 0.6);
+    const halo = seg(p, T.arrive, T.headlineIn[1]) * (1 - seg(p, T.flyThrough[0], T.tunnelIn[1]) * 0.6);
     // The faint halo steps aside while the career journey runs.
     const c = director.career;
     const journey = smooth(seg(c, 0, 0.05)) * (1 - smooth(seg(c, 0.95, 1)));
     u.uRing.value = inSpace ? clamp(halo * 0.18 * (1 - journey) + lens * 1.0) * (1 - white * 0.6) : 0;
     u.uRingRadius.value = lerp(0.46, 0.36, lens) + Math.sin(director.time * 0.5) * 0.004;
-    u.uCA.value = inSpace ? 0.25 + lens * 2.6 + white * 2 : p >= T.swapRoom ? (1 - span(p, T.blurOut)) * 1.5 : 0;
+    u.uCA.value = inSpace ? 0.25 * seg(p, T.approach[0], T.arrive) + lens * 2.6 + white * 2 : p >= T.swapRoom ? (1 - span(p, T.blurOut)) * 1.5 : 0;
     // Colour fringing at the edges builds with the career dive's speed.
     if (inSpace) u.uCA.value += careerPace(c) * 0.45;
 
@@ -179,11 +179,10 @@ export function Composite({ quality }: { quality: Quality }) {
     u.uBlur.value = p >= T.swapRoom ? lerp(6.5, 0, span(p, T.blurOut)) : 0;
     u.uExposure.value = inSpace ? 1 + bloomRamp * 1.5 : 1;
 
-    // The inner world's look fades in while its screen fills the view, so the swap has no jump.
-    const into = p < T.swapIntro ? smooth(seg(span(p, T.push), 0.55, 1)) : 1;
-    u.uVignette.value = into * (p < T.swapRoom ? 0.55 : lerp(0.2, 0.5, span(p, T.pullBack)));
-    u.uToneMap.value = into;
-    u.uGrain.value = into * 0.018;
+    // The opening frame is framed a little less tightly than the story that follows.
+    u.uVignette.value = p < T.swapRoom ? lerp(0.42, 0.55, span(p, T.approach)) : lerp(0.2, 0.5, span(p, T.pullBack));
+    u.uToneMap.value = 1;
+    u.uGrain.value = 0.018;
 
     // The work section's spine world: a darker frame, a little fringing, grain.
     const spine = director.main === 'spine';
@@ -202,7 +201,7 @@ export function Composite({ quality }: { quality: Quality }) {
     screens.needMips = u.uBlur.value > 0.01 || u.uGlow.value > 0.001;
 
     if (bloom.current) {
-      const base = p < T.swapIntro ? 0 : p < T.swapRoom ? 0.55 : lerp(0.25, 0.7, span(p, T.pullBack));
+      const base = p < T.arrive ? lerp(0.8, 0.55, span(p, T.approach)) : p < T.swapRoom ? 0.55 : lerp(0.25, 0.7, span(p, T.pullBack));
       bloom.current.intensity = spine ? 0.75 : base + (inSpace ? bloomRamp * 3.5 + bell(span(p, T.lens)) * 0.4 : 0);
     }
   }, -2);

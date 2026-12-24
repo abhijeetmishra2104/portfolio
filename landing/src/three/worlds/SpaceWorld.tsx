@@ -3,7 +3,8 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { content } from '../../content';
 import { director } from '../../lib/director';
-import { clamp, lerp, seg, smooth, span } from '../../lib/math';
+import { approachAt, heroView, tickHero } from '../../lib/hero';
+import { clamp, damp, lerp, seg, smooth, span } from '../../lib/math';
 import { fitFov, visibleHeight } from '../../lib/screens';
 import { CAREER_AT, T } from '../../lib/timeline';
 import type { Quality } from '../../lib/tier';
@@ -12,7 +13,9 @@ import { AvatarLights } from '../AvatarLights';
 import { useWorld, World } from '../World';
 import { avatarZ, cameraZ, careerPace, careerTravel } from '../space/path';
 import { CareerLayer } from '../space/Career';
+import { heroFrame, SUN_RADIUS } from '../space/Hero';
 import { usePlanet } from '../space/Planet';
+import { useSun } from '../space/Sun';
 import { useStars } from '../space/Stars';
 import { Headline } from '../space/Headline';
 import { paletteAt, useTunnel } from '../space/Tunnel';
@@ -20,13 +23,22 @@ import { KitLayer } from '../space/KitLayer';
 import { useNebula } from '../space/Nebula';
 
 const FOV = 40;
+const RAD = Math.PI / 180;
 const GHOST_OFFSETS: [number, number, number][] = [
   [-1.1, 0.35, -2.2],
   [1.0, -0.45, -4.4],
   [0.25, 0.8, -6.6],
 ];
 const BG_SPACE = new THREE.Color('#020306');
-type Rig = { key: THREE.DirectionalLight; rim1: THREE.DirectionalLight; rim2: THREE.DirectionalLight };
+type Rig = { key: THREE.DirectionalLight; rim1: THREE.DirectionalLight; rim2: THREE.DirectionalLight; hemi?: THREE.HemisphereLight };
+
+// The opening screen's light: the sun behind the horizon, and what it does to the astronaut's edge.
+const DAWN_RIM = new THREE.Color('#ffc98a');
+const DAWN_RIM_A = new THREE.Color('#ff9d5c');
+const DAWN_RIM_B = new THREE.Color('#ffd9ad');
+const STORY_RIM = new THREE.Color('#c9dbff');
+const STORY_RIM_A = new THREE.Color('#8fb4ff');
+const STORY_RIM_B = new THREE.Color('#ffffff');
 
 export function SpaceWorld(props: { quality: Quality }) {
   return (
@@ -57,6 +69,38 @@ function SpaceContent({ quality }: { quality: Quality }) {
   const headline = useMemo(() => new Headline(content.headline), []);
   useEffect(() => () => headline.dispose(), [headline]);
 
+  // The opening screen: its camera and the astronaut's place for this viewport,
+  // the sun, the light it throws along the ground, and a little parallax from the pointer.
+  const frame = useMemo(() => heroFrame(size.width / size.height), [size.width, size.height]);
+  const sun = useSun();
+  const sunLight = useMemo(() => {
+    const l = new THREE.DirectionalLight('#ffb070', 0);
+    l.target.position.copy(frame.stand);
+    return l;
+  }, [frame]);
+  const tmp = useMemo(
+    () => ({
+      pos: new THREE.Vector3(),
+      quat: new THREE.Quaternion(),
+      stand: new THREE.Quaternion(),
+      m: new THREE.Matrix4(),
+      x: new THREE.Vector3(),
+      z: new THREE.Vector3(),
+      sun: new THREE.Vector3(),
+      pointer: new THREE.Vector2(),
+      sway: new THREE.Vector2(),
+    }),
+    [],
+  );
+  useEffect(() => {
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      tmp.pointer.set((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    return () => window.removeEventListener('pointermove', onMove);
+  }, [tmp]);
+
   // Headline size: fill a comfortable share of the view at the distance it is read from.
   useEffect(() => {
     const vA = size.width / size.height;
@@ -71,11 +115,22 @@ function SpaceContent({ quality }: { quality: Quality }) {
     const p = director.p;
     const dt = director.dt;
 
+    // The opening screen: `a` runs 0 → 1 as the camera reaches the astronaut,
+    // and the sun comes up by itself once the loader has lifted.
+    const warm = director.warming;
+    const a = warm ? 1 : approachAt(p);
+    tickHero(dt);
+    const rise = heroView.rise;
+    const lit = smooth(seg(a, 0.3, 0.95)); // the story's own light takes over
+    const sunOn = 1 - smooth(seg(a, 0.4, 0.84));
+    // It ends a little over half up, so the rise in the land beside it never hides the whole disc.
+    frame.sunDir(lerp(-SUN_RADIUS * 2.6, SUN_RADIUS * 0.8, rise), tmp.sun);
+
     // Camera (cz is in the story's frame; the world camera is `travel` further on).
     const travel = careerTravel(director.career);
     track.position.z = -travel;
     const cz = cameraZ(p);
-    const drift = smooth(seg(p, T.swapIntro, 0.3));
+    const drift = smooth(seg(p, T.arrive, 0.3));
     camera.position.set(0, lerp(0.12, 0.3, drift), cz);
     const roll = seg(p, 0.38, T.swapRoom);
     // The career dive: the camera sways and banks a little, and its view
@@ -91,7 +146,10 @@ function SpaceContent({ quality }: { quality: Quality }) {
       0,
       roll * roll * 2.4 + Math.sin(roll * 9) * 0.06 + Math.sin(t * 0.37) * 0.045 * journey,
     );
-    const fov = Math.round((fitFov(FOV, size.width / size.height, 0.9) + pace * 10) * 100) / 100;
+    const storyFov = fitFov(FOV, size.width / size.height, 0.9) + pace * 10;
+    // The opening's long lens opens up to the story's as the camera comes in.
+    const lens = a < 1 ? 2 * Math.atan(lerp(Math.tan((frame.fov * RAD) / 2), Math.tan((storyFov * RAD) / 2), a)) / RAD : storyFov;
+    const fov = Math.round(lens * 100) / 100;
     if (camera.fov !== fov) {
       camera.fov = fov;
       camera.updateProjectionMatrix();
@@ -116,12 +174,28 @@ function SpaceContent({ quality }: { quality: Quality }) {
     r.position.y += lerp(0, 0.45, dive) + Math.sin(t * 0.8) * 0.12 * dive;
     r.rotation.x = lerp(r.rotation.x, 1.2, dive);
     r.rotation.z = Math.sin(t * 0.6) * 0.22 * dive;
-    anchor.position.set(r.position.x, r.position.y + 0.95, r.position.z);
 
+    // The opening: he stands small on the horizon, watching the sun come up,
+    // then turns and lifts off toward the camera.
+    const liftOff = smooth(seg(a, 0.1, 1));
+    if (liftOff < 1) {
+      tmp.z.copy(tmp.sun).addScaledVector(frame.up, -tmp.sun.dot(frame.up)).normalize();
+      tmp.x.crossVectors(frame.up, tmp.z).normalize();
+      tmp.stand.setFromRotationMatrix(tmp.m.makeBasis(tmp.x, frame.up, tmp.z));
+      r.quaternion.slerpQuaternions(tmp.stand, tmp.quat.copy(r.quaternion), liftOff);
+      r.position.lerpVectors(frame.stand, tmp.pos.copy(r.position), liftOff);
+      r.position.y += Math.sin(Math.PI * liftOff) * 0.5;
+    }
+    const grown = lerp(frame.scale, 1, liftOff);
+    r.scale.setScalar(grown);
+    anchor.position.set(r.position.x, r.position.y + 0.95 * grown, r.position.z);
+
+    const afloat = smooth(seg(a, 0.06, 0.42));
     driveAvatar(
       avatar,
       {
-        Float: 1 - seg(p, T.fall[0], T.fall[0] + 0.02),
+        Idle: 1 - afloat,
+        Float: (1 - seg(p, T.fall[0], T.fall[0] + 0.02)) * afloat,
         Fall: seg(p, T.fall[0], T.fall[0] + 0.02) * (1 - seg(p, 0.37, 0.4)),
         Tumble: seg(p, 0.37, 0.4),
       },
@@ -134,6 +208,15 @@ function SpaceContent({ quality }: { quality: Quality }) {
     planet.group.rotation.set(0.3, director.time * 0.004, 0);
     planet.opacity.value = 1 - sink;
     planet.group.visible = sink < 1;
+    // The opening's horizon: a smooth dark cover over the low-poly world, a thin
+    // bright line of air on the limb, and the sun's warmth where it is coming up.
+    const cover = 1 - smooth(seg(a, 0.18, 0.7));
+    planet.cover.value = cover;
+    planet.shell.visible = cover > 0.001;
+    planet.hero.value = 1 - smooth(seg(a, 0.25, 0.9));
+    planet.dawn.value = rise;
+    planet.center.value.set(planet.group.position.x, planet.group.position.y, planet.group.position.z - travel);
+    planet.sunDir.value.copy(tmp.sun);
 
     stars.uniforms.uTime.value = director.time;
     stars.uniforms.uPx.value = dpr;
@@ -157,17 +240,22 @@ function SpaceContent({ quality }: { quality: Quality }) {
     tu.uBoost.value = 1 + smooth(span(p, T.bloom)) * 2.5;
     (scene.background as THREE.Color).copy(BG_SPACE).lerp(pal.bg, reveal);
     stars.uniforms.uOpacity.value = 1 - reveal * 0.7;
-    nebula.mesh.position.set(camera.position.x, camera.position.y, cz);
     nebula.time.value = director.time;
     nebula.flow.value = -(cz - travel - 5) * 0.012;
-    nebula.opacity.value = 1 - reveal * 0.6;
+    // On the opening screen the clouds stay back, so the dawn and the words carry it.
+    nebula.opacity.value = (1 - reveal * 0.6) * lerp(0.16, 1, a);
 
     // Avatar look: translucent in the tunnel, rim takes the palette colour.
     const glass = smooth(span(p, T.translucent));
     look.glass.value = glass * 0.8;
-    look.rimColor.value.set('#c9dbff').lerp(pal.rim, inTunnel);
+    look.rimColor.value.copy(STORY_RIM).lerp(pal.rim, inTunnel);
     look.rimStrength.value = 0.9 + inTunnel * 1.1;
-    const warm = director.warming;
+    const dawn = 0.18 + 0.82 * rise;
+    if (lit < 1) {
+      // Against the sunrise he is a dark shape with a warm edge.
+      look.rimColor.value.lerp(DAWN_RIM, 1 - lit);
+      look.rimStrength.value = lerp(3.4 * dawn, look.rimStrength.value, lit);
+    }
     setTranslucent(avatar, warm ? warm % 2 === 0 : glass > 0.01);
 
     const ghostAmt = smooth(span(p, T.ghosts));
@@ -191,13 +279,46 @@ function SpaceContent({ quality }: { quality: Quality }) {
     });
 
     if (rig.current) {
-      rig.current.rim1.color.set('#8fb4ff').lerp(pal.a, inTunnel);
-      rig.current.rim2.color.set('#ffffff').lerp(pal.glint, inTunnel);
-      rig.current.rim1.intensity = 5.5 + inTunnel * 3;
-      rig.current.key.intensity = lerp(2.4, 1.2, clamp(fall));
+      const { key, rim1, rim2, hemi } = rig.current;
+      rim1.color.copy(STORY_RIM_A).lerp(pal.a, inTunnel);
+      rim2.color.copy(STORY_RIM_B).lerp(pal.glint, inTunnel);
+      rim1.intensity = 5.5 + inTunnel * 3;
+      rim2.intensity = 5.5 * 0.7;
+      key.intensity = lerp(2.4, 1.2, clamp(fall));
+      if (hemi) hemi.intensity = 0.55;
+      if (lit < 1) {
+        // The opening has one light, the sun behind the horizon: no key, and warm, weaker rims.
+        key.intensity *= lit;
+        if (hemi) hemi.intensity = lerp(0.07, 0.55, lit);
+        rim1.color.lerp(DAWN_RIM_A, 1 - lit);
+        rim2.color.lerp(DAWN_RIM_B, 1 - lit);
+        rim1.intensity = lerp(1.3 * dawn, rim1.intensity, lit);
+        rim2.intensity = lerp(0.9 * dawn, rim2.intensity, lit);
+      }
     }
+    // The sun's own light skims the ground toward the camera.
+    sunLight.position.copy(frame.stand).addScaledVector(tmp.sun, 80).addScaledVector(frame.up, 2.4);
+    // It is for the opening only: by the time the lens has opened, the story's key light has the ground.
+    sunLight.intensity = 2.4 * rise * (1 - smooth(seg(a, 0.08, 0.5)));
 
     camera.position.z = cz - travel;
+
+    // The opening's camera: a long lens further back, easing into the story's.
+    tmp.sway.x = damp(tmp.sway.x, tmp.pointer.x, 2.2, dt);
+    tmp.sway.y = damp(tmp.sway.y, tmp.pointer.y, 2.2, dt);
+    if (a < 1) {
+      camera.position.lerpVectors(frame.camera, tmp.pos.copy(camera.position), a);
+      camera.quaternion.slerpQuaternions(frame.quaternion, tmp.quat.copy(camera.quaternion), a);
+      // A little parallax from the pointer: the near horizon moves against the far sun.
+      camera.position.x += tmp.sway.x * 0.45 * (1 - a);
+      camera.position.y -= tmp.sway.y * 0.16 * (1 - a);
+    }
+    nebula.mesh.position.set(camera.position.x, camera.position.y, camera.position.z + travel);
+
+    sun.mesh.visible = sunOn > 0.001;
+    sun.uniforms.uPower.value = (0.2 + 0.8 * rise) * sunOn;
+    sun.uniforms.uDisc.value = smooth(seg(rise, 0.02, 0.45));
+    sun.place(camera, tmp.sun);
   }, -2);
 
   return (
@@ -210,6 +331,9 @@ function SpaceContent({ quality }: { quality: Quality }) {
       <primitive object={planet.group} />
       <primitive object={headline.group} />
       <primitive object={tunnel.group} />
+      <primitive object={sun.mesh} />
+      <primitive object={sunLight} />
+      <primitive object={sunLight.target} />
       <primitive object={avatar.root} />
       {Array.from({ length: quality.ghosts }, (_, i) => (
         <Ghost key={i} index={i} out={ghosts} />

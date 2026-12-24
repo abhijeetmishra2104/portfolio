@@ -8,7 +8,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { Quality } from '../lib/tier';
 import { Director } from './Director';
 import { Composite } from './Composite';
-import { IntroWorld } from './worlds/IntroWorld';
 import { SpaceWorld } from './worlds/SpaceWorld';
 import { RoomWorld } from './worlds/RoomWorld';
 import { StageWorld } from './worlds/StageWorld';
@@ -88,7 +87,6 @@ export function Experience({
             onReady();
           }}
         />
-        <IntroWorld />
         <SpaceWorld quality={quality} />
         <RoomWorld />
         <StageWorld quality={quality} />

@@ -3,12 +3,11 @@ import { clamp } from './math';
 const RAD = Math.PI / 180;
 
 /**
- * Screens that one world shows inside another (the intro device, the stage
- * monitor) take the viewport's aspect, clamped to something device-like.
- * Pushing the camera until the screen covers the viewport therefore frames
- * exactly the part of the inner world that the full-screen swap will show.
+ * A screen that one world shows inside another (the stage monitor) takes the
+ * viewport's aspect, clamped to something monitor-like. Pushing the camera
+ * until the screen covers the viewport therefore frames exactly the part of
+ * the inner world that the full-screen swap will show.
  */
-export const deviceAspect = (viewAspect: number) => clamp(viewAspect, 0.78, 1.9);
 export const monitorAspect = (viewAspect: number) => clamp(viewAspect, 0.9, 1.9);
 
 /** Fraction of a screen of aspect sA that a viewport of aspect vA sees when the screen covers it. */

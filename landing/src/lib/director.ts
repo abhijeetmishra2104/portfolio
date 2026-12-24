@@ -3,7 +3,7 @@ import { T } from './timeline';
 // Shared, mutable per-frame state. Deliberately not React state: it changes
 // every frame and nothing should re-render because of it.
 
-export type WorldId = 'intro' | 'space' | 'room' | 'stage' | 'spine';
+export type WorldId = 'space' | 'room' | 'stage' | 'spine';
 
 type Listener = (p: number) => void;
 
@@ -22,9 +22,9 @@ export const director = {
   time: 0,
   dt: 0,
   /** Which world fills the screen this frame. */
-  main: 'intro' as WorldId,
+  main: 'space' as WorldId,
   /** Worlds that must update this frame (main + any shown on a screen). */
-  active: new Set<WorldId>(['intro', 'space']),
+  active: new Set<WorldId>(['space']),
   /** Snap p to target on the next frame (after resize or load). */
   snap: true,
   listeners: new Set<Listener>(),
@@ -60,7 +60,6 @@ export function onProgress(fn: Listener) {
 export function worldsAt(p: number, monitorVisible: boolean, inWork = false): { main: WorldId; active: WorldId[] } {
   if (FORCED) return { main: FORCED, active: [FORCED] };
   if (inWork) return { main: 'spine', active: ['spine'] };
-  if (p < T.swapIntro) return { main: 'intro', active: ['intro', 'space'] };
   if (p < T.swapRoom) return { main: 'space', active: ['space'] };
   if (p < T.swapStage) return { main: 'room', active: ['room'] };
   return { main: 'stage', active: monitorVisible ? ['stage', 'room'] : ['stage'] };

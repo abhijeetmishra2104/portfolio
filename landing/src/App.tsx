@@ -1,11 +1,13 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { content } from './content';
 import { caseSlugIn } from './lib/caseLinks';
+import { openHero } from './lib/hero';
 import { isPaletteKey, PALETTE_OPEN } from './lib/keys';
 import { initScroll, stopScroll } from './lib/scroll';
 import { SEQUENCE_SCREENS } from './lib/timeline';
 import { detectTier, QUALITY, type Tier } from './lib/tier';
 import { FORCED_VIEW, viewHref } from './lib/view';
+import { HeroOverlay } from './ui/HeroOverlay';
 import { Loader } from './ui/Loader';
 import { Nav } from './ui/Nav';
 import { FinalOverlay } from './ui/FinalOverlay';
@@ -82,7 +84,10 @@ export function App() {
   const [ready, setReady] = useState(false);
   // The loader has lifted.
   const [opened, setOpened] = useState(false);
-  const markOpened = useCallback(() => setOpened(true), []);
+  const markOpened = useCallback(() => {
+    setOpened(true);
+    openHero(); // the sun starts to come up
+  }, []);
   const sequence = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const caseAsked = useCaseStudyAsked();
@@ -142,6 +147,7 @@ export function App() {
               />
             </Suspense>
           </div>
+          <HeroOverlay opened={opened} />
           <CareerOverlay />
           <FinalOverlay />
           <ScrollBar />
@@ -159,15 +165,8 @@ export function App() {
             style={{ height: `${SEQUENCE_SCREENS * 100}lvh` }}
             aria-label="Introduction"
           >
-            {/* The visuals are drawn in WebGL; this is the same story as text. */}
+            {/* The opening words are real text (HeroOverlay). The rest of the story is drawn in WebGL; this is the same story as text. */}
             <div className="sr-only">
-              <h1>{content.name}</h1>
-              <p>{content.role}</p>
-              <p>{content.hero.heading}</p>
-              <blockquote>{content.hero.quote}</blockquote>
-              {content.intro.map((t) => (
-                <p key={t}>{t}</p>
-              ))}
               <p>{content.headline.join(' ')}</p>
               <h2>{content.experience.title}</h2>
               <ol>

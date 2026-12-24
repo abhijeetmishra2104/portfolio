@@ -1,4 +1,4 @@
-import { easeInOut, lerp, seg, smooth, span } from '../../lib/math';
+import { lerp, seg, smooth, span } from '../../lib/math';
 import { CAREER_AT, CAREER_SCREENS, STORY_SCREENS, T } from '../../lib/timeline';
 
 // The space camera travels along -Z. Its position is the integral of a speed
@@ -8,7 +8,7 @@ const START_Z = 5.0;
 const N = 4000;
 
 function speed(p: number) {
-  if (p < T.swapIntro) return 0;
+  if (p < T.arrive) return 0;
   const a = smooth(seg(p, 0.28, 0.36));
   const b = smooth(seg(p, 0.36, 0.44));
   const c = seg(p, 0.44, T.swapRoom);
@@ -25,9 +25,12 @@ const table = new Float32Array(N + 1);
   }
 }
 
-/** Camera z at progress p. Before the swap it eases in from a little further back. */
+/**
+ * Camera z at progress p. Until the camera arrives at the astronaut this is
+ * where it is heading: the opening has its own camera (see space/Hero.ts).
+ */
 export function cameraZ(p: number) {
-  if (p < T.swapIntro) return lerp(5.6, START_Z, easeInOut(span(p, T.push)));
+  if (p < T.arrive) return START_Z;
   const f = Math.min(p, 1) * N;
   const i = Math.floor(f);
   return lerp(table[i], table[Math.min(i + 1, N)], f - i);

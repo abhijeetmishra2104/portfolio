@@ -233,7 +233,7 @@ export function Turntable({ hidden }: { hidden: boolean }) {
                   <circle r="30" fill={`url(#${uid}l)`} />
                   <circle r="27.4" fill="none" stroke="rgba(0,0,0,.5)" strokeWidth=".5" />
                   <circle r="15.4" fill="none" stroke="rgba(0,0,0,.4)" strokeWidth=".4" />
-                  <text fontSize="4.4" fontWeight="700" letterSpacing=".5" fill="#17130a" fontFamily="'Space Grotesk', system-ui, sans-serif">
+                  <text fontSize="4.4" fontWeight="700" letterSpacing=".5" fill="#17130a" fontFamily="'Instrument Sans Variable', system-ui, sans-serif">
                     <textPath href={`#${uid}r`} textLength="133">
                       ABHIJEET MISHRA · SIDE A · 33⅓ RPM · STEREO ·
                     </textPath>

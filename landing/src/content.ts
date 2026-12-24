@@ -11,19 +11,19 @@ export const content = {
   initials: 'AM',
   role: 'Software engineer — backend, distributed systems and AI', // DRAFT
 
-  /** Beat 1: the paragraph beside the device. */
+  /** The opening screen: a line or two about him (shown where the screen has room, and in the simple view). */
   intro: [
     "I'm studying for a B.Tech in Electronics and Communication Engineering at IIIT Bhagalpur. I build backends, event-driven systems and LLM agents, and the tests and guardrails that keep them dependable.", // DRAFT
   ],
 
-  /** Beat 1: the details around the device. */
+  /** The opening screen: the words in the sky and on the ground. */
   hero: {
-    edition: '(Portfolio ’26)',
     location: 'Based in India',
     timeZone: 'Asia/Kolkata',
     timeZoneLabel: 'IST',
-    kicker: '(01) — About',
     heading: 'Building where backend systems meet AI agents.',
+    /** The closing words of the heading, set in italic. Leave empty for none. */
+    headingAccent: 'AI agents.',
     quote: '“I like building things that are fast, reliable, and easy to trust.”',
     now: 'Now · Software Developer, Lean Protocol',
     nowShort: 'Now · Lean Protocol',

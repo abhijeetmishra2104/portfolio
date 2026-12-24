@@ -3,7 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
 import { director, worldsAt, type WorldId } from '../lib/director';
 import { damp } from '../lib/math';
-import { deviceAspect, monitorAspect, screenFov } from '../lib/screens';
+import { monitorAspect, screenFov } from '../lib/screens';
 import { storyAt, T } from '../lib/timeline';
 import type { Quality } from '../lib/tier';
 import { worlds } from './World';
@@ -11,10 +11,8 @@ import { worlds } from './World';
 /** Render targets and screen shapes, shared with the worlds that show them. */
 export const screens = {
   main: null as THREE.WebGLRenderTarget | null,
-  device: null as THREE.WebGLRenderTarget | null,
   monitor: null as THREE.WebGLRenderTarget | null,
   viewAspect: 1,
-  deviceAspect: 1,
   monitorAspect: 1,
   /** Set by the composite: whether this frame samples the main target's mip chain. */
   needMips: false,
@@ -22,7 +20,7 @@ export const screens = {
   version: 0,
 };
 
-const ALL: WorldId[] = ['intro', 'space', 'room', 'stage', 'spine'];
+const ALL: WorldId[] = ['space', 'room', 'stage', 'spine'];
 
 function screenTargetSize(sA: number, W: number, H: number, scale: number) {
   const vA = W / H;
@@ -50,18 +48,16 @@ export function Director({ quality, onReady }: { quality: Quality; onReady: () =
       minFilter: THREE.LinearMipmapLinearFilter,
       magFilter: THREE.LinearFilter,
     });
-    const device = new THREE.WebGLRenderTarget(2, 2, base);
     const monitor = new THREE.WebGLRenderTarget(2, 2, base);
     const scratch = new THREE.WebGLRenderTarget(64, 64, { ...base, samples: 0 });
-    if (!hdr) for (const t of [main, device, monitor]) t.texture.colorSpace = THREE.SRGBColorSpace;
-    return { main, device, monitor, scratch };
+    if (!hdr) for (const t of [main, monitor]) t.texture.colorSpace = THREE.SRGBColorSpace;
+    return { main, monitor, scratch };
   }, [quality]);
 
   const rtCamera = useMemo(() => new THREE.PerspectiveCamera(), []);
 
   useEffect(() => {
     screens.main = targets.main;
-    screens.device = targets.device;
     screens.monitor = targets.monitor;
     return () => {
       for (const t of Object.values(targets)) t.dispose();
@@ -73,12 +69,10 @@ export function Director({ quality, onReady }: { quality: Quality; onReady: () =
     const H = Math.max(2, Math.floor(size.height * dpr));
     const vA = size.width / size.height;
     screens.viewAspect = vA;
-    screens.deviceAspect = deviceAspect(vA);
     screens.monitorAspect = monitorAspect(vA);
     screens.version++;
     targets.main.setSize(W, H);
     mipsDirty = true;
-    targets.device.setSize(...screenTargetSize(screens.deviceAspect, W, H, 1));
     targets.monitor.setSize(...screenTargetSize(screens.monitorAspect, W, H, 0.85));
     for (const w of worlds.values()) {
       w.camera.aspect = vA;
@@ -177,7 +171,6 @@ export function Director({ quality, onReady }: { quality: Quality; onReady: () =
       if (id) renderWorld(id, targets.scratch);
     }
 
-    if (director.main === 'intro') renderWorld('space', targets.device, screens.deviceAspect);
     if (director.main === 'stage' && director.active.has('room')) renderWorld('room', targets.monitor, screens.monitorAspect);
     // Storage for the mip chain is allocated on the first render after a resize,
     // so that frame must ask for mips; later frames generate them only when used.

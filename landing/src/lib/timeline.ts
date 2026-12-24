@@ -5,12 +5,11 @@
 type R = readonly [number, number];
 
 export const T = {
-  // Beat 1 — intro page
-  introHold: [0, 0.05] as R,
-  // Beat 2 — push into the device; the world swaps at the end
-  push: [0.05, 0.15] as R,
-  swapIntro: 0.15,
-  navInvert: 0.135,
+  // Beat 1 — the opening: a planet's horizon at sunrise, the astronaut standing on it
+  heroText: [0.006, 0.05] as R, // the opening words leave as the camera sets off
+  // Beat 2 — the approach: the lens widens and the astronaut flies up to the camera
+  approach: [0.012, 0.15] as R,
+  arrive: 0.15,
 
   // Beat 3 — headline fly-through
   planetSink: [0.12, 0.21] as R,
@@ -66,8 +65,8 @@ export const CAREER_SCREENS = 6;
  * `career` marks the stretch where the story holds for the career journey.
  */
 const STRETCHES: { to: number; screens: number; career?: boolean }[] = [
-  { to: 0.05, screens: 0.35 }, // the intro page holds
-  { to: 0.15, screens: 1.2 }, // the push into the device
+  { to: 0.05, screens: 0.35 }, // the opening words leave
+  { to: 0.15, screens: 1.2 }, // the approach to the astronaut
   { to: CAREER_AT, screens: (CAREER_AT - 0.15) * STORY_SCREENS },
   { to: CAREER_AT, screens: CAREER_SCREENS, career: true },
   { to: 1, screens: (1 - CAREER_AT) * STORY_SCREENS },

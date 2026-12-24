@@ -31,8 +31,10 @@ export function Nav({ reduced }: { reduced: boolean }) {
     let last = director.p;
     const apply = (p: number) => {
       last = p;
-      const t = p >= T.navInvert || inSections ? 'dark' : 'light';
-      const m = p >= T.swapIntro || inSections ? 'on' : 'off';
+      // The page is dark from its first frame. The logo and name come in once
+      // the big name has left the opening screen's sky.
+      const t = 'dark';
+      const m = p >= T.heroText[1] || inSections ? 'on' : 'off';
       if (t !== theme) el.dataset.theme = theme = t;
       if (m !== mark) el.dataset.mark = mark = m;
       // "Skip to work" is offered while the story plays, until its finale

@@ -28,7 +28,12 @@ export function AvatarLights({
   fill?: number;
   ground?: string;
   /** Receives the lights, for worlds that animate their colours. */
-  rig?: React.MutableRefObject<{ key: THREE.DirectionalLight; rim1: THREE.DirectionalLight; rim2: THREE.DirectionalLight } | null>;
+  rig?: React.MutableRefObject<{
+    key: THREE.DirectionalLight;
+    rim1: THREE.DirectionalLight;
+    rim2: THREE.DirectionalLight;
+    hemi?: THREE.HemisphereLight;
+  } | null>;
 }) {
   const lights = useMemo(() => {
     const key = new THREE.DirectionalLight(keyColor, keyIntensity);
@@ -38,8 +43,9 @@ export function AvatarLights({
     const rim2 = new THREE.DirectionalLight(rimB, rimIntensity * 0.7);
     rim2.position.set(3.4, 1.4, -2.6);
     for (const l of [key, rim1, rim2]) l.target = target;
-    return { key, rim1, rim2 };
-  }, [target, keyColor, keyIntensity, rimA, rimB, rimIntensity]);
+    const hemi = new THREE.HemisphereLight('#ffffff', ground, fill);
+    return { key, rim1, rim2, hemi };
+  }, [target, keyColor, keyIntensity, rimA, rimB, rimIntensity, ground, fill]);
 
   useEffect(() => {
     // Directional lights are positioned relative to the avatar each frame by
@@ -52,5 +58,5 @@ export function AvatarLights({
     };
   }, [lights, target]);
 
-  return <hemisphereLight args={['#ffffff', ground, fill]} />;
+  return <primitive object={lights.hemi} />;
 }

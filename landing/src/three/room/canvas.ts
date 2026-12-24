@@ -1,6 +1,6 @@
 // Small helpers for the things the room's computer draws on 2D canvases.
 
-export const UI_FONT = '"Inter", "Helvetica Neue", Arial, sans-serif';
+export const UI_FONT = '"Instrument Sans Variable", "Helvetica Neue", Arial, sans-serif';
 export const MONO_FONT = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
 
 export function roundRect(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {

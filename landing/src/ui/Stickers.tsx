@@ -51,7 +51,7 @@ export const STICKERS: { id: string; svg: React.ReactNode; label: string }[] = [
     svg: (
       <svg viewBox="0 0 150 70">
         <rect x="6" y="6" width="138" height="58" rx="29" fill="#3de0ff" {...OUT} />
-        <text x="75" y="44" textAnchor="middle" fontFamily="Space Grotesk, sans-serif" fontWeight="700" fontSize="26" fill="#0b0c10">
+        <text x="75" y="44" textAnchor="middle" fontFamily="Instrument Sans Variable, sans-serif" fontWeight="700" fontSize="26" fill="#0b0c10">
           ship it!
         </text>
       </svg>
@@ -85,7 +85,7 @@ export const STICKERS: { id: string; svg: React.ReactNode; label: string }[] = [
     svg: (
       <svg viewBox="0 0 120 90">
         <rect x="6" y="6" width="108" height="78" rx="18" fill="#0b0c10" {...OUT} />
-        <text x="60" y="62" textAnchor="middle" fontFamily="Space Grotesk, monospace" fontWeight="700" fontSize="46" fill="#c8ff4d">
+        <text x="60" y="62" textAnchor="middle" fontFamily="Instrument Sans Variable, sans-serif" fontWeight="700" fontSize="46" fill="#c8ff4d">
           {'{ }'}
         </text>
       </svg>

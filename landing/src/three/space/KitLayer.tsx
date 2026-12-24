@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { useEffect, useMemo } from 'react';
 import { director } from '../../lib/director';
+import { approachAt } from '../../lib/hero';
 import { hash, lerp, seg, smooth } from '../../lib/math';
 import { T } from '../../lib/timeline';
 import type { Quality } from '../../lib/tier';
@@ -256,6 +257,10 @@ export function KitLayer({
       kit.horizonMat.needsUpdate = true;
     }
     kit.horizonMat.opacity = op;
+    // Against the opening's sunrise the land and what stands on it are dark shapes.
+    const day = warm ? 1 : smooth(seg(approachAt(p), 0.22, 0.85));
+    kit.horizonMat.color.setScalar(lerp(0.26, 1, day));
+    kit.horizonMat.emissiveIntensity = lerp(0.03, 0.12, day);
     kit.horizon.rotation.y = t * 0.01;
     // Undo the planet group's tilt and spin so the settlement stays on the horizon line.
     kit.surface.quaternion.copy(planet.group.quaternion).invert();
@@ -269,6 +274,11 @@ export function KitLayer({
     // camera they come round again far ahead (beyond where they grow in), so
     // the field never runs out.
     const travel = careerTravel(director.career);
+    // The opening screen keeps its sky to the sunrise: the planets, rocks and
+    // pickups come in as the camera sets off.
+    const a = warm ? 1 : approachAt(p);
+    const sky = smooth(seg(a, 0.12, 0.7));
+    const near = smooth(seg(a, 0.3, 0.9));
     const place = (z0: number, behind: number, loop: number) => {
       const z = z0 + travel;
       const d = cz - z;
@@ -277,19 +287,19 @@ export function KitLayer({
     for (const s of kit.sky) {
       s.o.rotation.y += s.spin * dt;
       s.o.position.z = place(s.z, 40, 210);
-      s.o.scale.setScalar(Math.max(1e-3, grow(s.o.position.z, 115, 150)));
+      s.o.scale.setScalar(Math.max(1e-3, grow(s.o.position.z, 115, 150) * sky));
     }
     for (const r of kit.rocks) {
       r.o.rotation.x += r.spin.x * dt;
       r.o.rotation.y += r.spin.y * dt;
       const z = (r.o.position.z = place(r.z, 12, 175));
-      const g = grow(z, 55, 80);
+      const g = grow(z, 55, 80) * sky;
       r.o.scale.setScalar(Math.max(1e-3, g));
       r.o.visible = (g > 0.001 && z < cz + 8) || warm;
     }
     for (const k of kit.pickups) {
       k.o.rotation.set(t * k.spin * 0.6 + k.phase, t * k.spin + k.phase, 0);
-      const g = grow(k.o.position.z, 45, 70);
+      const g = grow(k.o.position.z, 45, 70) * near;
       k.o.scale.setScalar(Math.max(1e-3, g));
       k.o.visible = (g > 0.001 && k.o.position.z < cz + 4) || warm;
     }
@@ -298,7 +308,7 @@ export function KitLayer({
 
     // Cruiser: drifts across the intro sky, on its own clock.
     const cx = ((t * 2.4 + 30) % 90) - 45;
-    cruise.visible = p < T.planetSink[1] || warm;
+    cruise.visible = (sky > 0.001 && p < T.planetSink[1]) || warm;
     fly(cruise, tmp.a.set(cx, 7.5 + Math.sin(t * 0.6) * 0.4, -44), tmp.b.set(cx + 5, 7.9, -44), 0.75 + Math.sin(t * 0.8) * 0.1);
 
     // Two ships pass the headline: one banks across the frame, one overtakes the camera.
