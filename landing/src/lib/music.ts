@@ -1,9 +1,10 @@
-// The music studio's engine: one <audio> element, a playlist that loops, and a
-// tiny store the UI subscribes to.
+// The music's engine: one <audio> element, a playlist that loops, and a tiny
+// store the UI subscribes to.
 //
-// The site opens silent. Music starts only when the visitor asks for it, from
-// the studio under the nav (afterwards the keyboard's media keys work too).
-// Only the chosen track is remembered between visits.
+// The site opens silent. Music starts only when the visitor asks for it, by
+// putting the needle on the record player under the nav (ui/Turntable.tsx);
+// afterwards the keyboard's media keys work too. Only the chosen track is
+// remembered between visits.
 
 import { content } from '../content';
 
@@ -73,6 +74,8 @@ export function onMusic(fn: (s: MusicState) => void) {
 
 let audio: HTMLAudioElement | null = null;
 let fade = 0;
+/** Where to start the track from once its length is known (0–1), or -1. */
+let pending = -1;
 
 function el() {
   if (audio) return audio;
@@ -112,6 +115,8 @@ function fadeTo(target: number, ms: number, then?: () => void) {
 export function play() {
   if (!TRACKS.length) return;
   const a = el();
+  // A fade-out still running would pause the track just as it restarts.
+  clearInterval(fade);
   a.volume = 0;
   a.play().then(
     () => fadeTo(VOLUME, 1600),
@@ -127,6 +132,33 @@ export function pause() {
 
 export const toggle = () => (state.playing ? pause() : play());
 
+/** How far through the current track the music is, 0–1 (0 until its length is known). */
+export function progress() {
+  if (pending >= 0) return pending;
+  return audio && audio.duration > 0 ? Math.min(1, audio.currentTime / audio.duration) : 0;
+}
+
+/** Play the current track from a point in it, 0–1: where the needle was set down. */
+export function playAt(at: number) {
+  if (!TRACKS.length) return;
+  const a = el();
+  const to = Math.min(0.98, Math.max(0, at));
+  if (a.duration > 0) a.currentTime = to * a.duration;
+  else {
+    // Nothing of the track has loaded yet: go there when its length arrives.
+    pending = to;
+    a.addEventListener(
+      'loadedmetadata',
+      () => {
+        if (pending >= 0 && a.duration > 0) a.currentTime = pending * a.duration;
+        pending = -1;
+      },
+      { once: true },
+    );
+  }
+  play();
+}
+
 /** Switch to track i (wrapping); keeps playing if it was, or if `autoplay`. */
 export function select(i: number, autoplay = false) {
   if (!TRACKS.length) return;
@@ -134,6 +166,7 @@ export function select(i: number, autoplay = false) {
   const a = el();
   const keep = autoplay || state.playing;
   write(KEY_TRACK, String(index));
+  pending = -1;
   set({ index, error: false });
   a.src = TRACKS[index].src;
   updateSession();

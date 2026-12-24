@@ -440,7 +440,7 @@ function WallpaperContent() {
       const bottom = document.querySelector(selector)?.getBoundingClientRect().bottom ?? 0;
       return bottom > 0 ? (bottom / size.height) * 2 + 0.03 : 0;
     };
-    desktop.layout({ left: below('.nav__mark'), right: below('.studio') });
+    desktop.layout({ left: below('.nav__mark'), right: below('.player') });
   }, [desktop, size]);
 
   useFrame(() => {

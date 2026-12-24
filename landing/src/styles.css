@@ -376,7 +376,7 @@ a {
 /*
  * Shown while the 3D story plays. On wide screens it sits at the right edge,
  * level with the intro's "scroll" cue; in the portrait layout it sits under the
- * music studio, the one corner the intro's big name leaves free.
+ * record player, the one corner the intro's big name leaves free.
  */
 .skip {
   position: fixed;
@@ -3413,302 +3413,437 @@ html[data-mode='static'] .sections {
   }
 }
 
-/* ---------- music studio (under the nav pills) ---------- */
+/* ---------- the nav's right-hand column: the pills, then the record player ---------- */
 .nav__right {
   display: grid;
-  /* As wide as the pills: the studio's title truncates rather than widening it. */
+  /* As wide as the pills. */
   grid-template-columns: min-content;
   justify-items: stretch;
   gap: 10px;
   align-self: flex-start;
-  /* Only the controls take taps. The box around them, and the room an idle,
-     hidden music control keeps under the pills, let a tap through to the page. */
+  /* Only the controls take taps. The box around them, and the room a hidden
+     record player keeps under the pills, let a tap through to the page. */
   pointer-events: none;
 }
 .nav__right > * {
   pointer-events: auto;
 }
-.studio {
+
+/* ---------- the record player (under the nav pills) ---------- */
+/*
+ * The music control: a record player and nothing else. The record always turns;
+ * putting the arm on it starts the music, lifting it off stops it (see
+ * ui/Turntable.tsx). It is drawn once at 300 x 236 and scaled by --k, so one
+ * drawing serves every size. Light comes from the top left. Only the label,
+ * the scuffs and the warp turn: on a real record the reflections stay where
+ * the light is.
+ */
+@property --k {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0.277;
+}
+/* The player keeps this box in the layout; the drawing inside may grow past it. */
+.player {
+  --k0: 0.277;
   position: relative;
-  min-width: 0;
-  color: #f3f3f6;
-  font-family: var(--display);
+  justify-self: end;
+  width: calc(300px * var(--k0));
+  height: calc(236px * var(--k0));
   transition: opacity 0.3s ease, transform 0.3s ease;
 }
-.studio[data-hidden='on'] {
+.player[data-hidden='on'] {
   opacity: 0;
   transform: translateY(-6px);
   pointer-events: none;
 }
-.studio button {
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: 0;
+.tt {
+  --k: var(--k0);
+  --arm: 6.08deg;
+  --label: #e6b54a;
+  position: absolute;
+  right: 0;
+  top: 0;
+  z-index: 2;
+  display: block;
+  width: calc(300px * var(--k));
+  height: calc(236px * var(--k));
   padding: 0;
+  border: 0;
+  background: none;
   cursor: pointer;
+  outline: 0;
+  /* A finger on the player moves the arm, not the page. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: --k 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.studio__bar,
-.studio__panel {
-  background: rgba(14, 12, 30, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
-  backdrop-filter: blur(14px) saturate(1.4);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+.tt:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+  border-radius: calc(18px * var(--k));
 }
-.studio__bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 46px;
-  padding: 0 6px 0 6px;
-  border-radius: 999px;
+/* Over the text sections it shrinks, to clear the figures beside each heading. */
+.nav[data-reading='on'] .player .tt {
+  --k: 0.2;
 }
-.studio__open {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 100%;
-  text-align: left;
+/* Under a pointer, or with the arm in hand, it grows so the arm is easy to take. */
+@media (hover: hover) and (pointer: fine) {
+  .nav .player:hover .tt,
+  .nav .player .tt:focus-visible {
+    --k: 0.58;
+  }
 }
-/* The record: grooves, a robot label, spinning while the music plays. */
-.studio__disc {
-  position: relative;
-  flex: none;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
+.nav .player .tt[data-drag='on'] {
+  --k: 0.58;
+}
+.tt__in {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: 300px;
+  height: 236px;
+  transform: scale(var(--k));
+  transform-origin: 0 0;
+}
+.tt__in span,
+.tt__in svg {
+  position: absolute;
+  display: block;
+  box-sizing: border-box;
+}
+.tt__in span::after,
+.tt__in span::before {
+  position: absolute;
+  box-sizing: border-box;
+}
+
+/* ---- the plinth: a walnut base under a charcoal deck ---- */
+.tt__base {
+  inset: 0;
+  border-radius: 18px;
   background:
-    radial-gradient(circle, transparent 0 9px, rgba(255, 255, 255, 0.07) 9.5px 10px, transparent 10.5px 12px, rgba(255, 255, 255, 0.06) 12.5px 13px, transparent 13.5px),
-    conic-gradient(from 30deg, #111 0 20%, #2a2340 25%, #111 30% 70%, #2a2340 75%, #111 80%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 0 0 2px rgba(155, 123, 255, 0.25);
-  animation: studio-spin 3.2s linear infinite;
-  animation-play-state: paused;
+    repeating-linear-gradient(91deg, rgba(0, 0, 0, 0.17) 0 1.5px, transparent 1.5px 6px, rgba(255, 214, 160, 0.08) 6px 7.5px, transparent 7.5px 13px),
+    linear-gradient(180deg, #8f5a2c 0%, #70431f 55%, #3f2411 100%);
+  box-shadow: 0 13px 26px rgba(0, 0, 0, 0.4), 0 3px 6px rgba(0, 0, 0, 0.38);
 }
-.studio[data-playing='on'] .studio__disc {
-  animation-play-state: running;
+.tt__deck {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 224px;
+  border-radius: 18px 18px 12px 12px;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.024) 0 1px, transparent 1px 3px),
+    linear-gradient(150deg, #34353f 0%, #1f2026 36%, #131318 100%);
+  box-shadow:
+    inset 0 1.2px 0 rgba(255, 255, 255, 0.28),
+    inset 1px 0 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+    inset 0 -2.5px 3px rgba(0, 0, 0, 0.65),
+    0 2px 2.5px rgba(0, 0, 0, 0.55);
 }
-.studio__disc img {
-  width: 18px;
-  height: 18px;
+
+/* ---- small parts on the deck ---- */
+.tt__led {
+  left: 17px;
+  top: 17px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
+  background: #0b0b0e;
+  box-shadow: inset 0 1px 1.5px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.09);
 }
-@keyframes studio-spin {
+.tt__led::after {
+  content: '';
+  inset: 3.2px;
+  border-radius: 50%;
+  background: #6a5417;
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+.tt[data-playing='on'] .tt__led::after {
+  background: #c8ff4d;
+  box-shadow: 0 0 6px 1.6px rgba(200, 255, 77, 0.8);
+}
+.tt__lamp {
+  left: 15px;
+  top: 190px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #5d5f67, #17181c 68%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 3px rgba(0, 0, 0, 0.6);
+}
+.tt__lamp::after {
+  content: '';
+  left: 10px;
+  top: -4px;
+  width: 13px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff5b2b;
+  opacity: 0.85;
+  filter: blur(2.6px);
+}
+.tt__pitch {
+  left: 271px;
+  top: 128px;
+  width: 8px;
+  height: 72px;
+  border-radius: 4px;
+  background: #07070a;
+  box-shadow: inset 0 1px 2px #000, 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+.tt__pitch::after {
+  content: '';
+  left: -6px;
+  top: 29px;
+  width: 20px;
+  height: 11px;
+  border-radius: 2.5px;
+  background: linear-gradient(180deg, #62646c 0%, #2a2b31 55%, #1c1d21 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 2px 3px rgba(0, 0, 0, 0.6);
+}
+
+/* ---- the platter, its mat and the record ---- */
+.tt__platter {
+  left: 22px;
+  top: 15px;
+  width: 196px;
+  height: 196px;
+  border-radius: 50%;
+  background: conic-gradient(from 20deg, #9a9ea5, #f1f3f5 7%, #8c9097 16%, #44474c 27%, #80848a 39%, #e4e7ea 51%, #80848a 61%, #383b40 75%, #8a8e94 88%, #9a9ea5);
+  box-shadow: 0 0 0 1.6px #08080a, 0 7px 12px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+}
+.tt__strobe {
+  inset: 1.5px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgba(10, 10, 12, 0.9) 0 1.6deg, transparent 1.6deg 4deg);
+  -webkit-mask: radial-gradient(circle closest-side, transparent calc(100% - 5.6px), #000 calc(100% - 5px), #000 calc(100% - 1.2px), transparent calc(100% - 0.6px));
+  mask: radial-gradient(circle closest-side, transparent calc(100% - 5.6px), #000 calc(100% - 5px), #000 calc(100% - 1.2px), transparent calc(100% - 0.6px));
+}
+.tt__mat {
+  inset: 8px;
+  border-radius: 50%;
+  background: #09090b;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06), 0 0 0 0.8px rgba(0, 0, 0, 0.8);
+}
+.tt__disc {
+  inset: 10px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle closest-side, #0c0c0e 0, #0c0c0e 35%, #040405 35.5%, #040405 38.5%, #0b0b0d 39.5%, #09090b 96.5%, #222226 98%, #050506 100%);
+  box-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.7);
+}
+/* Grooves, and the smooth bands between songs. This one layer is laid out at
+   the size it is seen at and scaled back up, so the grooves are 3px apart on
+   screen at every size: drawn in the 300 x 236 space they would be finer than
+   a pixel on a small player and shimmer into moire as it grows. */
+.tt__grooves {
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  width: calc(176px * var(--k));
+  height: calc(176px * var(--k));
+  transform: translate(-50%, -50%) scale(calc(1 / var(--k)));
+  border-radius: 50%;
+  background:
+    radial-gradient(circle closest-side, transparent 48.2%, rgba(0, 0, 0, 0.8) 48.7%, rgba(0, 0, 0, 0.8) 49.9%, transparent 50.4%, transparent 59.2%, rgba(0, 0, 0, 0.8) 59.7%, rgba(0, 0, 0, 0.8) 60.9%, transparent 61.4%, transparent 70.6%, rgba(0, 0, 0, 0.8) 71.1%, rgba(0, 0, 0, 0.8) 72.3%, transparent 72.8%, transparent 82.4%, rgba(0, 0, 0, 0.8) 82.9%, rgba(0, 0, 0, 0.8) 84.1%, transparent 84.6%),
+    repeating-radial-gradient(circle closest-side, rgba(255, 255, 255, 0.11) 0, rgba(255, 255, 255, 0) 1.5px, rgba(255, 255, 255, 0) 3px);
+  -webkit-mask: radial-gradient(circle closest-side, transparent 39.4%, #000 39.9%, #000 96.4%, transparent 96.9%);
+  mask: radial-gradient(circle closest-side, transparent 39.4%, #000 39.9%, #000 96.4%, transparent 96.9%);
+}
+/* What turns: the label, a faint warp and two scuffs. One turn in 1.8s is 33 1/3 rpm. */
+.tt__spin {
+  inset: 0;
+  border-radius: 50%;
+  animation: tt-spin 1.8s linear infinite;
+}
+@keyframes tt-spin {
   to {
     transform: rotate(360deg);
   }
 }
-.studio__now {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-}
-.studio__status {
-  font: 500 9.5px/1 var(--display);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--lime);
-}
-.studio[data-playing='off'] .studio__status {
-  color: #a9a3c9;
-}
-.studio__title {
-  font: 500 13px/1.1 var(--display);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.studio__play {
-  flex: none;
-  width: 34px;
-  height: 34px;
+.tt__warp {
+  inset: 0;
   border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: #f3f3f6 !important;
-  color: #0c0d11 !important;
-  transition: transform 0.2s ease;
+  background: conic-gradient(from 0deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 46deg, rgba(255, 255, 255, 0) 150deg, rgba(255, 255, 255, 0.035) 190deg, rgba(255, 255, 255, 0) 230deg, rgba(255, 255, 255, 0) 314deg, rgba(255, 255, 255, 0.07));
+  -webkit-mask: radial-gradient(circle closest-side, transparent 39.4%, #000 41%, #000 95%, transparent 96.9%);
+  mask: radial-gradient(circle closest-side, transparent 39.4%, #000 41%, #000 95%, transparent 96.9%);
 }
-.studio__play:hover {
-  transform: scale(1.06);
-}
-.studio svg {
-  width: 14px;
-  height: 14px;
-  fill: currentColor;
-}
-.studio__panel {
-  /* Drops over the page, so opening it never makes the nav taller. */
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
+.tt__scuff {
+  inset: 0;
   width: 100%;
-  box-sizing: border-box;
-  padding: 14px 10px 12px;
-  border-radius: 22px;
-  animation: studio-in 0.25s ease;
+  height: 100%;
 }
-.studio__panel[hidden] {
-  display: none;
+.tt__label {
+  left: 50%;
+  top: 50%;
+  width: 60px;
+  height: 60px;
+  margin: -30px 0 0 -30px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0.6px rgba(0, 0, 0, 0.7);
 }
-@keyframes studio-in {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
+/* The light on the grooves: two bright wedges toward and away from the lamp, two faint tints. */
+.tt__sheen {
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from -58deg,
+    rgba(255, 255, 255, 0) 0deg,
+    rgba(255, 255, 255, 0.36) 26deg,
+    rgba(255, 255, 255, 0) 54deg,
+    rgba(150, 130, 255, 0) 96deg,
+    rgba(150, 130, 255, 0.11) 118deg,
+    rgba(150, 130, 255, 0) 140deg,
+    rgba(255, 255, 255, 0) 180deg,
+    rgba(220, 228, 255, 0.25) 206deg,
+    rgba(255, 255, 255, 0) 234deg,
+    rgba(90, 220, 210, 0) 280deg,
+    rgba(90, 220, 210, 0.08) 300deg,
+    rgba(90, 220, 210, 0) 322deg,
+    rgba(255, 255, 255, 0) 360deg
+  );
+  -webkit-mask: radial-gradient(circle closest-side, transparent 39.4%, #000 41%, #000 95%, transparent 96.9%);
+  mask: radial-gradient(circle closest-side, transparent 39.4%, #000 41%, #000 95%, transparent 96.9%);
+  animation: tt-wobble 1.8s ease-in-out infinite;
 }
-.studio__head {
-  margin: 0 8px 10px;
-  font: 500 10px/1 var(--display);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #a9a3c9;
-}
-.studio__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.studio__track {
-  display: flex !important;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 9px 8px !important;
-  border-radius: 12px;
-  text-align: left;
-  transition: background-color 0.2s ease;
-}
-.studio__track:hover {
-  background: rgba(255, 255, 255, 0.06) !important;
-}
-.studio__track[aria-current='true'] {
-  background: rgba(155, 123, 255, 0.16) !important;
-}
-.studio__num {
-  flex: none;
-  width: 18px;
-  font: 500 11px/1 var(--display);
-  color: #8e88ad;
-  display: grid;
-  place-items: center;
-}
-.studio__meta {
-  display: grid;
-  gap: 3px;
-  min-width: 0;
-}
-.studio__track-title {
-  font: 500 13px/1.15 var(--display);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.studio__artist {
-  font: 400 11px/1 var(--body);
-  color: #8e88ad;
-}
-.studio__eq {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 12px;
-}
-.studio__eq i {
-  width: 3px;
-  height: 4px;
-  border-radius: 1px;
-  background: var(--lime);
-}
-.studio__eq--on i {
-  animation: studio-eq 0.9s ease-in-out infinite alternate;
-}
-.studio__eq--on i:nth-child(2) {
-  animation-delay: -0.35s;
-}
-.studio__eq--on i:nth-child(3) {
-  animation-delay: -0.6s;
-}
-@keyframes studio-eq {
-  0% {
-    height: 3px;
+@keyframes tt-wobble {
+  0%,
+  100% {
+    transform: rotate(-1.7deg);
   }
   50% {
-    height: 12px;
-  }
-  100% {
-    height: 6px;
+    transform: rotate(1.7deg);
   }
 }
-.studio__controls {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 18px;
-  margin-top: 10px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-.studio__controls button {
-  width: 32px;
-  height: 32px;
+.tt__spindle {
+  left: 50%;
+  top: 50%;
+  width: 7.6px;
+  height: 7.6px;
+  margin: -3.8px 0 0 -3.8px;
   border-radius: 50%;
-  display: grid;
-  place-items: center;
-  transition: background-color 0.2s ease;
+  background: radial-gradient(circle at 35% 30%, #fff, #b9bcc2 45%, #55585d 100%);
+  box-shadow: 0 0.8px 1.2px rgba(0, 0, 0, 0.7);
 }
-.studio__controls button:hover {
-  background: rgba(255, 255, 255, 0.08);
+
+/* ---- the tonearm: its base, its rest, and the arm itself ---- */
+.tt__pivot {
+  left: 232px;
+  top: 34px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #50525a, #1b1c21 62%, #0c0c0f);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 2px 4px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.6);
 }
-.studio__controls .studio__big {
-  width: 42px;
-  height: 42px;
-  background: var(--lime);
-  color: #0c0d11;
+.tt__rest {
+  left: 235px;
+  top: 139px;
+  width: 15px;
+  height: 12px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #44454d, #15161a);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 1.5px 2.5px rgba(0, 0, 0, 0.6);
 }
-.studio__controls .studio__big:hover {
-  background: #d8ff7a;
+.tt__armshadow {
+  inset: 0;
+  filter: drop-shadow(3px 4.5px 2.4px rgba(0, 0, 0, 0.5));
+  transition: filter 0.35s ease;
+  pointer-events: none;
 }
+.tt[data-needle='down'] .tt__armshadow {
+  filter: drop-shadow(1.2px 1.8px 1px rgba(0, 0, 0, 0.62));
+}
+.tt[data-drag='on'] .tt__armshadow {
+  filter: drop-shadow(5px 7.5px 3.4px rgba(0, 0, 0, 0.45));
+}
+.tt__arm {
+  inset: 0;
+  transform-origin: 252px 54px;
+  transform: rotate(var(--arm));
+  transition: transform 0.85s cubic-bezier(0.35, 0.05, 0.2, 1);
+}
+.tt[data-needle='down'] .tt__arm {
+  transition: transform 0.6s linear;
+}
+.tt[data-drag='on'] .tt__arm {
+  transition: none;
+}
+.tt__armsvg {
+  inset: 0;
+  width: 300px;
+  height: 236px;
+  overflow: visible;
+}
+/* Until it has been played once, the arm nods toward the record now and then. */
+.tt[data-fresh='on'][data-needle='rest']:not([data-drag='on']) .tt__arm {
+  animation: tt-nod 9s ease-in-out 2.4s infinite;
+}
+@keyframes tt-nod {
+  0%,
+  17%,
+  100% {
+    transform: rotate(var(--arm));
+  }
+  6% {
+    transform: rotate(calc(var(--arm) + 7deg));
+  }
+  11% {
+    transform: rotate(calc(var(--arm) + 5.4deg));
+  }
+}
+.tt[data-drag='on'] {
+  cursor: grabbing;
+}
+/* Out of sight (the menu is open, or a phone is reading), nothing turns. */
+.player[data-hidden='on'] .tt__spin,
+.player[data-hidden='on'] .tt__sheen {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .studio__disc,
-  .studio__eq--on i {
+  .tt,
+  .tt__arm,
+  .tt__armshadow {
+    transition: none;
+  }
+  .tt__spin,
+  .tt__sheen,
+  .tt[data-fresh='on'][data-needle='rest']:not([data-drag='on']) .tt__arm {
     animation: none;
   }
 }
-/* Phones: just the record and the play button, so the intro's big name stays clear. */
+
 @media (max-width: 600px) {
   .nav__right {
     justify-items: end;
   }
-  .studio {
-    display: grid;
-    justify-items: end;
+  .player {
+    --k0: 0.2933;
   }
-  .studio__bar {
-    width: auto;
-    padding-right: 5px;
+  /* A phone has no pointer to grow it under, and no figures beside its headings. */
+  .nav[data-reading='on'] .player .tt,
+  .nav .player .tt[data-drag='on'] {
+    --k: var(--k0);
   }
-  .studio__now {
-    display: none;
-  }
-  .studio__open {
-    flex: none;
-  }
-  .studio__panel {
-    width: min(260px, calc(100vw - 2 * var(--pad)));
-  }
-  /* Over the page's text sections the control would sit on each heading as it
-     scrolls by. Idle, it steps aside there; playing or open, it stays. */
-  .nav[data-reading='on'] .studio[data-playing='off'][data-open='off'] {
+  /* Over the page's text sections the player would sit on each heading as it
+     scrolls by. Silent, it steps aside there; playing, it stays. */
+  .nav[data-reading='on'] .player[data-playing='off'] {
     opacity: 0;
     transform: translateY(-6px);
     visibility: hidden;
     pointer-events: none;
     transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0.3s;
+  }
+  .nav[data-reading='on'] .player[data-playing='off'] .tt__spin,
+  .nav[data-reading='on'] .player[data-playing='off'] .tt__sheen {
+    animation-play-state: paused;
   }
 }
 

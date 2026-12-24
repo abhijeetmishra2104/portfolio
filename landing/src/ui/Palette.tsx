@@ -3,6 +3,7 @@ import { content } from '../content';
 import { STOPS, stopAt } from '../lib/career';
 import { caseHref, caseSlugIn } from '../lib/caseLinks';
 import { isPaletteKey, PALETTE_OPEN } from '../lib/keys';
+import { getMusic, select, toggle, TRACKS } from '../lib/music';
 import { jumpToCareer, jumpToElement, scrollToElement } from '../lib/scroll';
 import { viewHref } from '../lib/view';
 
@@ -88,6 +89,15 @@ function commands(simple: boolean): Command[] {
     { group: 'Links', label: 'Copy email address', hint: contact.email, words: 'mail contact', run: () => void copyText(contact.email) },
     { group: 'Links', label: 'Write an email', hint: 'opens your mail app', words: 'mail contact hire', run: () => (location.href = `mailto:${contact.email}`) },
 
+    // The record player shows no list of songs, so the palette is where one is skipped by name.
+    ...(TRACKS.length
+      ? [
+          { group: 'Music', label: 'Play or stop the music', hint: 'the record player under the menu', words: 'song sound audio vinyl turntable pause start', run: toggle },
+          { group: 'Music', label: 'Next song', hint: 'and play it', words: 'track skip record forward', run: () => select(getMusic().index + 1, true) },
+          { group: 'Music', label: 'Previous song', hint: 'and play it', words: 'track back record last', run: () => select(getMusic().index - 1, true) },
+        ]
+      : []),
+
     simple
       ? { group: 'View', label: 'Full 3D experience', hint: 'scroll-driven, with motion', words: 'switch story', run: () => (location.href = viewHref('full')) }
       : { group: 'View', label: 'Simple view', hint: 'no 3D, straight to the content', words: 'switch plain reduced motion', run: () => (location.href = viewHref('simple')) },
@@ -96,7 +106,8 @@ function commands(simple: boolean): Command[] {
 
 /**
  * The command palette: ⌘K (Ctrl K) opens a list of everywhere the site can go
- * (sections, career stops, case studies, links), filtered as you type.
+ * (sections, career stops, case studies, links) and the music's controls,
+ * filtered as you type.
  *
  * It is a modal <dialog>: the browser keeps focus inside, makes the page
  * behind inert, and closes it on Escape.

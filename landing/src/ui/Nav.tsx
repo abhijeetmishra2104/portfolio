@@ -6,7 +6,7 @@ import { stopAt } from '../lib/career';
 import { jumpToCareer, jumpToElement, scrollToElement } from '../lib/scroll';
 import { T } from '../lib/timeline';
 import { viewHref } from '../lib/view';
-import { MusicStudio } from './MusicStudio';
+import { Turntable } from './Turntable';
 import { openPalette, PALETTE_KEYS } from '../lib/keys';
 
 export function Nav({ reduced }: { reduced: boolean }) {
@@ -92,8 +92,9 @@ export function Nav({ reduced }: { reduced: boolean }) {
     };
   }, [open]);
 
-  // Once the page's text sections are under the nav, phones tuck the idle
-  // music control away (see .studio in styles.css): it would sit on each heading.
+  // Once the page's text sections are under the nav, the record player makes
+  // room (see .player in styles.css): on a laptop it shrinks, to clear the
+  // figures beside each heading; on a phone, silent, it steps aside.
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -129,7 +130,7 @@ export function Nav({ reduced }: { reduced: boolean }) {
         <img className="nav__logo" src="/brand/logo-96.png" alt="" width={40} height={40} />
         <span className="nav__name">{content.name}</span>
       </a>
-      {/* The pills, and the music studio under them at the same width. */}
+      {/* The pills, and the record player under them. */}
       <div className="nav__right">
         <div className="nav__pills">
           <a className="pill pill--solid" href={`mailto:${content.contact.email}`}>
@@ -149,7 +150,7 @@ export function Nav({ reduced }: { reduced: boolean }) {
             </span>
           </button>
         </div>
-        <MusicStudio hidden={open} />
+        <Turntable hidden={open} />
         {!reduced && (
           <button className="pill skip" onClick={() => jumpToElement('#work')}>
             Skip to work <span aria-hidden="true">↓</span>

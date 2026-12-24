@@ -471,7 +471,7 @@ export const content = {
     },
   },
 
-  /** The music studio under the nav: files in public/audio/tracks/, played in this order. */
+  /** The record player under the nav: files in public/audio/tracks/, played in this order. */
   music: {
     tracks: [
       { title: 'Shabang', artist: '', src: '/audio/tracks/shabang.mp3' },
