@@ -839,7 +839,8 @@ a {
 }
 
 /* ---------------------------------------------------------------------------
-   Space sections: More work, Skills, Education and Certifications.
+   Space sections: More work, Skills, Education, Certifications, Achievements
+   and Contact.
    One sky runs behind them; each holds small worlds drawn in CSS.
    ------------------------------------------------------------------------- */
 
@@ -2082,6 +2083,344 @@ h2.is-split .char {
   }
 }
 
+/* ---------- Live from GitHub ---------- */
+
+/* A chip that says a figure is read from its source, not typed in. */
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(200, 255, 77, 0.35);
+  font: 500 11px/1 var(--display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--lime);
+  white-space: nowrap;
+}
+.live i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: live-ping 2.4s ease-out infinite;
+}
+@keyframes live-ping {
+  0% {
+    box-shadow: 0 0 0 0 rgba(200, 255, 77, 0.55);
+  }
+  80%,
+  100% {
+    box-shadow: 0 0 0 7px rgba(200, 255, 77, 0);
+  }
+}
+.live[data-live='false'] {
+  border-color: var(--line);
+  color: var(--muted);
+}
+.live[data-live='false'] i {
+  animation: none;
+  opacity: 0.6;
+}
+@media (prefers-reduced-motion: reduce) {
+  .live i {
+    animation: none;
+  }
+}
+
+/* The card: the map of the year on the left, what it adds up to on the right. */
+.pulse {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: clamp(24px, 3.6vw, 60px);
+  align-items: center;
+  padding: clamp(20px, 2.6vw, 36px);
+}
+.pulse__cap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin: 0 0 clamp(16px, 1.8vw, 24px);
+  font: 500 12px/1 var(--display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.pulse__cap .live {
+  margin-left: auto;
+}
+
+/* The map: a column a week, a star a day, the newest week on the right. As many
+   weeks show as there is room for; the older ones are cut off on the left. */
+.map {
+  --cell: 16px;
+  --gap: 6px;
+  display: flex;
+  justify-content: flex-end;
+  overflow: hidden;
+  /* The oldest weeks in view fade out, so that no star is cut in half. */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 34px);
+  mask-image: linear-gradient(90deg, transparent, #000 34px);
+}
+.map__in {
+  flex: none;
+  display: grid;
+  gap: 10px;
+}
+.map__days,
+.map__months {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--cell);
+  column-gap: var(--gap);
+}
+.map__week {
+  display: grid;
+  grid-template-rows: repeat(7, var(--cell));
+  row-gap: var(--gap);
+}
+.map__days i {
+  display: grid;
+  place-items: center;
+}
+/* A day outside the year: the first and last weeks can be short. */
+.map__days i[data-l='-']::before {
+  display: none;
+}
+.map__days i::before {
+  content: '';
+  width: var(--s, 3px);
+  height: var(--s, 3px);
+  border-radius: 50%;
+  background: var(--c, rgba(255, 255, 255, 0.17));
+  box-shadow: var(--glow, none);
+}
+/* The more that was pushed in a day, the bigger and hotter its star. */
+.map__days i[data-l='1'],
+.map__key i[data-l='1'] {
+  --s: 6px;
+  --c: #7c68d8;
+}
+.map__days i[data-l='2'],
+.map__key i[data-l='2'] {
+  --s: 9px;
+  --c: #a78bff;
+  --glow: 0 0 8px rgba(155, 123, 255, 0.6);
+}
+.map__days i[data-l='3'],
+.map__key i[data-l='3'] {
+  --s: 12px;
+  --c: #f0c4ff;
+  --glow: 0 0 10px rgba(214, 150, 255, 0.75);
+}
+.map__days i[data-l='4'],
+.map__key i[data-l='4'] {
+  --s: 15px;
+  --c: #ffd76a;
+  --glow: 0 0 14px rgba(255, 201, 60, 0.8), 0 0 3px #fff;
+}
+/* With motion allowed the stars wait dark until the map scrolls in, then come
+   out a week after a week, starting from the oldest week in view. */
+.map[data-stars='wait'] .map__days i::before {
+  opacity: 0;
+}
+.map[data-stars='out'] .map__days i::before {
+  animation: star-out 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc((var(--w) - var(--first, 0)) * 24ms);
+}
+@keyframes star-out {
+  from {
+    opacity: 0;
+    scale: 0.2;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+.map__months {
+  height: 12px;
+  font: 500 11px/1 var(--display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.map__months span {
+  white-space: nowrap;
+}
+.map__key {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 14px 0 0;
+  font: 500 11px/1 var(--display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.map__key i {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+}
+.map__key i::before {
+  content: '';
+  width: var(--s, 3px);
+  height: var(--s, 3px);
+  border-radius: 50%;
+  background: var(--c, rgba(255, 255, 255, 0.17));
+  box-shadow: var(--glow, none);
+}
+
+/* What the year adds up to. */
+.pulse__figs {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: clamp(20px, 2.4vw, 34px) clamp(24px, 3vw, 44px);
+  margin: 0;
+}
+.pulse__figs div {
+  display: grid;
+  gap: 8px;
+  padding-left: 14px;
+  border-left: 1px solid rgba(255, 255, 255, 0.4);
+}
+.pulse__figs dt {
+  font: 700 clamp(34px, 3.4vw, 50px) / 0.95 var(--display);
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  background: var(--gold);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.pulse__figs dd {
+  margin: 0;
+  max-width: 13ch;
+  font: 500 11px/1.35 var(--display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* The newest repositories, the last push first. */
+.pushes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 1.4vw, 18px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.push {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 12px;
+  height: 100%;
+  min-height: 196px;
+  padding: 20px 22px;
+  text-decoration: none;
+  transition: translate 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.35s ease;
+}
+.push:hover,
+.push:focus-visible {
+  translate: 0 -4px;
+  border-color: rgba(155, 123, 255, 0.55);
+}
+.push__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font: 500 11px/1 var(--display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #dcdde3;
+}
+.lang::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--c, #9a9ca6);
+  box-shadow: 0 0 8px var(--c, transparent);
+}
+.push h4 {
+  margin: 0;
+  font: 500 clamp(20px, 1.8vw, 24px) / 1.1 var(--display);
+  letter-spacing: -0.02em;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+.push__line {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #b9bac4;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.push__go {
+  font: 500 12px/1 var(--display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.push:hover .push__go {
+  color: var(--lime);
+}
+.pushes__all {
+  display: flex;
+  justify-content: flex-end;
+  margin: clamp(16px, 1.8vw, 22px) 0 0;
+}
+
+@media (max-width: 1000px) {
+  .pulse {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pulse__figs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .pushes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .map {
+    --cell: 14px;
+    --gap: 5px;
+  }
+  .pulse__figs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 16px;
+  }
+  .pushes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Four on a phone: the link under them leads to the rest. */
+  .pushes li:nth-child(n + 5) {
+    display: none;
+  }
+  .push {
+    min-height: 0;
+  }
+}
+
 /* ---------- achievements ---------- */
 .wins {
   list-style: none;
@@ -2099,14 +2438,16 @@ h2.is-split .char {
   padding: clamp(22px, 2.4vw, 34px);
   border: 1px solid var(--line);
   border-radius: 22px;
+  /* A dark base under the tint, so the text reads over the sky behind. */
   background:
     radial-gradient(120% 80% at 0% 0%, rgba(155, 123, 255, 0.16), transparent 60%),
-    rgba(255, 255, 255, 0.025);
+    rgba(9, 10, 16, 0.66);
   overflow: hidden;
-  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.4s ease;
+  /* The lift is on `translate`, which leaves `transform` to the arrival. */
+  transition: translate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.4s ease;
 }
 .win:hover {
-  transform: translateY(-4px);
+  translate: 0 -4px;
   border-color: rgba(155, 123, 255, 0.5);
 }
 .win::after {
@@ -2240,6 +2581,10 @@ h2.is-split .char {
   list-style: none;
   margin: 36px 0 0;
   padding: 0;
+}
+/* The last of the space sections: room under it for the sky to fade out. */
+.sec--contact {
+  padding-bottom: clamp(72px, 9vw, 132px);
 }
 .footer {
   max-width: 1280px;

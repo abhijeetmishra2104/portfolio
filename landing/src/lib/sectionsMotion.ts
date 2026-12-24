@@ -87,14 +87,15 @@ export function initSectionsMotion(root: HTMLElement): SectionsMotion {
       const node = el?.firstChild;
       if (!(node instanceof Text)) return;
       const text = node.nodeValue ?? '';
-      const m = text.match(/^(\d+(?:\.(\d+))?)(.*)$/s);
+      const m = text.match(/^(\d[\d,]*(?:\.(\d+))?)(.*)$/s);
       if (!m) return;
       const places = m[2]?.length ?? 0;
+      const grouped = m[1].includes(',');
       const at = { v: 0 };
-      const show = () => (node.nodeValue = at.v.toFixed(places) + m[3]);
+      const show = () => (node.nodeValue = (grouped ? at.v.toLocaleString('en-US', { minimumFractionDigits: places, maximumFractionDigits: places }) : at.v.toFixed(places)) + m[3]);
       counted.push([node, text]);
       show();
-      gsap.to(at, { v: Number(m[1]), duration, delay, ease: 'power2.out', onUpdate: show, onComplete: () => (node.nodeValue = text) });
+      gsap.to(at, { v: Number(m[1].replace(/,/g, '')), duration, delay, ease: 'power2.out', onUpdate: show, onComplete: () => (node.nodeValue = text) });
     };
     undo.push(() => counted.forEach(([node, text]) => (node.nodeValue = text)));
 
@@ -306,6 +307,40 @@ export function initSectionsMotion(root: HTMLElement): SectionsMotion {
         });
       }
     }
+
+    // ---------- Live from GitHub: the card rises, its stars come out week by week, the figures count up ----------
+    rise(all('.pulse', root), 40);
+    const map = root.querySelector<HTMLElement>('.map');
+    if (map && below(map)) {
+      // The stars themselves are lit in CSS, a week after a week from the first one in view.
+      map.dataset.stars = 'wait';
+      arrive([map], () => {
+        const week = map.querySelector<HTMLElement>('.map__week');
+        const pitch = week ? week.offsetWidth + (parseFloat(getComputedStyle(week.parentElement!).columnGap) || 0) : 0;
+        const weeks = map.querySelectorAll('.map__week').length;
+        map.style.setProperty('--first', String(pitch ? Math.max(0, weeks - Math.ceil(map.clientWidth / pitch)) : 0));
+        map.dataset.stars = 'out';
+      });
+      undo.push(() => {
+        delete map.dataset.stars;
+        map.style.removeProperty('--first');
+      });
+    }
+    const figs = all('.pulse__figs dt', root).filter(below);
+    arrive(figs, (hit) => hit.forEach((fig, i) => count(fig, 0.25 + i * 0.1, 1.5)));
+    rise(all('.push', root), 40, 0.07);
+    rise(all('.pushes__all', root), 20);
+
+    // ---------- Achievements: the cards rise in rows and their figures count up ----------
+    const wins = all('.win', root).filter(below);
+    gsap.set(wins, { opacity: 0, y: 48 });
+    arrive(wins, (hit) => {
+      gsap.to(hit, { opacity: 1, y: 0, duration: 0.85, ease: 'power3.out', stagger: 0.09, clearProps: CLEAR });
+      hit.forEach((win, i) => count(win.querySelector('.win__metric'), 0.15 + i * 0.09, 1.4));
+    });
+
+    // ---------- Contact: the address, then the links ----------
+    rise(all('.contact__row, .contact__links li', root), 28, 0.06);
 
     return () => {
       for (const step of undo) step();

@@ -3,9 +3,10 @@ import { flushSync } from 'react-dom';
 import { content, featuredProjects, moreProjects, type Field } from '../content';
 import { ARC, onArc } from '../lib/arc';
 import { flightOf } from '../lib/career';
+import { CopyButton } from './CopyButton';
 
-// More work, Skills, Education and Certifications: the sections that carry the
-// space story on after the work. The markup here is complete and still on its
+// More work, Skills, Education, Certifications, Achievements and the way to
+// get in touch: the sections that carry the space story on after the work. The markup here is complete and still on its
 // own; lib/sectionsMotion.ts adds the movement when motion is allowed.
 
 type Look = 'ring' | 'bands' | 'rock' | 'moon' | '';
@@ -42,7 +43,7 @@ export function Space({ children }: { children: ReactNode }) {
 }
 
 /** Faint orbits behind a section, drawn on a 1440-wide sheet that stretches over it. */
-function Orbits({ height, rings }: { height: number; rings: [cx: number, cy: number, rx: number, ry: number, turn: number][] }) {
+export function Orbits({ height, rings }: { height: number; rings: [cx: number, cy: number, rx: number, ry: number, turn: number][] }) {
   return (
     <svg className="orbits" viewBox={`0 0 1440 ${height}`} preserveAspectRatio="none" aria-hidden="true">
       {rings.map(([cx, cy, rx, ry, turn]) => (
@@ -52,7 +53,7 @@ function Orbits({ height, rings }: { height: number; rings: [cx: number, cy: num
   );
 }
 
-function Head({ n, id, title, reads = [] }: { n: string; id: string; title: string; reads?: [value: number, label: string][] }) {
+export function Head({ n, id, title, reads = [] }: { n: string; id: string; title: string; reads?: [value: number, label: string][] }) {
   return (
     <header className="sec__head">
       <span className="sec__n">{n}</span>
@@ -428,6 +429,86 @@ export function Education({ n }: { n: string }) {
               </li>
             );
           })}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+// ---------- Achievements ----------
+
+export function Achievements({ n }: { n: string }) {
+  const { title, items } = content.achievements;
+  return (
+    <section id="achievements" className="sec" aria-labelledby="achievements-title" data-neb="10,22 94,70 62,96">
+      <Orbits
+        height={1000}
+        rings={[
+          [1250, 220, 560, 220, 12],
+          [1250, 220, 860, 360, 12],
+        ]}
+      />
+      <div className="sec__in">
+        <Head n={n} id="achievements-title" title={title} />
+        <ol className={items.length % 3 === 0 ? 'wins' : 'wins wins--pairs'}>
+          {items.map((a) => (
+            <li key={a.title} className="win">
+              <span className="win__metric" aria-hidden="true">
+                {a.metric}
+              </span>
+              <div className="win__body">
+                <h3 className="win__title">
+                  <span className="sr-only">{a.metric} · </span>
+                  {a.title}
+                </h3>
+                <p className="win__text">{a.description}</p>
+                <p className="win__meta">
+                  <span className="win__tag">{a.tag}</span>
+                  <span>{a.date}</span>
+                  {a.link && (
+                    <a className="win__link" href={a.link.href} target="_blank" rel="noreferrer">
+                      {a.link.label} <span aria-hidden="true">↗</span>
+                    </a>
+                  )}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+// ---------- Contact ----------
+
+export function Contact({ n }: { n: string }) {
+  const { title, email, links } = content.contact;
+  return (
+    <section id="contact" className="sec sec--contact" aria-labelledby="contact-title" data-neb="84,58 12,80 40,8">
+      <Orbits
+        height={700}
+        rings={[
+          [300, 760, 620, 240, -8],
+          [300, 760, 940, 400, -8],
+        ]}
+      />
+      <div className="sec__in">
+        <Head n={n} id="contact-title" title={title} />
+        <div className="contact__row">
+          <a className="contact__email" href={`mailto:${email}`}>
+            {email}
+          </a>
+          <CopyButton text={email} label="Copy email" />
+        </div>
+        <ul className="contact__links">
+          {links.map((l) => (
+            <li key={l.href}>
+              <a className="pill pill--ghost" href={l.href} target="_blank" rel="noreferrer">
+                {l.label} <span aria-hidden="true">↗</span>
+              </a>
+            </li>
+          ))}
         </ul>
       </div>
     </section>

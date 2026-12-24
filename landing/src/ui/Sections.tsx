@@ -4,8 +4,8 @@ import { content, featuredProjects, projectLink } from "../content";
 import { statusOf } from "../lib/career";
 import { scrollToElement } from "../lib/scroll";
 import type { SectionsMotion } from "../lib/sectionsMotion";
-import { CopyButton } from "./CopyButton";
-import { Education, MoreWork, Skills, Space } from "./SpaceSections";
+import { Github } from "./GithubSection";
+import { Achievements, Contact, Education, MoreWork, Skills, Space } from "./SpaceSections";
 import { WorkSpiral } from "./WorkSpiral";
 
 /**
@@ -90,17 +90,21 @@ export function Sections({ spiral }: { spiral: boolean }) {
           </section>
         )}
 
-        {/* One sky runs behind More work, Skills and Education. In the simple
-            view the experience list sits between them, so there are two runs. */}
+        {/* One sky runs behind everything from More work to the contact lines.
+            In the simple view the experience list sits in it, so there are two runs. */}
         {spiral ? (
           <Space>
             <MoreWork n={number()} regrid={regrid} />
+            <Github n={number()} />
             <Skills n={number()} />
             <Education n={number()} />
+            <Achievements n={number()} />
+            <Contact n={number()} />
           </Space>
         ) : (
           <Space>
             <MoreWork n={number()} regrid={regrid} />
+            <Github n={number()} />
           </Space>
         )}
 
@@ -164,72 +168,10 @@ export function Sections({ spiral }: { spiral: boolean }) {
           <Space>
             <Skills n={number()} />
             <Education n={number()} />
+            <Achievements n={number()} />
+            <Contact n={number()} />
           </Space>
         )}
-
-        <section id="achievements" className="block" aria-labelledby="achievements-title">
-          <header className="block__head">
-            <span className="eyebrow">{number()}</span>
-            <h2 id="achievements-title">{content.achievements.title}</h2>
-          </header>
-          <ol className={content.achievements.items.length % 3 === 0 ? "wins" : "wins wins--pairs"}>
-            {content.achievements.items.map((a, i) => (
-              <li key={a.title} className="win" style={{ ["--i" as string]: i }}>
-                <span className="win__metric" aria-hidden="true">{a.metric}</span>
-                <div className="win__body">
-                  <h3 className="win__title">
-                    <span className="sr-only">{a.metric} · </span>
-                    {a.title}
-                  </h3>
-                  <p className="win__text">{a.description}</p>
-                  <p className="win__meta">
-                    <span className="win__tag">{a.tag}</span>
-                    <span>{a.date}</span>
-                    {a.link && (
-                      <a className="win__link" href={a.link.href} target="_blank" rel="noreferrer">
-                        {a.link.label} <span aria-hidden="true">↗</span>
-                      </a>
-                    )}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section
-          id="contact"
-          className="block block--contact"
-          aria-labelledby="contact-title"
-        >
-          <header className="block__head">
-            <span className="eyebrow">{number()}</span>
-            <h2 id="contact-title">{content.contact.title}</h2>
-          </header>
-          <div className="contact__row">
-            <a
-              className="contact__email"
-              href={`mailto:${content.contact.email}`}
-            >
-              {content.contact.email}
-            </a>
-            <CopyButton text={content.contact.email} label="Copy email" />
-          </div>
-          <ul className="contact__links">
-            {content.contact.links.map((l) => (
-              <li key={l.href}>
-                <a
-                  className="pill pill--ghost"
-                  href={l.href}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {l.label} <span aria-hidden="true">↗</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
 
         <footer className="footer">
           <span>

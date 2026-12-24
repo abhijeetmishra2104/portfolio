@@ -55,6 +55,7 @@ function commands(simple: boolean): Command[] {
     { group: 'Go to', label: experience.title, hint: 'roles and dates', words: 'career jobs flight log', run: toStop(0) },
     { group: 'Go to', label: 'Selected work', hint: 'featured projects', words: 'projects portfolio', run: to('#work') },
     { group: 'Go to', label: 'More work', hint: 'the other projects', words: 'projects', run: to('#more-work') },
+    { group: 'Go to', label: 'Live from GitHub', hint: 'latest pushes and contributions', words: 'repos repositories commits activity code', run: to('#github') },
     { group: 'Go to', label: skills.title, hint: 'languages and tools', words: 'stack tech', run: to('#skills') },
     { group: 'Go to', label: education.title, hint: 'degree and certifications', words: 'college certificates', run: to('#education') },
     { group: 'Go to', label: 'Achievements', words: 'awards hackathon', run: to('#achievements') },

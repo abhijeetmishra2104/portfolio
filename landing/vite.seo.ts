@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import process from 'node:process';
 import type { HtmlTagDescriptor, Plugin } from 'vite';
 import { caseStudyOf } from './src/caseStudies';
@@ -39,6 +40,16 @@ function pageText() {
     );
   };
   const work = featuredProjects.map(project).join('');
+  // GitHub as it stood when this build was made: the copy in src/data/github.json.
+  const gh = JSON.parse(readFileSync(new URL('./src/data/github.json', import.meta.url), 'utf8')) as {
+    repos: { count: number; list: { name: string; description: string | null; url: string }[] };
+    year: { counts: number[] };
+  };
+  const pushes = gh.repos.list
+    .slice(0, 6)
+    .map((r) => `<li><a href="${esc(r.url)}">${esc(r.name)}</a>${r.description ? `: ${esc(r.description)}` : ''}</li>`)
+    .join('');
+  const contributions = gh.year.counts.reduce((sum, n) => sum + n, 0).toLocaleString('en-US');
   const more = moreProjects.map(project).join('');
   const skills = c.skills.groups.map((g) => `<li>${esc(g.label)}: ${esc(g.items.join(', '))}</li>`).join('');
   const school = c.education.school;
@@ -62,6 +73,7 @@ function pageText() {
     `<header><h1>${esc(c.name)}</h1><p>${esc(c.role)}</p><p>${esc(c.hero.heading)}</p>${c.intro.map((t) => `<p>${esc(t)}</p>`).join('')}</header>` +
     `<section><h2>Selected work</h2><ul>${work}</ul></section>` +
     `<section><h2>More work</h2><ul>${more}</ul></section>` +
+    `<section><h2>Live from GitHub</h2><p>${contributions} contributions in the last year, across ${gh.repos.count} public repositories.</p><h3>Latest pushes</h3><ul>${pushes}</ul></section>` +
     `<section><h2>${esc(c.experience.title)}</h2><ol>${experience}</ol></section>` +
     `<section><h2>${esc(c.skills.title)}</h2><ul>${skills}</ul></section>` +
     `<section><h2>${esc(c.education.title)}</h2><p>${esc(school.degree)}, ${esc(school.name)}. ${esc(school.period)}. ${esc(school.detail)}.</p><h3>${esc(c.education.certificationsTitle)}</h3><ul>${certs}</ul></section>` +

@@ -6,9 +6,11 @@ import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
 import './styles.css';
 import { App } from './App';
+import { startAnalytics } from './lib/analytics';
 
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 window.scrollTo(0, 0);
+startAnalytics();
 
 const root = createRoot(document.getElementById('root')!);
 if (import.meta.env.DEV && new URLSearchParams(location.search).has('portrait')) {

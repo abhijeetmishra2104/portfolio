@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "cd landing && npm ci",
-  "buildCommand": "cd landing && npm run build",
+  "buildCommand": "cd landing && node scripts/snapshot-github.mjs; npm run build",
   "outputDirectory": "landing/dist",
   "headers": [
     {
