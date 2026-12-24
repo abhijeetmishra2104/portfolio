@@ -1,3 +1,4 @@
+import { Accent } from './Accent';
 import { useEffect, useRef, useState } from 'react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { featuredProjects, projectLink } from '../content';
@@ -199,7 +200,9 @@ export function WorkSpiral() {
       <div className="work-curtain" ref={curtain}>
         <div className="work-curtain__inner">
           <span className="eyebrow">01 — {pad(WORK_COUNT)} featured</span>
-          <h2 id="work-title">Selected work</h2>
+          <h2 id="work-title">
+            <Accent text="Selected work" />
+          </h2>
           <p className="work-curtain__hint">Things I have built, end to end. Scroll to descend.</p>
         </div>
       </div>

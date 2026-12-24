@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Text } from 'troika-three-text';
 import { clamp, easeOut, hash, smooth } from '../../lib/math';
-import { FONT_DISPLAY } from '../../lib/fonts';
+import { FONT_DISPLAY, FONT_ITALIC } from '../../lib/fonts';
 
 interface Letter {
   mesh: Text;
@@ -31,7 +31,8 @@ export class Headline {
       [...line].forEach((ch) => {
         const mesh = new Text();
         mesh.text = ch;
-        mesh.font = FONT_DISPLAY;
+        // The last line is set in italic, as the name's last word is on the opening screen.
+        mesh.font = lines.length > 1 && li === lines.length - 1 ? FONT_ITALIC : FONT_DISPLAY;
         mesh.fontSize = 1;
         mesh.anchorX = 'left';
         mesh.anchorY = 'middle';

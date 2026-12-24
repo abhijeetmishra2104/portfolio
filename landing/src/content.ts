@@ -37,8 +37,8 @@ export const content = {
     stack: ['Next.js', 'React', 'TypeScript', 'Node.js', 'Python', 'FastAPI', 'PostgreSQL', 'Redis', 'React Native', 'Solidity', 'Docker', 'Turborepo', 'Three.js', 'BullMQ'],
   },
 
-  /** Beat 3: the fly-through headline. One entry per line, uppercase. */
-  headline: ['BUILD', 'SHIP', 'REPEAT'],
+  /** Beat 3: the fly-through headline. One entry per line; the last is set in italic. */
+  headline: ['Build', 'Ship', 'Repeat'],
 
   /** Beat 6. */
   cta: {
@@ -277,7 +277,7 @@ export const content = {
       tech: ['React 19', 'Three.js', 'React Three Fiber', 'GSAP', 'Vite'],
       github: 'https://github.com/abhijeetmishra2104/portfolio',
       live: '',
-      image: '/projects/portfolio.jpg',
+      image: '/projects/portfolio-sunrise.jpg',
     },
     {
       title: 'SonicScribe',

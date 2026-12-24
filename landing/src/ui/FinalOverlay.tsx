@@ -91,7 +91,7 @@ export function FinalOverlay() {
         </p>
         <h2 className="cta__headline" aria-label={content.cta.headline}>
           {words.map((w, wi) => (
-            <span className="cta__word" key={wi} aria-hidden="true">
+            <span className={wi === words.length - 1 && words.length > 1 ? 'cta__word cta__word--accent' : 'cta__word'} key={wi} aria-hidden="true">
               {[...w].map((ch) => (
                 <span className="cta__letter" key={n++}>
                   {ch}

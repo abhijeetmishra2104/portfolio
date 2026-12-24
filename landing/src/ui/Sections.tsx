@@ -1,3 +1,4 @@
+import { Accent } from './Accent';
 import { useCallback, useEffect, useRef } from "react";
 import { caseHref } from "../lib/caseLinks";
 import { content, featuredProjects, projectLink } from "../content";
@@ -61,7 +62,9 @@ export function Sections({ spiral }: { spiral: boolean }) {
           <section id="work" className="block" aria-labelledby="work-title">
             <header className="block__head">
               <span className="eyebrow">{number()}</span>
-              <h2 id="work-title">Selected work</h2>
+              <h2 id="work-title">
+                <Accent text="Selected work" />
+              </h2>
             </header>
             <ol className="work">
               {featuredProjects.map((p, i) => (

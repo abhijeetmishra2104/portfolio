@@ -1,3 +1,4 @@
+import { Accent } from './Accent';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { content, featuredProjects, moreProjects, type Field } from '../content';
@@ -57,7 +58,9 @@ export function Head({ n, id, title, reads = [] }: { n: string; id: string; titl
   return (
     <header className="sec__head">
       <span className="sec__n">{n}</span>
-      <h2 id={id}>{title}</h2>
+      <h2 id={id}>
+        <Accent text={title} />
+      </h2>
       {reads.length > 0 && (
         <div className="sec__read">
           {reads.map(([value, label]) => (
@@ -378,7 +381,7 @@ export function Education({ n }: { n: string }) {
               <div className="flight__line" aria-hidden="true">
                 {Array.from({ length: flight.years - 1 }, (_, k) => (
                   <i key={k} className="flight__tick" style={vars({ '--at': `${(((k + 1) / flight.years) * 100).toFixed(2)}%` })}>
-                    <span>YEAR {k + 2}</span>
+                    <span>Year {k + 2}</span>
                   </i>
                 ))}
                 <i className="flight__done" />
@@ -404,7 +407,9 @@ export function Education({ n }: { n: string }) {
         </article>
 
         <div className="sub">
-          <h3 id="certifications-title">{certificationsTitle}</h3>
+          <h3 id="certifications-title">
+            <Accent text={certificationsTitle} />
+          </h3>
           <span className="kicker">
             {certifications.length} earned · {issuers.length} issuers · each links to its proof
           </span>

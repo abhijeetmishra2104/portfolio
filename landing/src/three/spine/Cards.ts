@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Text } from 'troika-three-text';
 import type { Project } from '../../content';
-import { FONT_BODY, FONT_DISPLAY } from '../../lib/fonts';
+import { FONT_DISPLAY, FONT_ITALIC } from '../../lib/fonts';
 import { hash } from '../../lib/math';
 import { CARD_ANGLE, CARD_RADIUS, CARD_STEP, spineOffset, WORK_COUNT } from '../../lib/work';
 import type { SpineUniforms } from './Spine';
@@ -154,21 +154,21 @@ export function makeCards(projects: readonly Project[], textures: THREE.Texture[
     group.add(plane);
 
     const pad = 0.17;
-    const index = makeText(FONT_BODY, 0.085, '#e8e6ff');
+    const index = makeText(FONT_ITALIC, 0.1, '#e8e6ff');
     index.text = `${String(i + 1).padStart(2, '0')} / ${String(WORK_COUNT).padStart(2, '0')}`;
-    index.letterSpacing = 0.12;
+    index.letterSpacing = 0.02;
     index.anchorX = 'right';
     index.position.set(CARD_W / 2 - pad, -CARD_H / 2 + pad + 0.29, 0.012);
 
-    const meta = makeText(FONT_BODY, 0.075, '#d9d6ff');
-    meta.text = project.kind.toUpperCase();
-    meta.letterSpacing = 0.1;
+    const meta = makeText(FONT_ITALIC, 0.1, '#d9d6ff');
+    meta.text = project.kind;
+    meta.letterSpacing = 0;
     meta.position.set(-CARD_W / 2 + pad, -CARD_H / 2 + pad + 0.29, 0.012);
 
     // Long titles shrink to stay on one line.
-    const title = makeText(FONT_DISPLAY, 0.22 * Math.min(1, 14 / project.title.length), '#ffffff');
-    title.text = project.title.toUpperCase();
-    title.letterSpacing = 0.02;
+    const title = makeText(FONT_DISPLAY, 0.26 * Math.min(1, 15 / project.title.length), '#ffffff');
+    title.text = project.title;
+    title.letterSpacing = -0.01;
     title.maxWidth = CARD_W - pad * 2;
     title.position.set(-CARD_W / 2 + pad, -CARD_H / 2 + pad, 0.012);
 
@@ -181,7 +181,7 @@ export function makeCards(projects: readonly Project[], textures: THREE.Texture[
 
 /** Run the title's decode: real letters settle left to right through random glyphs. */
 export function scrambleTitle(card: Card, t: number) {
-  const word = card.project.title.toUpperCase();
+  const word = card.project.title;
   const DURATION = 0.75;
   const done = 1 - card.decode / DURATION;
   let out = '';
@@ -189,7 +189,10 @@ export function scrambleTitle(card: Card, t: number) {
     const ch = word[i];
     const settleAt = (i / word.length) * 0.75;
     if (ch === ' ' || done >= settleAt + 0.2) out += ch;
-    else out += GLYPHS[Math.floor(hash(i * 7.7 + Math.floor(t * 22)) * GLYPHS.length)];
+    else {
+      const g = GLYPHS[Math.floor(hash(i * 7.7 + Math.floor(t * 22)) * GLYPHS.length)];
+      out += ch === ch.toLowerCase() ? g.toLowerCase() : g; // keeps the word's shape while it settles
+    }
   }
   if (out !== card.title.text) {
     card.title.text = out;

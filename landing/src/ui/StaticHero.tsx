@@ -1,3 +1,4 @@
+import { Accent } from './Accent';
 import * as THREE from 'three';
 import { Canvas, useThree } from '@react-three/fiber';
 import { Suspense, useLayoutEffect, useMemo } from 'react';
@@ -57,7 +58,9 @@ export function StaticHero() {
         </Canvas>
       </div>
       <div className="static-hero__text">
-        <h1 id="static-name">{content.name}</h1>
+        <h1 id="static-name">
+          <Accent text={content.name} />
+        </h1>
         <p className="static-hero__role">{content.role}</p>
         <p>
           <strong>{content.hero.heading}</strong> {content.hero.quote}
@@ -69,7 +72,9 @@ export function StaticHero() {
           <span className="cta__rule" aria-hidden="true" />
           {content.cta.kicker}
         </p>
-        <h2 className="static-hero__cta">{content.cta.headline}</h2>
+        <h2 className="static-hero__cta">
+          <Accent text={content.cta.headline} />
+        </h2>
         <div className="static-hero__actions">
           <button className="pill pill--light" onClick={() => scrollToElement('#work')}>
             {content.cta.continueLabel} <span aria-hidden="true">↓</span>

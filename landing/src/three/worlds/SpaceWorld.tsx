@@ -107,7 +107,7 @@ function SpaceContent({ quality }: { quality: Quality }) {
     const d = cameraZ(T.headlineIn[1]) - headline.z;
     const visH = visibleHeight(d, fitFov(FOV, vA, 0.9));
     const longest = Math.max(...content.headline.map((l) => l.length));
-    headline.size = Math.min(visH * 0.17, (visH * vA * 0.82) / (longest * 0.7));
+    headline.size = Math.min(visH * 0.21, (visH * vA * 0.82) / (longest * 0.56));
   }, [size, headline]);
 
   useFrame(() => {

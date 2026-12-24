@@ -8,10 +8,24 @@
     <title>Page not found — Abhijeet Mishra</title>
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <style>
+      /* The site's pair: a serif for the title and its italic for asides, a sans for the rest. */
       @font-face {
         font-family: 'Display';
-        src: url('/fonts/display-500.woff') format('woff');
+        src: url('/fonts/fraunces-500.woff') format('woff');
         font-weight: 500;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Display';
+        src: url('/fonts/fraunces-400-italic.woff') format('woff');
+        font-weight: 400;
+        font-style: italic;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Text';
+        src: url('/fonts/instrument-sans-400.woff') format('woff');
+        font-weight: 400;
         font-display: swap;
       }
       * {
@@ -31,7 +45,7 @@
           radial-gradient(50vmax 50vmax at 8% 96%, rgba(106, 240, 255, 0.1), transparent 60%),
           #06070a;
         color: #f4f4f1;
-        font: 500 16px/1.5 'Display', system-ui, sans-serif;
+        font: 400 16px/1.55 'Text', system-ui, sans-serif;
         -webkit-font-smoothing: antialiased;
       }
       a {
@@ -41,9 +55,8 @@
         display: inline-flex;
         align-items: center;
         gap: 12px;
-        font-size: 13px;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
+        font: 500 18px/1 'Display', Georgia, serif;
+        letter-spacing: -0.006em;
         text-decoration: none;
       }
       .mark img {
@@ -55,23 +68,23 @@
       }
       .code {
         margin: 0;
-        font-size: 12px;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
+        font: italic 400 18px/1.3 'Display', Georgia, serif;
         color: #c8ff4d;
       }
       h1 {
         margin: 14px 0 0;
-        font-size: clamp(44px, 8.4vw, 112px);
-        font-weight: 500;
-        line-height: 0.95;
-        letter-spacing: -0.04em;
+        font: 500 clamp(44px, 8.4vw, 112px) / 0.96 'Display', Georgia, serif;
+        letter-spacing: -0.022em;
+      }
+      h1 em {
+        font-weight: 400;
+        font-style: italic;
       }
       p.lead {
         max-width: 44ch;
         margin: 22px 0 0;
         color: #9a9ca6;
-        font-size: clamp(15px, 1.5vw, 19px);
+        font-size: clamp(16px, 1.5vw, 19px);
       }
       .actions {
         display: flex;
@@ -87,9 +100,7 @@
         padding: 0 18px;
         border: 1px solid rgba(255, 255, 255, 0.16);
         border-radius: 999px;
-        font-size: 12px;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
+        font-size: 13.5px;
         text-decoration: none;
         transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
       }
@@ -110,8 +121,7 @@
       }
       footer {
         color: #9a9ca6;
-        font-size: 12px;
-        letter-spacing: 0.06em;
+        font: italic 400 15px/1.4 'Display', Georgia, serif;
         overflow-wrap: anywhere;
       }
     </style>
@@ -120,7 +130,7 @@
     <a class="mark" href="/"><img src="/brand/logo-96.png" alt="" width="40" height="40" />Abhijeet Mishra</a>
     <main>
       <p class="code">Error 404</p>
-      <h1>Nothing at this address.</h1>
+      <h1>Nothing at this <em>address.</em></h1>
       <p class="lead">The link is mistyped, or the page has moved. Everything on this site is one page, and these get you to it.</p>
       <div class="actions">
         <a class="pill pill--light" href="/">Home</a>

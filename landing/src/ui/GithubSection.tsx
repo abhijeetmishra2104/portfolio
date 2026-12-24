@@ -1,3 +1,4 @@
+import { Accent } from './Accent';
 import { useMemo, type CSSProperties } from 'react';
 import { content } from '../content';
 import { agoOf, calendarOf, pushedOf, shortDate, useGithub, type Repo } from '../lib/github';
@@ -99,7 +100,9 @@ export function Github({ n }: { n: string }) {
         </article>
 
         <div className="sub">
-          <h3 id="pushes-title">Latest pushes</h3>
+          <h3 id="pushes-title">
+            <Accent text="Latest pushes" />
+          </h3>
           <span className="kicker">Most recent first</span>
         </div>
         <ul className="pushes" aria-labelledby="pushes-title">
